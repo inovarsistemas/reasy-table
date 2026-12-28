@@ -10,8 +10,11 @@ import { Logo } from './logo';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
-// Cardápio, Conta e Mais entram aqui junto com as telas deles.
-const ITEMS: { href: Href & string; label: string; icon: IconName }[] = [{ href: '/inicio', label: 'Início', icon: 'casa' }];
+// Conta e Mais entram aqui junto com as telas deles.
+const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string }[] = [
+  { href: '/inicio', label: 'Início', icon: 'casa' },
+  { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: '/produto/' },
+];
 
 /** Menu lateral do cardápio, com o número da mesa no pé. */
 export function Sidebar() {
@@ -26,14 +29,15 @@ export function Sidebar() {
       </View>
       <View style={{ flex: 1, gap: spacing.sm }}>
         {ITEMS.map((item) => {
-          const on = pathname === item.href;
+          const on = pathname === item.href || (!!item.also && pathname.startsWith(item.also));
           const color = on ? colors.bgDark : colors.onDarkSecondary;
           return (
             <Pressable
               key={item.href}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              onPress={() => router.navigate(item.href)}
+              // Fecha o produto aberto e troca de aba, sem empilhar outra.
+              onPress={() => router.dismissTo(item.href)}
               style={({ pressed }) => ({
                 height: 72,
                 marginHorizontal: spacing.lg,

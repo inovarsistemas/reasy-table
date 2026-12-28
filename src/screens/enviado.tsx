@@ -76,7 +76,7 @@ export function Enviado() {
           </ThemedText>
           <ThemedText variant="body" style={{ color: tone.strong }}>
             {complete
-              ? `Enviado para a cozinha às ${clock(order.at)}`
+              ? `Pedido recebido às ${clock(order.at)}`
               : kept.length
                 ? 'O que faltou continua no seu pedido. Chame o garçom, por favor.'
                 : 'Chame o garçom para conferir o que faltou, por favor.'}

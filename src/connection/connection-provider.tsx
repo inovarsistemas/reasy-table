@@ -20,7 +20,7 @@ import { putDeviceTable } from '@/api/pdv';
 import { queryClient } from '@/api/query-client';
 import type { HealthResponse, PairingQr } from '@/api/types';
 
-import { clearPairing, loadPairing, savePairing, type Pairing } from './credentials';
+import { clearPairing, loadPairing, loadSupportHash, savePairing, type Pairing } from './credentials';
 import { findPdv } from './discovery';
 import { checkPdv } from './verify';
 
@@ -30,6 +30,8 @@ type ConnectionContextValue = {
   status: ConnectionStatus;
   pairing: Pairing | null;
   storeName: string | null;
+  /** Hash da senha da Inovar; continua valendo depois de o pareamento ser apagado. Null: nunca pareou. */
+  supportHash: string | null;
   /** A mesa cadastrada neste aparelho. */
   tableNumber: number | null;
   /** Confere de novo agora (botão "Tentar de novo"). */
@@ -67,6 +69,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<ConnectionStatus>('loading');
   const [pairing, setPairing] = useState<Pairing | null>(null);
   const [storeName, setStoreName] = useState<string | null>(null);
+  const [supportHash, setSupportHash] = useState<string | null>(null);
 
   // Refs para os listeners de AppState/Wi-Fi verem o estado atual sem recriar a inscrição.
   const pairingRef = useRef<Pairing | null>(null);
@@ -116,8 +119,11 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
   // Abertura do app: carrega o pareamento salvo e confere.
   useEffect(() => {
     let cancelled = false;
-    loadPairing().then((saved) => {
+    Promise.all([loadPairing(), loadSupportHash()]).then(([saved, hash]) => {
       if (cancelled) return;
+      // Pareado por uma versão que ainda não guardava o hash à parte: guarda agora.
+      if (saved && saved.supportPasswordHash !== hash) void savePairing(saved);
+      setSupportHash(saved?.supportPasswordHash ?? hash);
       pairingRef.current = saved;
       setPairing(saved);
       if (!saved) update('unpaired');
@@ -165,6 +171,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
       await savePairing(next);
       pairingRef.current = next;
       setPairing(next);
+      setSupportHash(next.supportPasswordHash);
       applyHealth(verified.health);
     },
     [applyHealth],
@@ -200,6 +207,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     status,
     pairing,
     storeName,
+    supportHash,
     tableNumber: pairing?.tableNumber ?? null,
     retry: check,
     pairWithQr: (qr, tableNumber) =>

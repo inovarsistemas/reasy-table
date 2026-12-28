@@ -9,7 +9,7 @@ escondido no app, sem dado inventado.
 | 2. Cardápio | Início, grupos, produtos e detalhe do produto com perguntas | feita |
 | 3. Pedido | "Meu pedido", revisão, envio e confirmação | feita |
 | 4. Conta | Consumo da mesa, taxa de serviço e total | feita |
-| 5. Uso na mesa | Travar o tablet no app, voltar sozinho ao descanso, limpar o pedido entre clientes | |
+| 5. Uso na mesa | Travar o tablet no app, voltar sozinho ao descanso, limpar o pedido entre clientes | trava pronta, falta o resto |
 | 6. Extras | Mais, banners e avaliação, conforme a API permitir | |
 
 ## Acesso do tablet
@@ -20,6 +20,13 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
   com o hash do pareamento (`modules/argon2`, biblioteca argon2kt). Cinco erros travam por 1 minuto.
 - **Sem tempo real:** o app confere o PDV a cada 30 s e a versão do catálogo a cada 60 s.
 - Pareamento de versão anterior (canal do garçom) é apagado ao abrir: o tablet precisa parear de novo.
+
+## Trava do tablet
+
+- Usa o lock task do Android com o app como dono do dispositivo (README, "Travar o tablet no app"). Sem ser o dono, o
+  Android só fixa a tela e qualquer um sai com um gesto; por isso o app não usa essa fixação e os ajustes avisam.
+- O hash da senha da Inovar fica no aparelho mesmo sem pareamento: se o PDV revogar um tablet travado, a tela de
+  pareamento ainda deixa a equipe sair com a senha. Nunca pareado não trava, porque não haveria senha para sair.
 
 ## Cardápio: diferenças do design
 

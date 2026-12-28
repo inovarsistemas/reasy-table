@@ -14,6 +14,8 @@ export type Pairing = PdvAddress & {
 };
 
 const PAIRING_KEY = 'pdv.pairing';
+/** Fica mesmo sem pareamento: se o PDV revogar o tablet travado, a senha da Inovar ainda precisa soltá-lo. */
+const SUPPORT_KEY = 'support.passwordHash';
 /** Da versão que entrava com um colaborador: sessão, último colaborador, mesa e PIN. */
 const OLD_KEYS = ['pdv.session', 'pdv.lastCollaboratorId', 'tablet.table'];
 
@@ -35,8 +37,14 @@ export async function loadPairing(): Promise<Pairing | null> {
   return pairing;
 }
 
-export function savePairing(p: Pairing) {
-  return SecureStore.setItemAsync(PAIRING_KEY, JSON.stringify(p));
+export async function savePairing(p: Pairing) {
+  await SecureStore.setItemAsync(PAIRING_KEY, JSON.stringify(p));
+  await SecureStore.setItemAsync(SUPPORT_KEY, p.supportPasswordHash);
+}
+
+/** Hash da senha da Inovar do último pareamento. Null: este tablet nunca foi pareado. */
+export function loadSupportHash(): Promise<string | null> {
+  return SecureStore.getItemAsync(SUPPORT_KEY);
 }
 
 export function clearPairing() {

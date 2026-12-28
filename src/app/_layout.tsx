@@ -17,6 +17,7 @@ import { queryClient } from '@/api/query-client';
 import { cart } from '@/cart/store';
 import { ConnectionProvider, useConnection, type ConnectionStatus } from '@/connection/connection-provider';
 import { DialogHost } from '@/components/dialog';
+import { useKioskLock } from '@/kiosk/use-kiosk-lock';
 import { fontFamily, useTheme } from '@/theme';
 
 // A splash fica até a fonte carregar e a primeira conferência do PDV terminar.
@@ -48,6 +49,7 @@ function RootStack() {
   const { status } = useConnection();
   // O tablet fica ligado na mesa: a tela não apaga sozinha.
   useKeepAwake();
+  useKioskLock();
   // Se a fonte falhar, o app segue com a fonte do sistema em vez de travar na splash.
   const [fontsLoaded, fontError] = useFonts(SORA);
   const loading = status === 'loading' || (!fontsLoaded && !fontError);
@@ -84,6 +86,7 @@ function RootStack() {
       <Stack.Protected guard={status === 'unpaired'}>
         <Stack.Screen name="pareamento/index" />
         <Stack.Screen name="pareamento/manual" />
+        <Stack.Screen name="pareamento/sair" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'not-found'}>
         <Stack.Screen name="pdv-nao-encontrado" />

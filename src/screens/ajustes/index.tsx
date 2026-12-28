@@ -15,6 +15,8 @@ import { queryKeys } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
 import { itemsLabel } from '@/utils/format';
 
+import { disownKiosk, isKioskOwner, releaseKiosk } from '../../../modules/kiosk';
+
 import { Unlock } from './unlock';
 
 /** Esquecido aberto, fecha sozinho: o tablet fica na mão do cliente. */
@@ -49,6 +51,7 @@ function Settings() {
   const { pairing, storeName, status, tableNumber, changeTable, forgetPdv } = useConnection();
   const order = useCart();
   const [view, setView] = useState<'menu' | 'mesa'>('menu');
+  const [owner] = useState(isKioskOwner);
   const back = () => setView('menu');
 
   if (view === 'mesa') {
@@ -98,12 +101,29 @@ function Settings() {
     if (ok) await forgetPdv();
   };
 
+  const removeLock = async () => {
+    const ok = await dialog.confirm({
+      title: 'Remover o bloqueio deste tablet?',
+      message: 'O cliente vai poder sair do app. Para bloquear de novo, só com o tablet ligado a um computador.',
+      confirmLabel: 'Remover',
+      icon: 'excluir',
+      destructive: true,
+    });
+    if (ok) await disownKiosk();
+  };
+
   return (
     <SetupLayout
       key="menu"
       title="Ajustes do tablet"
       description={`Versão ${Constants.expoConfig?.version ?? '-'}`}
-      footer={<Button title="Fechar" onPress={close} />}
+      footer={
+        <>
+          {/* Só solta agora: ao voltar para o app, o tablet trava de novo. */}
+          <Button variant="secondary" title="Sair do app" onPress={() => void releaseKiosk()} />
+          <Button title="Fechar" onPress={close} />
+        </>
+      }
     >
       <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', gap: spacing.xl }}>
         <Row label="Mesa" value={String(tableNumber)} action="Trocar" disabled={status !== 'online'} onPress={() => setView('mesa')} />
@@ -121,6 +141,12 @@ function Settings() {
           action="Desconectar"
           onPress={unpair}
         />
+        <Row
+          label="Bloqueio do tablet"
+          value={owner ? 'Ativo' : 'Não ativado: o cliente consegue sair do app'}
+          action={owner ? 'Remover' : undefined}
+          onPress={removeLock}
+        />
       </View>
     </SetupLayout>
   );
@@ -135,7 +161,7 @@ function Row({
 }: {
   label: string;
   value: string;
-  action: string;
+  action?: string;
   disabled?: boolean;
   onPress: () => void;
 }) {
@@ -160,13 +186,15 @@ function Row({
           {value}
         </ThemedText>
       </View>
-      <Button
-        variant="secondary"
-        title={action}
-        accessibilityLabel={`${action}: ${label}`}
-        disabled={disabled}
-        onPress={onPress}
-      />
+      {action ? (
+        <Button
+          variant="secondary"
+          title={action}
+          accessibilityLabel={`${action}: ${label}`}
+          disabled={disabled}
+          onPress={onPress}
+        />
+      ) : null}
     </View>
   );
 }

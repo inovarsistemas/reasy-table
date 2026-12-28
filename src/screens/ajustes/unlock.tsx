@@ -9,8 +9,18 @@ import { checkSupportPassword } from '@/support/password';
 import { spacing } from '@/theme';
 
 /** Pede a senha da Inovar. É conferida no aparelho, então abre também com o PDV fora do ar. */
-export function Unlock({ onUnlock, onClose }: { onUnlock: () => void; onClose: () => void }) {
-  const { pairing } = useConnection();
+export function Unlock({
+  title = 'Ajustes do tablet',
+  action = 'Abrir ajustes',
+  onUnlock,
+  onClose,
+}: {
+  title?: string;
+  action?: string;
+  onUnlock: () => void;
+  onClose: () => void;
+}) {
+  const { supportHash } = useConnection();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
   const [lockedUntil, setLockedUntil] = useState(0);
@@ -26,11 +36,11 @@ export function Unlock({ onUnlock, onClose }: { onUnlock: () => void; onClose: (
   }, [lockedUntil]);
 
   const enter = async () => {
-    if (busy || lockedUntil || !pairing) return;
+    if (busy || lockedUntil || !supportHash) return;
     if (!password) return setError('Digite a senha.');
     setBusy(true);
     try {
-      const result = await checkSupportPassword(pairing.supportPasswordHash, password);
+      const result = await checkSupportPassword(supportHash, password);
       if (result.ok) return onUnlock();
       setPassword('');
       setLockedUntil(result.lockedUntil);
@@ -43,7 +53,7 @@ export function Unlock({ onUnlock, onClose }: { onUnlock: () => void; onClose: (
 
   return (
     <SetupLayout
-      title="Ajustes do tablet"
+      title={title}
       description="Área da equipe Inovar."
       footer={<Button variant="secondary" title="Voltar" onPress={onClose} />}
     >
@@ -63,7 +73,7 @@ export function Unlock({ onUnlock, onClose }: { onUnlock: () => void; onClose: (
           onSubmitEditing={enter}
           error={error}
         />
-        <Button size="lg" title="Abrir ajustes" loading={busy} disabled={lockedUntil > 0} onPress={enter} />
+        <Button size="lg" title={action} loading={busy} disabled={lockedUntil > 0} onPress={enter} />
       </View>
     </SetupLayout>
   );

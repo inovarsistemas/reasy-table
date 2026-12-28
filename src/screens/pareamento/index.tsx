@@ -12,13 +12,16 @@ import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { radius, spacing, useTheme } from '@/theme';
 
+import { isKioskOwner } from '../../../modules/kiosk';
+
 type Phase = { kind: 'scanning' } | { kind: 'table'; qr: PairingQr } | { kind: 'invalid' };
 
 /** Lê o QR que o PDV mostra em "Parear aparelho" e pergunta a mesa onde o tablet fica. */
 export function Pareamento() {
   const { colors } = useTheme();
   const { height } = useWindowDimensions();
-  const { pairWithQr } = useConnection();
+  const { pairWithQr, supportHash } = useConnection();
+  const [owner] = useState(isKioskOwner);
   const [permission, requestPermission] = useCameraPermissions();
   const [phase, setPhase] = useState<Phase>({ kind: 'scanning' });
   // Tablet preso no suporte costuma só alcançar o QR com a câmera da frente.
@@ -58,9 +61,15 @@ export function Pareamento() {
       title="Parear com o PDV"
       description='No Reasy, abra Configurações, Apps Externos, "Parear aparelho" e escolha Autoatendimento. Depois aponte a câmera para o QR.'
       footer={
-        __DEV__ ? (
-          <Button variant="secondary" title="Digitar dados (dev)" onPress={() => router.push('/pareamento/manual')} />
-        ) : null
+        <>
+          {/* O PDV revogou o tablet e ele segue travado: a equipe ainda precisa conseguir sair. */}
+          {owner && supportHash ? (
+            <Button variant="secondary" title="Sair do app" onPress={() => router.push('/pareamento/sair')} />
+          ) : null}
+          {__DEV__ ? (
+            <Button variant="secondary" title="Digitar dados (dev)" onPress={() => router.push('/pareamento/manual')} />
+          ) : null}
+        </>
       }
     >
       <View style={{ alignSelf: 'center', width: size, gap: spacing.x4 }}>

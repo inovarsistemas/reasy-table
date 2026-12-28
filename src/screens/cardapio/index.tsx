@@ -3,6 +3,7 @@ import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
+import { useOrderPanelWidth } from '@/components/order/panel';
 import { ThemedText } from '@/components/themed-text';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
@@ -20,7 +21,7 @@ const CARD_MIN = 250;
 /** Grade de produtos de um grupo. A próxima página de 100 carrega sozinha perto do fim. */
 function ProductGrid({ group, title }: { group: string; title: string }) {
   const { colors } = useTheme();
-  const columns = Math.max(1, Math.floor((useWindowDimensions().width - SIDE) / CARD_MIN));
+  const columns = Math.max(1, Math.floor((useWindowDimensions().width - SIDE - useOrderPanelWidth()) / CARD_MIN));
   const products = useProductsQuery(group || undefined, '');
   const items = products.data?.pages.flatMap((p) => p.data) ?? [];
 

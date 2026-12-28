@@ -14,6 +14,7 @@ import { useEffect, useRef } from 'react';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { queryClient } from '@/api/query-client';
+import { cart } from '@/cart/store';
 import { ConnectionProvider, useConnection, type ConnectionStatus } from '@/connection/connection-provider';
 import { Realtime } from '@/session/realtime';
 import { SessionProvider, useSession } from '@/session/session-provider';
@@ -66,6 +67,11 @@ function RootStack() {
   useEffect(() => {
     if (!loading) void SplashScreen.hideAsync();
   }, [loading]);
+
+  // Outro PDV tem outro cardápio: o pedido em montagem não vale mais.
+  useEffect(() => {
+    if (status === 'unpaired') cart.clear();
+  }, [status]);
 
   const inside = !loading && ready && signedIn && hasTable;
 

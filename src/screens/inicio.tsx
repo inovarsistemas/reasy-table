@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { GroupPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
+import { useOrderPanelWidth } from '@/components/order/panel';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
@@ -54,7 +55,7 @@ function TopProducts({ cell }: { cell: object }) {
 export function Inicio() {
   const { storeName } = useConnection();
   const categories = useCategoriesQuery();
-  const columns = useWindowDimensions().width >= 1000 ? 3 : 2;
+  const columns = useWindowDimensions().width - useOrderPanelWidth() >= 900 ? 3 : 2;
   const cell = { width: `${100 / columns}%`, padding: spacing.sm } as const;
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.x6, gap: spacing.x5 }}>

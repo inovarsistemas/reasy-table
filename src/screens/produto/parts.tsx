@@ -1,6 +1,10 @@
 import { View } from 'react-native';
 
 import { LIMITS } from '@/api/types';
+import type { LineInput } from '@/cart/logic';
+import { cart, useCart } from '@/cart/store';
+import { Button } from '@/components/button';
+import { dialog } from '@/components/dialog';
 import { QuantityStepper } from '@/components/quantity-stepper';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -23,16 +27,50 @@ export function NoteField({ value, onChange }: { value: string; onChange: (v: st
   );
 }
 
-/** Quantidade e total do item. O botão de adicionar entra aqui com o "Meu pedido" (etapa 3 do plano). */
-export function QuantityTotal({ qty, onChange, unit }: { qty: number; onChange: (v: number) => void; unit: number }) {
+/** Põe no pedido. false: não coube, e o cliente já foi avisado. */
+export function addToOrder(line: LineInput) {
+  if (cart.saveLine(line)) return true;
+  void dialog.alert({
+    title: 'O pedido está cheio',
+    message: `Cada envio leva até ${LIMITS.launchItemsMax} itens diferentes. Envie estes e depois peça mais.`,
+    icon: 'alerta',
+    tone: 'warning',
+  });
+  return false;
+}
+
+/** Quantidade e o botão que põe no pedido, com o total do item. */
+export function AddBar({
+  qty,
+  onChange,
+  unit,
+  title,
+  disabled,
+  onAdd,
+}: {
+  qty: number;
+  onChange: (v: number) => void;
+  unit: number;
+  title: string;
+  disabled?: boolean;
+  onAdd: () => void;
+}) {
+  const { locked } = useCart();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.x3 }}>
-      <QuantityStepper value={qty} onChange={onChange} max={LIMITS.quantityMax} />
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.lg }}>
-        <ThemedText variant="bodySecondary">Total</ThemedText>
-        <ThemedText variant="productPrice" accessibilityLiveRegion="polite">
-          {brl(unit * qty)}
-        </ThemedText>
+    <View style={{ gap: spacing.md }}>
+      {locked ? (
+        <ThemedText variant="caption">Antes de mudar o pedido, confirme o envio que ficou pendente em Meu pedido.</ThemedText>
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.x3 }}>
+        <QuantityStepper value={qty} onChange={onChange} max={LIMITS.quantityMax} />
+        <Button
+          size="lg"
+          title={title}
+          trailing={brl(unit * qty)}
+          disabled={disabled || locked}
+          onPress={onAdd}
+          style={{ flex: 1 }}
+        />
       </View>
     </View>
   );

@@ -18,7 +18,7 @@ export function QuantityStepper({
   onChange: (v: number) => void;
   min?: number;
   max?: number;
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   label?: string;
 }) {
   return (

@@ -1,8 +1,12 @@
+import { router } from 'expo-router';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { CatalogProduct } from '@/api/types';
+import { cart } from '@/cart/store';
 
 import { Produto } from '.';
+
+jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
@@ -18,6 +22,8 @@ const press = (role: 'button' | 'radio' | 'checkbox', name: RegExp | string) =>
   fireEvent.press(screen.getByRole(role, { name }));
 
 beforeEach(() => {
+  cart.clear();
+  jest.clearAllMocks();
   mockCatalog = {
     data: {
       ...product,
@@ -74,4 +80,28 @@ it('usa o preço atual do cardápio e avisa enquanto as opções carregam', asyn
   mockCatalog = { data: { ...product, price: 32, questions: [] } };
   await view.rerender(<Produto product={product} />);
   expect(screen.getAllByText('R$ 32,00')).toHaveLength(2);
+});
+
+it('não adiciona sem a obrigatória; respondida, vai para o pedido com os adicionais', async () => {
+  await render(<Produto product={product} />);
+  await press('button', /^Adicionar ao pedido/);
+  expect(cart.get().lines).toEqual([]);
+  expect(screen.getByText('Escolha uma opção')).toBeTruthy();
+  await press('radio', 'Ao ponto');
+  await press('button', 'Aumentar Bacon');
+  await press('button', /^Adicionar ao pedido/);
+  expect(cart.get().lines).toMatchObject([{ productId: 7, price: 30, qty: 1, asks: true, answers: [{ answerId: 10 }, { answerId: 20 }] }]);
+  expect(router.back).toHaveBeenCalledTimes(1);
+});
+
+it('editar abre com as escolhas do item e salva nele', async () => {
+  cart.saveLine({
+    productId: 7, name: 'Burger', groupName: 'Burgers', price: 30, qty: 2, note: 'sem sal', asks: true,
+    answers: [{ questionId: 1, question: 'Ponto da carne', answerId: 10, description: 'Ao ponto', quantity: 1, price: 0 }],
+  });
+  await render(<Produto product={product} lineId={cart.get().lines[0].id} />);
+  expect(screen.getByRole('radio', { name: 'Ao ponto' })).toBeChecked();
+  await press('radio', 'Bem passada');
+  await press('button', /^Salvar/);
+  expect(cart.get().lines).toMatchObject([{ qty: 2, note: 'sem sal', answers: [{ answerId: 11 }] }]);
 });

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 
+import { cart, useCart } from '@/cart/store';
 import { Button } from '@/components/button';
 import { dialog } from '@/components/dialog';
 import { NewPin } from '@/components/new-pin';
@@ -13,6 +14,7 @@ import { useConnection } from '@/connection/connection-provider';
 import { useSession } from '@/session/session-provider';
 import { useTable } from '@/table/table-provider';
 import { radius, spacing, useTheme } from '@/theme';
+import { itemsLabel } from '@/utils/format';
 
 import { Unlock } from './unlock';
 
@@ -48,6 +50,7 @@ function Settings() {
   const { pairing, storeName, status, forgetPdv } = useConnection();
   const { status: session, collaborator, signOut } = useSession();
   const { number, changeNumber, changePin } = useTable();
+  const order = useCart();
   const [view, setView] = useState<'menu' | 'mesa' | 'pin'>('menu');
   const back = () => setView('menu');
   // A lista de mesas precisa do PDV respondendo e de alguém logado.
@@ -58,13 +61,18 @@ function Settings() {
       <SetupLayout
         key="mesa"
         title="Trocar de mesa"
-        description={`Hoje este tablet é da mesa ${number}. O que já foi pedido continua na mesa ${number}.`}
+        description={`Hoje este tablet é da mesa ${number}. O que já foi pedido continua na mesa ${number}; o pedido em montagem é apagado.`}
         footer={<Button variant="secondary" title="Voltar" onPress={back} />}
       >
         <TablePicker
           current={number}
           onPick={(n) =>
-            changeNumber(n).then(back, () =>
+            changeNumber(n).then(
+              () => {
+                if (n !== number) cart.clear();
+                back();
+              },
+              () =>
               dialog.alert({ title: 'Não foi possível salvar a mesa', message: 'Tente de novo.', icon: 'alerta', tone: 'danger' }),
             )
           }
@@ -80,6 +88,18 @@ function Settings() {
     );
   }
 
+  const clearOrder = async () => {
+    const ok = await dialog.confirm({
+      title: 'Apagar o pedido em montagem?',
+      message: order.locked
+        ? 'O envio dele não foi confirmado. Veja no PDV se já chegou antes de apagar.'
+        : 'Os itens escolhidos neste tablet somem. O que já foi enviado continua na mesa.',
+      confirmLabel: 'Apagar',
+      icon: 'excluir',
+      destructive: true,
+    });
+    if (ok) cart.clear();
+  };
   const leave = async () => {
     const ok = await dialog.confirm({
       title: 'Sair deste colaborador?',
@@ -110,6 +130,14 @@ function Settings() {
     >
       <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', gap: spacing.xl }}>
         <Row label="Mesa" value={String(number)} action="Trocar" disabled={!canPick} onPress={() => setView('mesa')} />
+        {order.count ? (
+          <Row
+            label="Pedido em montagem"
+            value={`${itemsLabel(order.count)}${order.locked ? ', envio não confirmado' : ''}`}
+            action="Apagar"
+            onPress={clearOrder}
+          />
+        ) : null}
         <Row label="PIN dos ajustes" value="••••" action="Trocar" onPress={() => setView('pin')} />
         <Row
           label="Colaborador"

@@ -38,20 +38,27 @@ export function QuestionCard({
   question,
   answers,
   onChange,
+  error,
 }: {
   question: CatalogQuestion;
   answers: ItemAnswer[];
   onChange: (answers: ItemAnswer[]) => void;
+  /** O que falta, mostrado depois de tentar adicionar. */
+  error?: string | null;
 }) {
+  const { colors } = useTheme();
   const single = isSingleChoice(question);
   const width = useWindowDimensions().width >= 1000 ? '50%' : '100%';
   return (
-    <Card style={{ paddingHorizontal: spacing.x4, paddingVertical: spacing.x3, gap: spacing.xl }}>
+    <Card style={{ paddingHorizontal: spacing.x4, paddingVertical: spacing.x3, gap: spacing.xl, ...(error && { borderColor: colors.danger500 }) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xl }}>
         <ThemedText variant="total" accessibilityRole="header" style={{ flex: 1 }}>
           {question.description}
         </ThemedText>
-        <Badge tone={question.required ? 'warning' : 'neutral'} label={questionHint(question)} />
+        <Badge
+          tone={error ? 'danger' : question.required ? 'warning' : 'neutral'}
+          label={error ?? questionHint(question)}
+        />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -spacing.md, rowGap: spacing.sm }}>
         {question.answers.map((option) => {

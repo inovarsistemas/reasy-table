@@ -10,11 +10,11 @@ import { useTheme } from '@/theme';
 /** Moldura do cardápio: menu lateral fixo, a tela da vez ao lado e a janela do produto por cima de tudo. */
 export default function CardapioLayout() {
   const { colors } = useTheme();
-  const product = useProductDialog();
+  const open = useProductDialog();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
       <View
-        importantForAccessibility={product ? 'no-hide-descendants' : 'auto'}
+        importantForAccessibility={open ? 'no-hide-descendants' : 'auto'}
         style={{ flex: 1, flexDirection: 'row' }}
       >
         <Sidebar />
@@ -23,7 +23,7 @@ export default function CardapioLayout() {
           <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgPage } }} />
         </View>
       </View>
-      {product ? <ProductDialog key={product.id} product={product} /> : null}
+      {open ? <ProductDialog key={`${open.product.id}:${open.line?.id ?? ''}`} {...open} /> : null}
     </View>
   );
 }

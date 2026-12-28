@@ -11,9 +11,9 @@ import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
 // Conta e Mais entram aqui junto com as telas deles.
-const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string }[] = [
-  { href: '/inicio', label: 'Início', icon: 'casa' },
-  { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: '/produto/' },
+const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string[] }[] = [
+  { href: '/inicio', label: 'Início', icon: 'casa', also: ['/enviado'] },
+  { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: ['/produto/', '/revisar'] },
 ];
 
 /** Menu lateral do cardápio, com o número da mesa no pé. */
@@ -29,14 +29,14 @@ export function Sidebar() {
       </View>
       <View style={{ flex: 1, gap: spacing.sm }}>
         {ITEMS.map((item) => {
-          const on = pathname === item.href || (!!item.also && pathname.startsWith(item.also));
+          const on = pathname === item.href || !!item.also?.some((p) => pathname.startsWith(p));
           const color = on ? colors.bgDark : colors.onDarkSecondary;
           return (
             <Pressable
               key={item.href}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              // Fecha o produto aberto e troca de aba, sem empilhar outra.
+              // Fecha o que estiver aberto por cima e troca de aba, sem empilhar outra.
               onPress={() => router.dismissTo(item.href)}
               style={({ pressed }) => ({
                 height: 72,

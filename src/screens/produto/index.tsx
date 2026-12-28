@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import type { ItemAnswer } from '@/api/types';
+import { cart } from '@/cart/store';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
@@ -11,22 +12,55 @@ import { LoadState } from '@/components/load-state';
 import { ThemedText } from '@/components/themed-text';
 import { useProductQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
-import { answersPrice, normalizeAnswers } from '@/utils/answers';
+import { answersPrice, normalizeAnswers, questionError } from '@/utils/answers';
 import { brl } from '@/utils/format';
 
-import { NoteField, QuantityTotal } from './parts';
+import { AddBar, addToOrder, NoteField } from './parts';
 import { QuestionCard } from './question-card';
 
-/** Produto com perguntas: foto e preço à esquerda; perguntas, observação, quantidade e total à direita. */
-export function Produto({ product }: { product: { id: number; name: string; price: number; groupName: string } }) {
+/** Produto com perguntas: foto e preço à esquerda; perguntas, observação e quantidade à direita. */
+export function Produto({
+  product,
+  lineId,
+}: {
+  product: { id: number; name: string; price: number; groupName: string };
+  /** Item do pedido em edição. */
+  lineId?: string;
+}) {
   const { colors } = useTheme();
+  const [line] = useState(() => cart.get().lines.find((l) => l.id === lineId));
   const catalog = useProductQuery(product);
-  const [picked, setPicked] = useState<ItemAnswer[]>([]);
-  const [qty, setQty] = useState(1);
-  const [note, setNote] = useState('');
+  const [picked, setPicked] = useState<ItemAnswer[]>(line?.answers ?? []);
+  const [qty, setQty] = useState(line?.qty ?? 1);
+  const [note, setNote] = useState(line?.note ?? '');
+  const [showErrors, setShowErrors] = useState(false);
+  const scroll = useRef<KeyboardAwareScrollViewRef>(null);
+  const questionY = useRef<Record<number, number>>({});
   // Nome, preço e perguntas de agora: se o cardápio mudar com a tela aberta, ela acompanha.
   const { name, price, groupName, questions = [] } = { ...product, ...catalog.data };
   const answers = normalizeAnswers(questions, picked);
+
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/cardapio'));
+  const add = () => {
+    const missing = questions.find((q) => questionError(q, answers));
+    if (missing) {
+      setShowErrors(true);
+      scroll.current?.scrollTo({ y: Math.max(0, (questionY.current[missing.id] ?? 0) - spacing.x4), animated: true });
+      return;
+    }
+    const ok = addToOrder({
+      id: line?.id,
+      productId: product.id,
+      name,
+      groupName,
+      price,
+      qty,
+      note: note.trim(),
+      answers,
+      asks: questions.length > 0,
+    });
+    if (ok) back();
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
@@ -45,9 +79,7 @@ export function Produto({ product }: { product: { id: number; name: string; pric
       >
         <Button
           variant="ghost"
-          icon="chevron-left"
-          title="Voltar"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/cardapio'))}
+          icon="chevron-left" title="Voltar" onPress={back}
         />
         <ThemedText variant="bodySecondary">{groupName}</ThemedText>
       </View>
@@ -66,6 +98,7 @@ export function Produto({ product }: { product: { id: number; name: string; pric
         </ScrollView>
         <View style={{ flex: 1, borderLeftWidth: 1, borderLeftColor: colors.borderDefault }}>
           <KeyboardAwareScrollView
+            ref={scroll}
             bottomOffset={spacing.x5}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingHorizontal: spacing.x5, paddingVertical: spacing.x4, gap: spacing.xxl }}
@@ -79,7 +112,16 @@ export function Produto({ product }: { product: { id: number; name: string; pric
                 onRetry={() => void catalog.refetch()}
               />
             ) : (
-              questions.map((q) => <QuestionCard key={q.id} question={q} answers={answers} onChange={setPicked} />)
+              questions.map((q) => (
+                <View key={q.id} onLayout={(e) => void (questionY.current[q.id] = e.nativeEvent.layout.y)}>
+                  <QuestionCard
+                    question={q}
+                    answers={answers}
+                    onChange={setPicked}
+                    error={showErrors ? questionError(q, answers) : null}
+                  />
+                </View>
+              ))
             )}
             <Card style={{ paddingHorizontal: spacing.x4, paddingVertical: spacing.x3 }}>
               <NoteField value={note} onChange={setNote} />
@@ -94,7 +136,15 @@ export function Produto({ product }: { product: { id: number; name: string; pric
               borderTopColor: colors.borderDefault,
             }}
           >
-            <QuantityTotal qty={qty} onChange={setQty} unit={price + answersPrice(answers)} />
+            <AddBar
+              qty={qty}
+              onChange={setQty}
+              unit={price + answersPrice(answers)}
+              title={line ? 'Salvar' : 'Adicionar ao pedido'}
+              // Sem as perguntas não dá para saber se falta responder algo.
+              disabled={catalog.data === undefined}
+              onAdd={add}
+            />
           </View>
         </View>
       </View>

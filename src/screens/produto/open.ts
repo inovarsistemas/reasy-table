@@ -2,11 +2,15 @@ import { router } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 
 import type { CatalogProduct } from '@/api/types';
+import type { Line } from '@/cart/logic';
 
-let current: CatalogProduct | null = null;
+/** `line`: o item do pedido que está sendo editado; ausente ao adicionar. */
+export type OpenProduct = { product: CatalogProduct; line?: Line };
+
+let current: OpenProduct | null = null;
 const listeners = new Set<() => void>();
-const set = (product: CatalogProduct | null) => {
-  current = product;
+const set = (next: OpenProduct | null) => {
+  current = next;
   listeners.forEach((l) => l());
 };
 const subscribe = (l: () => void) => {
@@ -14,13 +18,30 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 
-/** Com perguntas abre a tela do produto; sem perguntas, a janela por cima do cardápio. */
-export function openProduct(product: CatalogProduct) {
-  if (!product.questions?.length) return set(product);
+const openScreen = (p: Omit<CatalogProduct, 'questions'>, line?: Line) => {
+  set(null);
   router.push({
     pathname: '/produto/[codigo]',
-    params: { codigo: String(product.id), nome: product.name, preco: String(product.price), grupo: product.groupName },
+    params: {
+      codigo: String(p.id),
+      nome: p.name,
+      preco: String(p.price),
+      grupo: p.groupName,
+      ...(line ? { linha: line.id } : {}),
+    },
   });
+};
+
+/** Com perguntas abre a tela do produto; sem perguntas, a janela por cima do cardápio. */
+export function openProduct(product: CatalogProduct, line?: Line) {
+  if (product.questions?.length) openScreen(product, line);
+  else set({ product, line });
+}
+
+export function editLine(line: Line) {
+  const product = { id: line.productId, name: line.name, price: line.price, groupName: line.groupName };
+  if (line.asks) openScreen(product, line);
+  else set({ product, line });
 }
 
 export const closeProduct = () => set(null);

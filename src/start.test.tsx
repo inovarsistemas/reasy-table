@@ -7,6 +7,7 @@ import AbasLayout from './app/(cardapio)/(abas)/_layout';
 import CardapioRoute from './app/(cardapio)/(abas)/cardapio';
 import CardapioLayout from './app/(cardapio)/_layout';
 import RootLayout from './app/_layout';
+import { cart } from './cart/store';
 import { openProduct } from './screens/produto/open';
 
 type State = { connection: string; session: string; table: string };
@@ -14,6 +15,8 @@ let mockState: State;
 const mockListeners = new Set<() => void>();
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
+jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
+jest.mock('@/data/queries', () => ({ useProductQuery: () => ({ data: undefined }) }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => undefined }));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardProvider: ({ children }: { children: React.ReactNode }) => children,
@@ -88,6 +91,8 @@ const open = async (state: State) => {
     '(cardapio)/(abas)/inicio': page('inicio'),
     '(cardapio)/(abas)/cardapio': CardapioRoute,
     '(cardapio)/produto/[codigo]': page('produto'),
+    '(cardapio)/revisar': page('revisar'),
+    '(cardapio)/enviado': page('enviado'),
     entrar: page('entrar'),
     'trocar-pdv': page('trocar'),
     'escolher-mesa': page('mesa'),
@@ -231,4 +236,33 @@ it('o Cardápio guarda o grupo ao trocar de aba, e o atalho do Início manda nel
   await act(async () => router.navigate({ pathname: '/cardapio', params: { grupo: 'top' } }));
   await settle();
   expect(screen.getByText('grupo:top')).toBeTruthy();
+});
+
+it('adiciona pela janela, revisa e, depois de enviado, volta ao início', async () => {
+  const press = async (name: RegExp) => {
+    await act(async () => fireEvent.press(screen.getByRole('button', { name })));
+    await settle();
+  };
+  await open(READY);
+  await go('/inicio');
+  await act(async () => openProduct({ ...burger, questions: [] }));
+  await press(/^Aumentar quantidade/);
+  await press(/^Adicionar/);
+  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2 }]);
+  await press(/^Revisar e pedir/);
+  expect(app.getPathname()).toBe('/revisar');
+  await act(async () => router.replace('/enviado'));
+  await settle();
+  await act(async () => router.dismissTo('/inicio'));
+  await settle();
+  expect(app.getPathname()).toBe('/inicio');
+});
+
+it('parear com outro PDV apaga o pedido em montagem', async () => {
+  await open(READY);
+  await act(async () => {
+    cart.saveLine({ productId: 7, name: 'Burger', groupName: 'B', price: 30, qty: 1, note: '', answers: [], asks: false });
+  });
+  await set({ connection: 'unpaired', session: 'signed-out', table: 'unset' });
+  expect(cart.get().lines).toEqual([]);
 });

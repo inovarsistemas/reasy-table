@@ -84,12 +84,12 @@ it('usa o preço atual do cardápio e avisa enquanto as opções carregam', asyn
 
 it('não adiciona sem a obrigatória; respondida, vai para o pedido com os adicionais', async () => {
   await render(<Produto product={product} />);
-  await press('button', /^Adicionar ao pedido/);
+  await press('button', /^Adicionar/);
   expect(cart.get().lines).toEqual([]);
   expect(screen.getByText('Escolha uma opção')).toBeTruthy();
   await press('radio', 'Ao ponto');
   await press('button', 'Aumentar Bacon');
-  await press('button', /^Adicionar ao pedido/);
+  await press('button', /^Adicionar/);
   expect(cart.get().lines).toMatchObject([{ productId: 7, price: 30, qty: 1, asks: true, answers: [{ answerId: 10 }, { answerId: 20 }] }]);
   expect(router.back).toHaveBeenCalledTimes(1);
 });

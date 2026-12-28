@@ -140,7 +140,7 @@ export function Produto({
               qty={qty}
               onChange={setQty}
               unit={price + answersPrice(answers)}
-              title={line ? 'Salvar' : 'Adicionar ao pedido'}
+              title={line ? 'Salvar' : 'Adicionar'}
               // Sem as perguntas não dá para saber se falta responder algo.
               disabled={catalog.data === undefined}
               onAdd={add}

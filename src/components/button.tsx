@@ -93,7 +93,7 @@ export function Button({
             ) : null}
           </View>
           {typeof trailing === 'string' ? (
-            <Text style={[text, { color: v.fg, fontVariant: ['tabular-nums'] }]}>{trailing}</Text>
+            <Text numberOfLines={1} style={[text, { flexShrink: 0, color: v.fg, fontVariant: ['tabular-nums'] }]}>{trailing}</Text>
           ) : (
             trailing
           )}

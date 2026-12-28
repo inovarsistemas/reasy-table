@@ -34,13 +34,22 @@ export function ProductRowCard({ product }: { product: CatalogProduct }) {
       accessibilityLabel={label(product)}
       style={{ height: 108, flexDirection: 'row' }}
     >
-      <View style={{ flex: 1, paddingHorizontal: spacing.xxl, paddingVertical: spacing.xl, justifyContent: 'space-between' }}>
+      {/* Margem menor do lado da foto: com a fonte do aparelho aumentada, uma palavra longa ainda cabe inteira. */}
+      <View
+        style={{
+          flex: 1,
+          paddingLeft: spacing.xxl,
+          paddingRight: spacing.md,
+          paddingVertical: spacing.xl,
+          justifyContent: 'space-between',
+        }}
+      >
         <ThemedText variant="productName" numberOfLines={3}>
           {product.name}
         </ThemedText>
         <ThemedText variant="total">{brl(product.price)}</ThemedText>
       </View>
-      <ProductPhoto productId={product.id} iconSize={28} style={{ width: 104, borderRadius: 0, borderWidth: 0 }} />
+      <ProductPhoto productId={product.id} iconSize={28} style={{ width: 84, borderRadius: 0, borderWidth: 0 }} />
     </Card>
   );
 }

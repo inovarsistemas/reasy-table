@@ -100,3 +100,12 @@ Aparelho revogado: `401 device_invalid`.
 - Os textos de `warnings` e `message` falam de impressora e são para a equipe: não mostre ao cliente. O caixa recebe o
   aviso sozinho quando a impressão falha.
 - Depois do primeiro pagamento da mesa no caixa, o lançamento é recusado com `422 business`.
+
+## 8. Item que não imprime (aviso do time do PDV)
+
+- O item que não imprimir na produção não entra no pedido. Se nada imprimiu: `422 business`.
+- `notLaunched` vem sempre no `200` (`[]` quando tudo entrou). Cada item traz `productId`, `productName`, `quantity`,
+  `note`, `answers` e `reason`.
+- Grupo sem impressora configurada: o item **é** lançado, mas não será impresso. `notLaunched` vem vazio, com aviso em
+  `production.warnings` e `production.status` `failed`. Não decida pelo `production.status`.
+- Tentar de novo depois de `422` ou de `notLaunched`: chave **nova**, só com o que faltou.

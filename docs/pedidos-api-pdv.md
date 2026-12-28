@@ -2,9 +2,8 @@
 
 ## Falta esclarecer ou criar
 
-1. **Formato de `notLaunched`** no lançamento: quais campos cada item traz.
-2. **Pedir a conta pelo tablet**, sem imprimir: só avisar o caixa.
-3. **Grupos que o cliente não deve ver** (ex.: INSUMOS): hoje o catálogo manda todos.
+1. **Pedir a conta pelo tablet**, sem imprimir: só avisar o caixa.
+2. **Grupos que o cliente não deve ver** (ex.: INSUMOS): hoje o catálogo manda todos.
 
 ## Para completar o design
 

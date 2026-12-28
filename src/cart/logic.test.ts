@@ -1,4 +1,4 @@
-import type { CatalogProduct } from '@/api/types';
+import type { CatalogProduct, NotLaunchedItem } from '@/api/types';
 
 import {
   cartCount,
@@ -84,22 +84,24 @@ it('lê o que foi salvo, com o envio a confirmar, e descarta o que for inválido
 
 describe('itens que o PDV não lançou', () => {
   const { lines } = [line, burger, { ...burger, answers: [], note: 'sem sal' }].reduce((c, l) => saveLine(c, l), emptyCart);
+  // Formato do PDV: as respostas vêm só com os códigos.
+  const miss = (o: Partial<NotLaunchedItem>): NotLaunchedItem => ({ productId: 9, productName: 'Burger', quantity: 1, note: '', answers: [], ...o });
   const names = (ls: { name: string; qty: number }[]) => ls.map((l) => `${l.qty} ${l.name}`);
 
   it('acha pelo produto, com a quantidade que faltou', () => {
-    const all = splitLaunched(lines, [{ productId: 7 }]);
+    const all = splitLaunched(lines, [miss({ productId: 7, quantity: 2 })]);
     expect([names(all.sent), names(all.kept), all.unclear]).toEqual([['1 Burger', '1 Burger'], ['2 Coca'], false]);
-    const one = splitLaunched(lines, [{ productId: 7, quantity: 1 }]);
+    const one = splitLaunched(lines, [miss({ productId: 7 })]);
     expect([names(one.sent)[0], names(one.kept)]).toEqual(['1 Coca', ['1 Coca']]);
   });
 
   it('mesmo produto em duas linhas: desempata pela observação e pelas respostas', () => {
-    expect(splitLaunched(lines, [{ productId: 9, note: 'sem sal' }]).kept).toMatchObject([{ note: 'sem sal' }]);
-    expect(splitLaunched(lines, [{ productId: 9, answers: [bacon] }]).kept).toMatchObject([{ answers: [bacon] }]);
+    expect(splitLaunched(lines, [miss({ note: 'sem sal' })]).kept).toMatchObject([{ note: 'sem sal' }]);
+    expect(splitLaunched(lines, [miss({ answers: [{ questionId: 2, answerId: 20, quantity: 2 }] })]).kept).toMatchObject([{ answers: [bacon] }]);
   });
 
   it('sem saber qual é, não devolve nada ao pedido e avisa', () => {
-    for (const entry of [{ productId: 9 }, { productId: 99 }, 'texto', null]) {
+    for (const entry of [miss({}), miss({ productId: 99 })]) {
       expect(splitLaunched(lines, [entry])).toEqual({ sent: lines, kept: [], unclear: true });
     }
   });

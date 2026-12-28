@@ -165,13 +165,20 @@ export type LaunchItem = {
 };
 /** POST /v1/device/order/launch: vai sempre para a mesa cadastrada no aparelho. */
 export type LaunchRequest = { items: LaunchItem[] };
+/** Item que não imprimiu e por isso ficou fora do pedido. */
+export type NotLaunchedItem = {
+  productId: number;
+  productName: string;
+  quantity: number;
+  note?: string | null;
+  answers?: { questionId: number; answerId: number; quantity: number }[] | null;
+  /** Fala de impressora: é para a equipe, não mostre ao cliente. */
+  reason?: string | null;
+};
 export type LaunchResponse = {
   order: Order;
-  /**
-   * O que não entrou no pedido. O guia do tablet não descreve o formato: o app só conta com o productId e confere o
-   * resto (ver splitLaunched). Reasy antigo não manda.
-   */
-  notLaunched?: unknown[] | null;
+  /** Decide o que continua no pedido em montagem. [] = entrou tudo; Reasy antigo não manda. */
+  notLaunched?: NotLaunchedItem[] | null;
 };
 
 // Limites do contrato

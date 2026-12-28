@@ -32,9 +32,10 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
   "Tentar de novo" repete a mesma chave e o mesmo corpo: o PDV não lança em dobro, nem se o app fechar no meio.
 - Recusado pelo PDV (4xx): nada foi lançado, o pedido destrava e o cardápio recarrega. O texto do PDV é para a equipe,
   então a tela mostra o dela e pede para chamar o garçom.
-- `notLaunched` com itens: a tela mostra o que não entrou, e isso continua no pedido. O guia do tablet não traz o formato
-  desses itens; o app casa pelo `productId` (e pela observação e respostas, se vierem). Sem certeza, não devolve ao
-  pedido, para o cliente não pedir em dobro. **Confirmar o formato com o time do PDV.**
+- **Item que não imprime não entra no pedido.** Nada imprimiu: 422, como acima. Parte imprimiu: 200 com `notLaunched`;
+  a tela mostra o que não entrou, e isso continua no pedido, para ir com uma chave nova. O app casa pelo `productId`,
+  observação e respostas. Sem certeza, não devolve ao pedido, para o cliente não pedir em dobro.
+- Grupo sem impressora: o item é lançado e o PDV avisa a equipe. O tablet trata como enviado e não mostra o aviso.
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
 - Em tela com menos de 1100 dp, "Meu pedido" vira uma barra embaixo do cardápio.

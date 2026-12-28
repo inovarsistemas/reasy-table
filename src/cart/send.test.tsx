@@ -84,6 +84,11 @@ it('o que não entrou continua no pedido, livre para mudar; o resto conta como e
   expect(await send()).toEqual({ kind: 'sent' });
   expect(getLastSent()).toMatchObject({ lines: [{ name: 'Coca' }], kept: [{ name: 'Suco' }] });
   expect(cart.get()).toMatchObject({ pending: null, lines: [{ name: 'Suco', qty: 1 }] });
+  // Reenviar o que faltou: chave nova, porque a mesma devolveria a mesma resposta sem imprimir.
+  mockLaunch.mockResolvedValue(ok([]));
+  await send();
+  expect(keys()).toEqual(['chave-1', 'chave-2']);
+  expect(mockLaunch.mock.calls[1][1]).toEqual({ items: [{ productId: 8, quantity: 1 }] });
 });
 
 it('nada entrou: é recusa, e o pedido continua inteiro', async () => {

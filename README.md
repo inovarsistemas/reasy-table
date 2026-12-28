@@ -34,6 +34,7 @@ src/
   connection/   pareamento, conferência assinada (Ed25519) e estado da conexão com o PDV
   session/      login provisório, tratamento dos 401 e o stream de tempo real
   table/        a mesa do tablet e o PIN dos ajustes
+  cart/         o pedido em montagem, salvo no aparelho, e o envio para a cozinha
   data/         consultas ao PDV com React Query
 ```
 

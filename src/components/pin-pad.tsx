@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { radius, spacing, useTheme } from '@/theme';
 import { PIN_LENGTH } from '@/table/pin';
@@ -9,7 +9,6 @@ import { ThemedText } from './themed-text';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'apagar'];
 const KEY_WIDTH = 88;
-const KEY_HEIGHT = 60;
 
 /** Teclado de PIN na tela, sem abrir o do sistema. Chama `onComplete` no último número e se limpa. */
 export function PinPad({
@@ -26,6 +25,10 @@ export function PinPad({
 }) {
   const { colors } = useTheme();
   const [pin, setPin] = useState('');
+  // Em tela baixa as teclas encolhem para o teclado caber inteiro, sem rolar.
+  const short = useWindowDimensions().height < 500;
+  const keyHeight = short ? 44 : 60;
+  const gap = short ? spacing.md : spacing.xl;
 
   const press = (key: string) => {
     if (key === 'apagar') return setPin(pin.slice(0, -1));
@@ -36,7 +39,7 @@ export function PinPad({
   };
 
   return (
-    <View style={{ alignItems: 'center', gap: spacing.x4 }}>
+    <View style={{ alignItems: 'center', gap: short ? spacing.lg : spacing.x4 }}>
       <ThemedText variant="dialogTitle" accessibilityRole="header">
         {title}
       </ThemedText>
@@ -67,7 +70,7 @@ export function PinPad({
       >
         {pin ? '' : (message ?? '')}
       </ThemedText>
-      <View style={{ width: KEY_WIDTH * 3 + spacing.xl * 2, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xl }}>
+      <View style={{ width: KEY_WIDTH * 3 + gap * 2, flexDirection: 'row', flexWrap: 'wrap', gap }}>
         {KEYS.map((key) =>
           key ? (
             <Pressable
@@ -79,7 +82,7 @@ export function PinPad({
               onPress={() => press(key)}
               style={({ pressed }) => ({
                 width: KEY_WIDTH,
-                height: KEY_HEIGHT,
+                height: keyHeight,
                 borderRadius: radius.md,
                 borderCurve: 'continuous',
                 borderWidth: 1,
@@ -93,7 +96,7 @@ export function PinPad({
               {key === 'apagar' ? <Icon name="chevron-left" size={24} /> : <ThemedText variant="key">{key}</ThemedText>}
             </Pressable>
           ) : (
-            <View key="vazio" style={{ width: KEY_WIDTH, height: KEY_HEIGHT }} />
+            <View key="vazio" style={{ width: KEY_WIDTH, height: keyHeight }} />
           ),
         )}
       </View>

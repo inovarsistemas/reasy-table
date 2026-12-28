@@ -56,6 +56,7 @@ function Settings() {
   if (view === 'mesa') {
     return (
       <SetupLayout
+        key="mesa"
         title="Trocar de mesa"
         description={`Hoje este tablet é da mesa ${number}. O que já foi pedido continua na mesa ${number}.`}
         footer={<Button variant="secondary" title="Voltar" onPress={back} />}
@@ -73,7 +74,7 @@ function Settings() {
   }
   if (view === 'pin') {
     return (
-      <SetupLayout title="Trocar o PIN" footer={<Button variant="secondary" title="Voltar" onPress={back} />}>
+      <SetupLayout key="pin" title="Trocar o PIN" footer={<Button variant="secondary" title="Voltar" onPress={back} />}>
         <NewPin onDone={(pin) => changePin(pin).then(back)} />
       </SetupLayout>
     );
@@ -102,6 +103,7 @@ function Settings() {
 
   return (
     <SetupLayout
+      key="menu"
       title="Ajustes do tablet"
       description={`Versão ${Constants.expoConfig?.version ?? '-'}`}
       footer={<Button title="Fechar" onPress={close} />}

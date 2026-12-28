@@ -14,6 +14,7 @@ export function EscolherMesa() {
   if (picked === null) {
     return (
       <SetupLayout
+        key="mesa"
         title="Em qual mesa este tablet fica?"
         description="Os pedidos feitos aqui vão para essa mesa. Dá para trocar depois, nos ajustes."
       >
@@ -23,6 +24,7 @@ export function EscolherMesa() {
   }
   return (
     <SetupLayout
+      key="pin"
       title={`Mesa ${picked}`}
       description="Crie um PIN para o cliente não mexer nos ajustes. Para abrir os ajustes depois, segure o número da mesa por 2 segundos."
       footer={<Button variant="secondary" title="Escolher outra mesa" onPress={() => setPicked(null)} />}

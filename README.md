@@ -2,7 +2,7 @@
 
 Cardápio em tablet que fica na mesa: o cliente vê os produtos e pede direto para a cozinha. Feito com Expo
 (SDK 58) e Expo Router, só para Android, em paisagem. Fala com o PDV na rede local pela API Food v1
-(`docs/openapi.json`). O plano está em `docs/plano.md` e o que falta na API em `docs/pedidos-api-pdv.md`.
+(`docs/guia-tablet.md`; `docs/openapi.json` é do app do garçom). O plano está em `docs/plano.md` e o que falta na API em `docs/pedidos-api-pdv.md`.
 
 ## Rodar
 
@@ -15,12 +15,12 @@ Antes de dar algo por pronto: `npm run lint`, `npm run typecheck` e `npm test`.
 
 ## Instalar numa mesa
 
-1. **Parear:** ler o QR de "Parear aparelho" do PDV.
-2. **Entrar** com um colaborador. É provisório, até a API ter um acesso próprio da mesa.
-3. **Escolher a mesa** e criar o PIN dos ajustes.
+1. No Reasy: Configurações, Apps Externos, Parear aparelho, **Autoatendimento**.
+2. **Ler o QR** no tablet.
+3. **Digitar o número da mesa.**
 
-Depois disso o tablet abre sempre no descanso. Para abrir os ajustes (trocar de mesa, de PIN, de colaborador ou de
-PDV), segure o número da mesa por 2 segundos e digite o PIN. Quem esqueceu o PIN entra com a senha do colaborador.
+Depois disso o tablet abre sempre no descanso. Para abrir os ajustes (trocar de mesa ou
+de PDV), segure o número da mesa por 2 segundos e digite a senha da Inovar.
 
 ## Estrutura
 
@@ -30,12 +30,13 @@ src/
   screens/      corpo das telas
   components/   componentes do design system Reasy
   theme/        tokens: cores, espaço, tipografia, raio, sombra
-  api/          cliente HTTP, rotas do PDV, tipos do contrato e parser do tempo real (SSE)
+  api/          cliente HTTP, rotas do PDV, tipos do contrato
   connection/   pareamento, conferência assinada (Ed25519) e estado da conexão com o PDV
-  session/      login provisório, tratamento dos 401 e o stream de tempo real
-  table/        a mesa do tablet e o PIN dos ajustes
+  support/      senha da Inovar e o limite de tentativas
   cart/         o pedido em montagem, salvo no aparelho, e o envio para a cozinha
   data/         consultas ao PDV com React Query
 ```
 
-`api/`, `connection/` e `session/` vieram do app do garçom (Reasy Pedidos). Correção num deles costuma valer no outro.
+`modules/argon2` é o módulo nativo que confere a senha da Inovar.
+
+`api/` e `connection/` vieram do app do garçom (Reasy Pedidos). Correção num deles costuma valer no outro.

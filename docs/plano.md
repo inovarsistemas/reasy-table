@@ -5,18 +5,21 @@ escondido no app, sem dado inventado.
 
 | Etapa | O que entra | Situação |
 |---|---|---|
-| 1. Base | Projeto, visual Reasy, pareamento, login provisório, escolha da mesa, ajustes com PIN, descanso | feita |
+| 1. Base | Projeto, visual Reasy, pareamento com a mesa, ajustes com a senha da Inovar, descanso | feita |
 | 2. Cardápio | Início, grupos, produtos e detalhe do produto com perguntas | feita |
 | 3. Pedido | "Meu pedido", revisão, envio e confirmação | feita |
-| 4. Conta | Itens da mesa em tempo real, taxa de serviço, "Pedir a conta" | |
+| 4. Conta | Consumo da mesa, taxa de serviço e total | feita |
 | 5. Uso na mesa | Travar o tablet no app, voltar sozinho ao descanso, limpar o pedido entre clientes | |
 | 6. Extras | Mais, banners e avaliação, conforme a API permitir | |
 
-## A decidir
+## Acesso do tablet
 
-- **"Pedir a conta" pode imprimir?** Hoje a única rota (`POST /orders/{uuid}/bill`) já imprime a conferência no caixa.
-- **Falha de impressão:** regra pedida para os apps: se o pedido não imprime, ele não é lançado e o app mostra o erro.
-  Depende do PDV, que hoje grava o pedido antes de imprimir.
+Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colaborador, e a mesa cadastrada no aparelho.
+
+- **Ajustes** (trocar de mesa, apagar o pedido em montagem, desconectar) pedem a senha da Inovar, conferida no aparelho
+  com o hash do pareamento (`modules/argon2`, biblioteca argon2kt). Cinco erros travam por 1 minuto.
+- **Sem tempo real:** o app confere o PDV a cada 30 s e a versão do catálogo a cada 60 s.
+- Pareamento de versão anterior (canal do garçom) é apagado ao abrir: o tablet precisa parear de novo.
 
 ## Cardápio: diferenças do design
 
@@ -27,12 +30,20 @@ escondido no app, sem dado inventado.
 
 - A chave do envio (`Idempotency-Key`) é gravada no aparelho antes de o pedido sair. Sem resposta, o pedido trava e
   "Tentar de novo" repete a mesma chave e o mesmo corpo: o PDV não lança em dobro, nem se o app fechar no meio.
-- Recusado pelo PDV (4xx): nada foi lançado, o pedido destrava e o cardápio recarrega.
-- Gravado mas não impresso: a tela pede para chamar o garçom e diz para não pedir de novo. Vira erro quando o PDV
-  passar a recusar o que não imprime.
+- Recusado pelo PDV (4xx): nada foi lançado, o pedido destrava e o cardápio recarrega. O texto do PDV é para a equipe,
+  então a tela mostra o dela e pede para chamar o garçom.
+- `notLaunched` com itens: a tela mostra o que não entrou, e isso continua no pedido. O guia do tablet não traz o formato
+  desses itens; o app casa pelo `productId` (e pela observação e respostas, se vierem). Sem certeza, não devolve ao
+  pedido, para o cliente não pedir em dobro. **Confirmar o formato com o time do PDV.**
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
 - Em tela com menos de 1100 dp, "Meu pedido" vira uma barra embaixo do cardápio.
 
 Diferenças do design: sem número do pedido, "Observação do pedido", "Que tal adicionar?" e "Para a sobremesa" (a API
-não tem). "Ver conta" e o valor da mesa entram com a etapa 4.
+não tem).
+
+## Conta: diferenças do design
+
+- Sem "Pedir a conta": a API não tem essa rota para o tablet. A tela diz para chamar o garçom.
+- Sem o total por grupo: os itens do pedido não trazem o grupo. No lugar, subtotal, taxa de serviço e desconto.
+- Itens cancelados no caixa não aparecem.

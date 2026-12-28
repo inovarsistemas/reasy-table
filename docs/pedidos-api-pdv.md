@@ -1,11 +1,10 @@
 # O que o cardápio de mesa precisa da API do PDV
 
-## Necessário antes de ir para clientes
+## Falta esclarecer ou criar
 
-1. **Acesso próprio da mesa.** Um token preso a uma mesa, sem login de colaborador, que só veja e lance nela. Hoje o
-   tablet usa a sessão de um colaborador, que enxerga e lança em qualquer mesa, e o pedido sai em nome dessa pessoa.
-2. **Pedido que não imprime não é lançado.** Devolver erro no `POST /orders/launch` em vez de gravar com aviso.
-3. **Pedir a conta sem imprimir.** Só marcar a mesa como "pediu a conta" e avisar o caixa.
+1. **Formato de `notLaunched`** no lançamento: quais campos cada item traz.
+2. **Pedir a conta pelo tablet**, sem imprimir: só avisar o caixa.
+3. **Grupos que o cliente não deve ver** (ex.: INSUMOS): hoje o catálogo manda todos.
 
 ## Para completar o design
 

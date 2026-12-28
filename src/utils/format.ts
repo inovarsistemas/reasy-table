@@ -13,10 +13,6 @@ export function itemsLabel(n: number) {
   return plural(n, 'item', 'itens');
 }
 
-export function firstName(name: string) {
-  return name.trim().split(/\s+/)[0] ?? name;
-}
-
 /** Hora no fuso do aparelho, ex. "20:14". */
 export function clock(ms: number) {
   const d = new Date(ms);

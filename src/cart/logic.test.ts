@@ -9,6 +9,7 @@ import {
   reprice,
   saveLine,
   setQty,
+  splitLaunched,
   startSend,
   type LineInput,
 } from './logic';
@@ -60,26 +61,46 @@ it('atualiza os preços com o cardápio de agora; sem mudança devolve o mesmo c
 
 it('com envio a confirmar o pedido trava, e repetir usa a mesma chave e o mesmo corpo', () => {
   const cart = saveLine(emptyCart, burger, id);
-  const sent = startSend(cart, 10, () => 'chave-1');
+  const sent = startSend(cart, () => 'chave-1');
   expect(sent.pending).toEqual({
     key: 'chave-1',
     body: {
-      type: 'mesa',
-      number: 10,
       items: [{ productId: 9, quantity: 1, note: undefined, answers: [{ questionId: 2, answerId: 20, quantity: 2 }] }],
     },
   });
   expect(saveLine(sent, line, id)).toBe(sent);
   expect(setQty(sent, 'id0', 5)).toBe(sent);
   expect(removeLine(sent, 'id0')).toBe(sent);
-  // Mesmo que a mesa do tablet mude, a repetição é idêntica.
-  expect(startSend(sent, 11, () => 'chave-2').pending).toBe(sent.pending);
+  expect(startSend(sent, () => 'chave-2').pending).toBe(sent.pending);
 });
 
 it('lê o que foi salvo, com o envio a confirmar, e descarta o que for inválido', () => {
-  const sent = startSend(saveLine(emptyCart, burger, id), 10, () => 'chave-1');
+  const sent = startSend(saveLine(emptyCart, burger, id), () => 'chave-1');
   expect(parseCart(JSON.stringify(sent))).toEqual(JSON.parse(JSON.stringify(sent)));
   expect(parseCart('{quebrado')).toEqual(emptyCart);
   expect(parseCart('null')).toEqual(emptyCart);
   expect(parseCart(JSON.stringify({ lines: [{ id: 'x', qty: 0 }], pending: sent.pending }))).toEqual(emptyCart);
+});
+
+describe('itens que o PDV não lançou', () => {
+  const { lines } = [line, burger, { ...burger, answers: [], note: 'sem sal' }].reduce((c, l) => saveLine(c, l), emptyCart);
+  const names = (ls: { name: string; qty: number }[]) => ls.map((l) => `${l.qty} ${l.name}`);
+
+  it('acha pelo produto, com a quantidade que faltou', () => {
+    const all = splitLaunched(lines, [{ productId: 7 }]);
+    expect([names(all.sent), names(all.kept), all.unclear]).toEqual([['1 Burger', '1 Burger'], ['2 Coca'], false]);
+    const one = splitLaunched(lines, [{ productId: 7, quantity: 1 }]);
+    expect([names(one.sent)[0], names(one.kept)]).toEqual(['1 Coca', ['1 Coca']]);
+  });
+
+  it('mesmo produto em duas linhas: desempata pela observação e pelas respostas', () => {
+    expect(splitLaunched(lines, [{ productId: 9, note: 'sem sal' }]).kept).toMatchObject([{ note: 'sem sal' }]);
+    expect(splitLaunched(lines, [{ productId: 9, answers: [bacon] }]).kept).toMatchObject([{ answers: [bacon] }]);
+  });
+
+  it('sem saber qual é, não devolve nada ao pedido e avisa', () => {
+    for (const entry of [{ productId: 9 }, { productId: 99 }, 'texto', null]) {
+      expect(splitLaunched(lines, [entry])).toEqual({ sent: lines, kept: [], unclear: true });
+    }
+  });
 });

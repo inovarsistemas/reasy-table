@@ -3,21 +3,19 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { errorMessage } from '@/api/errors';
 import { parsePairingQr } from '@/api/pairing';
+import type { PairingQr } from '@/api/types';
 import { Button } from '@/components/button';
 import { SetupLayout } from '@/components/setup-layout';
+import { TableForm } from '@/components/table-form';
 import { ThemedText } from '@/components/themed-text';
-import { PairingError, useConnection } from '@/connection/connection-provider';
+import { useConnection } from '@/connection/connection-provider';
 import { radius, spacing, useTheme } from '@/theme';
 
-type Phase = { kind: 'scanning' } | { kind: 'pairing' } | { kind: 'error'; message: string };
+type Phase = { kind: 'scanning' } | { kind: 'table'; qr: PairingQr } | { kind: 'invalid' };
 
-/**
- * §4: lê o QR que o PDV mostra em "Parear aparelho".
- * `onClose`: aberta com o tablet já pareado; mostra Cancelar e fecha ao terminar.
- */
-export function Pareamento({ onClose }: { onClose?: () => void }) {
+/** Lê o QR que o PDV mostra em "Parear aparelho" e pergunta a mesa onde o tablet fica. */
+export function Pareamento() {
   const { colors } = useTheme();
   const { height } = useWindowDimensions();
   const { pairWithQr } = useConnection();
@@ -27,21 +25,11 @@ export function Pareamento({ onClose }: { onClose?: () => void }) {
   const [facing, setFacing] = useState<'back' | 'front'>('back');
   const busy = useRef(false);
 
-  const onScanned = async ({ data }: BarcodeScanningResult) => {
+  const onScanned = ({ data }: BarcodeScanningResult) => {
     if (busy.current) return;
     busy.current = true;
     const qr = parsePairingQr(data);
-    if (!qr) {
-      setPhase({ kind: 'error', message: 'Esse QR não é de pareamento do PDV. Abra a tela "Parear aparelho" no PDV.' });
-      return;
-    }
-    setPhase({ kind: 'pairing' });
-    try {
-      await pairWithQr(qr);
-      onClose?.();
-    } catch (e) {
-      setPhase({ kind: 'error', message: e instanceof PairingError ? e.message : errorMessage(e) });
-    }
+    setPhase(qr ? { kind: 'table', qr } : { kind: 'invalid' });
   };
 
   const scanAgain = () => {
@@ -49,15 +37,28 @@ export function Pareamento({ onClose }: { onClose?: () => void }) {
     setPhase({ kind: 'scanning' });
   };
 
+  if (phase.kind === 'table') {
+    return (
+      <SetupLayout
+        key="mesa"
+        title="Em qual mesa este tablet fica?"
+        description="Os pedidos feitos aqui vão para essa mesa. Para trocar depois, é preciso a senha da Inovar."
+        footer={<Button variant="secondary" icon="qrcode" title="Ler outro QR" onPress={scanAgain} />}
+      >
+        {/* Pareou: as rotas protegidas trocam esta tela pelo descanso. */}
+        <TableForm submitLabel="Parear" onSubmit={(table) => pairWithQr(phase.qr, table)} />
+      </SetupLayout>
+    );
+  }
+
   const size = Math.max(200, Math.min(420, height - 200));
   return (
     <SetupLayout
+      key="qr"
       title="Parear com o PDV"
-      description='No PDV, abra o Food e toque em "Parear aparelho". Depois aponte a câmera para o QR que aparece na tela.'
+      description='No Reasy, abra Configurações, Apps Externos, "Parear aparelho" e escolha Autoatendimento. Depois aponte a câmera para o QR.'
       footer={
-        phase.kind === 'pairing' ? null : onClose ? (
-          <Button variant="secondary" title="Cancelar" onPress={onClose} />
-        ) : __DEV__ ? (
+        __DEV__ ? (
           <Button variant="secondary" title="Digitar dados (dev)" onPress={() => router.push('/pareamento/manual')} />
         ) : null
       }
@@ -92,15 +93,10 @@ export function Pareamento({ onClose }: { onClose?: () => void }) {
               <Button title="Abrir configurações" onPress={() => Linking.openSettings()} />
             )}
           </>
-        ) : phase.kind === 'pairing' ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl, minHeight: 44 }}>
-            <ActivityIndicator color={colors.action} />
-            <ThemedText variant="body">Pareando com o PDV…</ThemedText>
-          </View>
-        ) : phase.kind === 'error' ? (
+        ) : phase.kind === 'invalid' ? (
           <>
             <ThemedText accessibilityLiveRegion="polite" variant="body" style={{ color: colors.danger700 }}>
-              {phase.message}
+              {'Esse QR não é de pareamento. Abra "Parear aparelho" no Reasy.'}
             </ThemedText>
             <Button title="Ler outro QR" icon="qrcode" onPress={scanAgain} />
           </>

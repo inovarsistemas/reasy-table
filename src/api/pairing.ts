@@ -3,7 +3,7 @@ import type { PairingQr, PairingRequest, PairingResponse } from './types';
 
 /** POST /v1/pairing (sem auth). */
 export function pair(address: PdvAddress, body: Omit<PairingRequest, 'channel'>) {
-  return request<PairingResponse>(address, '/pairing', { method: 'POST', body: { ...body, channel: 'garcom' } });
+  return request<PairingResponse>(address, '/pairing', { method: 'POST', body: { ...body, channel: 'tablet' } });
 }
 
 /** Lê o conteúdo do QR do PDV. Devolve null se não for um QR de pareamento válido. */

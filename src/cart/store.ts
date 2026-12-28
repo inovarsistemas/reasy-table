@@ -16,6 +16,7 @@ import {
   setQty,
   startSend,
   type Cart,
+  type Line,
   type LineInput,
 } from './logic';
 
@@ -61,13 +62,15 @@ export const cart = {
   removeLine: (id: string) => set(removeLine(state, id)),
   reprice: (product: CatalogProduct) => set(reprice(state, product)),
   /** Trava o pedido e grava a chave do envio antes de ele sair. */
-  startSend: (table: number) => {
-    const next = startSend(state, table, randomUUID);
+  startSend: () => {
+    const next = startSend(state, randomUUID);
     if (!state.pending) set(next);
     return next.pending;
   },
   /** O PDV recusou de vez: libera para mudar os itens. */
   unlock: () => set({ ...state, pending: null }),
+  /** Terminou o envio: fica só o que não entrou, livre para mudar. */
+  finishSend: (kept: Line[]) => set({ lines: kept, pending: null }),
   clear: () => set(emptyCart),
 };
 

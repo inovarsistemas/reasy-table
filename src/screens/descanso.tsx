@@ -9,7 +9,6 @@ import { OfflineBanner } from '@/components/offline-banner';
 import { SettingsHold } from '@/components/settings-hold';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
-import { useTable } from '@/table/table-provider';
 import { radius, spacing, useTheme } from '@/theme';
 import { greeting } from '@/utils/greeting';
 
@@ -28,8 +27,7 @@ export function Descanso() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const { storeName } = useConnection();
-  const { number } = useTable();
+  const { storeName, tableNumber } = useConnection();
   const hello = useGreeting();
   const pad = height < 500 ? spacing.x5 : spacing.x7 + spacing.x3;
   return (
@@ -59,7 +57,7 @@ export function Descanso() {
               }}
             >
               <ThemedText variant="label" style={{ color: colors.onDark }}>
-                Mesa {number}
+                Mesa {tableNumber}
               </ThemedText>
             </SettingsHold>
           </View>

@@ -18,8 +18,6 @@ const makeStyles = (colors: Colors) =>
     pageTitle: { fontSize: 26, lineHeight: 33, fontWeight: '700', letterSpacing: -0.3, color: colors.ink900 },
     /** Rótulos do menu lateral. */
     nav: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
-    /** Teclas do teclado de PIN. */
-    key: { fontSize: 24, lineHeight: 30, fontWeight: '600', color: colors.ink900, fontVariant: tabular },
     /** Título de seção do cardápio. */
     groupTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: colors.ink900 },
     screenTitle: { fontSize: 17, lineHeight: 21, fontWeight: '700', letterSpacing: -0.17, color: colors.ink900 },

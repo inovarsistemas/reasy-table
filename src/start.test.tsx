@@ -1,4 +1,4 @@
-/** Abre o app com o layout raiz de verdade, trocando só o estado da conexão, da sessão e da mesa. */
+/** Abre o app com o layout raiz de verdade, trocando só o estado da conexão. */
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, type RenderRouterResult } from 'expo-router/testing-library';
 import { Text } from 'react-native';
@@ -10,7 +10,7 @@ import RootLayout from './app/_layout';
 import { cart } from './cart/store';
 import { openProduct } from './screens/produto/open';
 
-type State = { connection: string; session: string; table: string };
+type State = { connection: string };
 let mockState: State;
 const mockListeners = new Set<() => void>();
 
@@ -35,7 +35,6 @@ jest.mock('@/screens/cardapio', () => {
   };
 });
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
-jest.mock('@/session/realtime', () => ({ Realtime: () => null }));
 const mockUse = <T,>(pick: (s: State) => T) => {
   const { useSyncExternalStore } = jest.requireActual<typeof import('react')>('react');
   // É um hook, mas o Jest só aceita nomes começando com "mock" dentro de jest.mock.
@@ -51,15 +50,7 @@ const mockUse = <T,>(pick: (s: State) => T) => {
 };
 jest.mock('@/connection/connection-provider', () => ({
   ConnectionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useConnection: () => mockUse((s) => ({ status: s.connection })),
-}));
-jest.mock('@/session/session-provider', () => ({
-  SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => mockUse((s) => ({ status: s.session })),
-}));
-jest.mock('@/table/table-provider', () => ({
-  TableProvider: ({ children }: { children: React.ReactNode }) => children,
-  useTable: () => mockUse((s) => ({ status: s.table })),
+  useConnection: () => mockUse((s) => ({ status: s.connection, tableNumber: 5 })),
 }));
 
 const page = (name: string) =>
@@ -93,9 +84,7 @@ const open = async (state: State) => {
     '(cardapio)/produto/[codigo]': page('produto'),
     '(cardapio)/revisar': page('revisar'),
     '(cardapio)/enviado': page('enviado'),
-    entrar: page('entrar'),
-    'trocar-pdv': page('trocar'),
-    'escolher-mesa': page('mesa'),
+    '(cardapio)/conta': page('conta'),
     ajustes: page('ajustes'),
     'food-desligado': page('desligado'),
     'pdv-nao-encontrado': page('nao encontrado'),
@@ -105,29 +94,19 @@ const open = async (state: State) => {
   await settle();
   await set(state);
 };
-const READY: State = { connection: 'online', session: 'signed-in', table: 'set' };
+const READY: State = { connection: 'online' };
 
-it('instala: pareia, entra, escolhe a mesa e cai no descanso', async () => {
-  await open({ connection: 'unpaired', session: 'signed-out', table: 'unset' });
+it('instala: pareia e cai no descanso', async () => {
+  await open({ connection: 'unpaired' });
   expect(app.getPathname()).toBe('/pareamento');
-  await set({ connection: 'online' });
-  expect(app.getPathname()).toBe('/entrar');
-  await set({ session: 'signed-in' });
-  expect(app.getPathname()).toBe('/escolher-mesa');
-  await set({ table: 'set' });
-  expect(app.getPathname()).toBe('/');
-});
-
-it('abre já instalado no descanso', async () => {
-  await open({ connection: 'loading', session: 'loading', table: 'loading' });
-  await set({ session: 'signed-in' });
-  await set({ table: 'set' });
+  await go('/ajustes');
+  expect(app.getPathname()).toBe('/pareamento');
   await set({ connection: 'online' });
   expect(app.getPathname()).toBe('/');
 });
 
 it('abre com o PDV fora do ar e vai para o descanso quando ele volta', async () => {
-  await open({ ...READY, connection: 'loading' });
+  await open({ connection: 'loading' });
   await set({ connection: 'not-found' });
   expect(app.getPathname()).toBe('/pdv-nao-encontrado');
   await go('/ajustes');
@@ -145,33 +124,18 @@ it('uma queda do PDV durante o uso não tira o cliente da tela', async () => {
   expect(app.getPathname()).toBe('/inicio');
 });
 
-it('a sessão cai no cardápio: pede para entrar e volta para o descanso', async () => {
+it('aparelho revogado durante o uso: volta para o pareamento', async () => {
   await open(READY);
   await go('/inicio');
-  await set({ session: 'signed-out' });
-  expect(app.getPathname()).toBe('/entrar');
-  await set({ session: 'signed-in' });
-  expect(app.getPathname()).toBe('/');
-});
-
-it('sai pelos ajustes: vai para a entrada, não fica nos ajustes', async () => {
-  await open(READY);
-  await go('/ajustes');
-  await set({ session: 'signed-out' });
-  expect(app.getPathname()).toBe('/entrar');
+  await set({ connection: 'unpaired' });
+  expect(app.getPathname()).toBe('/pareamento');
 });
 
 it('desconecta do PDV pelos ajustes: volta para o pareamento', async () => {
   await open(READY);
   await go('/ajustes');
-  await set({ connection: 'unpaired', session: 'signed-out', table: 'unset' });
+  await set({ connection: 'unpaired' });
   expect(app.getPathname()).toBe('/pareamento');
-});
-
-it('sem mesa não abre os ajustes', async () => {
-  await open({ ...READY, table: 'unset' });
-  await go('/ajustes');
-  expect(app.getPathname()).toBe('/escolher-mesa');
 });
 
 const tab = async (name: string) => {
@@ -203,7 +167,7 @@ it('o produto com perguntas abre por cima do cardápio; voltar e o menu lateral 
   expect(app.getPathname()).toBe('/cardapio');
 });
 
-it('o produto sem perguntas abre numa janela, que fecha sozinha se a sessão cai', async () => {
+it('o produto sem perguntas abre numa janela, que fecha sozinha se o aparelho é revogado', async () => {
   await open(READY);
   await go('/inicio');
   await act(async () => openProduct({ ...burger, questions: [] }));
@@ -212,8 +176,8 @@ it('o produto sem perguntas abre numa janela, que fecha sozinha se a sessão cai
   await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fechar' })));
   expect(screen.queryByText('Burger')).toBeNull();
   await act(async () => openProduct({ ...burger, questions: [] }));
-  await set({ session: 'signed-out' });
-  await set({ session: 'signed-in' });
+  await set({ connection: 'unpaired' });
+  await set({ connection: 'online' });
   await go('/inicio');
   expect(screen.queryByText('Burger')).toBeNull();
 });
@@ -263,6 +227,19 @@ it('parear com outro PDV apaga o pedido em montagem', async () => {
   await act(async () => {
     cart.saveLine({ productId: 7, name: 'Burger', groupName: 'B', price: 30, qty: 1, note: '', answers: [], asks: false });
   });
-  await set({ connection: 'unpaired', session: 'signed-out', table: 'unset' });
+  await set({ connection: 'unpaired' });
   expect(cart.get().lines).toEqual([]);
+});
+
+it('a Conta abre por cima e o Cardápio continua como estava', async () => {
+  await open(READY);
+  await go('/inicio');
+  await tab('Cardápio');
+  await act(async () => fireEvent.press(screen.getByText('Escolher vinhos')));
+  await tab('Conta');
+  await tab('Conta');
+  expect(app.getPathname()).toBe('/conta');
+  await tab('Cardápio');
+  expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByText('grupo:Vinhos')).toBeTruthy();
 });

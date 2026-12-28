@@ -1,22 +1,18 @@
-import { BILL_TIMEOUT_MS, LAUNCH_TIMEOUT_MS, request, type PdvAddress } from './client';
+import { LAUNCH_TIMEOUT_MS, request, type PdvAddress } from './client';
 import { isApiError, isRetryable } from './errors';
 import type {
-  BillResponse,
   CatalogCategories,
   CatalogImage,
   CatalogProducts,
+  DeviceOrderResponse,
   GroupImage,
   LaunchRequest,
   LaunchResponse,
-  Order,
-  OrdersResponse,
-  OrderType,
   ProductImage,
-  TablesResponse,
 } from './types';
 import { LIMITS } from './types';
 
-/** Endereço do PDV e o sessionToken: tudo o que as rotas com login precisam. */
+/** Endereço do PDV e o deviceToken do tablet: tudo o que as rotas precisam. */
 export type Auth = { address: PdvAddress; token: string };
 
 /** GET /v1/catalog/categories */
@@ -70,19 +66,14 @@ export function getGroupImage(auth: Auth, groupId: number) {
   });
 }
 
-/** GET /v1/tables: mapa de mesas e as configurações do Food (abas, mesa na comanda). */
-export function getTables({ address, token }: Auth) {
-  return request<TablesResponse>(address, '/tables', { token });
+/** GET /v1/device/order: tudo o que está na mesa, inclusive o que o garçom ou o caixa lançou. */
+export function getDeviceOrder({ address, token }: Auth) {
+  return request<DeviceOrderResponse>(address, '/device/order', { token });
 }
 
-/** GET /v1/orders: pedidos abertos (mesa e comanda; nunca delivery). */
-export function getOrders({ address, token }: Auth, type?: OrderType) {
-  return request<OrdersResponse>(address, '/orders', { token, query: { type } });
-}
-
-/** GET /v1/orders/{uuid} */
-export function getOrder({ address, token }: Auth, uuid: string) {
-  return request<Order>(address, `/orders/${encodeURIComponent(uuid)}`, { token });
+/** PUT /v1/device/table. O PDV não pede senha aqui: o app pede a da Inovar antes. */
+export function putDeviceTable({ address, token }: Auth, tableNumber: number) {
+  return request<{ tableNumber: number }>(address, '/device/table', { method: 'PUT', token, body: { tableNumber } });
 }
 
 /** Esperas entre os reenvios do lançamento (§10): 1, 2, 4 e 8 s. */
@@ -91,7 +82,7 @@ export const LAUNCH_RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000];
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * POST /v1/orders/launch. Sem resposta, timeout ou 503: reenvia com a MESMA Idempotency-Key, e o PDV
+ * POST /v1/device/order/launch. Sem resposta, timeout ou 503: reenvia com a MESMA Idempotency-Key, e o PDV
  * devolve o resultado do primeiro envio sem duplicar nem reimprimir. 4xx: não reenvia.
  * Gere uma chave nova a cada envio.
  */
@@ -103,7 +94,7 @@ export async function launchOrder(
 ): Promise<LaunchResponse> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await request<LaunchResponse>(address, '/orders/launch', {
+      return await request<LaunchResponse>(address, '/device/order/launch', {
         method: 'POST',
         token,
         body,
@@ -115,16 +106,4 @@ export async function launchOrder(
       await sleep(delays[attempt]);
     }
   }
-}
-
-/**
- * POST /v1/orders/{uuid}/bill: põe o pedido em "conta" e imprime a conferência. Cada chamada imprime uma via,
- * então nunca reenvia sozinho: sem resposta, quem decide repetir é a pessoa.
- */
-export function requestBill({ address, token }: Auth, orderUuid: string) {
-  return request<BillResponse>(address, `/orders/${orderUuid}/bill`, {
-    method: 'POST',
-    token,
-    timeoutMs: BILL_TIMEOUT_MS,
-  });
 }

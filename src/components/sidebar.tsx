@@ -2,7 +2,7 @@ import { router, usePathname, type Href } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTable } from '@/table/table-provider';
+import { useConnection } from '@/connection/connection-provider';
 import { radius, spacing, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './icon';
@@ -10,10 +10,11 @@ import { Logo } from './logo';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
-// Conta e Mais entram aqui junto com as telas deles.
+// Mais entra aqui junto com a tela dele.
 const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string[] }[] = [
   { href: '/inicio', label: 'Início', icon: 'casa', also: ['/enviado'] },
   { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: ['/produto/', '/revisar'] },
+  { href: '/conta', label: 'Conta', icon: 'recibo' },
 ];
 
 /** Menu lateral do cardápio, com o número da mesa no pé. */
@@ -21,7 +22,7 @@ export function Sidebar() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
-  const { number } = useTable();
+  const { tableNumber } = useConnection();
   return (
     <View style={{ width: 96 + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
       <View style={{ height: 96, alignItems: 'center', justifyContent: 'center' }}>
@@ -36,8 +37,8 @@ export function Sidebar() {
               key={item.href}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              // Fecha o que estiver aberto por cima e troca de aba, sem empilhar outra.
-              onPress={() => router.dismissTo(item.href)}
+              // As abas fecham o que estiver aberto por cima. A Conta abre por cima: Início e Cardápio seguem montados.
+              onPress={() => (item.href === '/conta' ? router.navigate(item.href) : router.dismissTo(item.href))}
               style={({ pressed }) => ({
                 height: 72,
                 marginHorizontal: spacing.lg,
@@ -71,7 +72,7 @@ export function Sidebar() {
           Mesa
         </ThemedText>
         <ThemedText variant="tileNumber" style={{ color: colors.onDark }}>
-          {number}
+          {tableNumber}
         </ThemedText>
       </SettingsHold>
     </View>

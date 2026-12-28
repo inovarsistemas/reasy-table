@@ -48,8 +48,11 @@ export function isRetryable(e: unknown) {
   return e instanceof ApiError && (e.status === 503 || e.status === 500);
 }
 
+/** O PDV respondeu, mas o pareamento não pode ser aceito. A mensagem já vem pronta. */
+export class PairingError extends Error {}
+
 /** Mensagem para mostrar na tela. */
 export function errorMessage(e: unknown) {
-  if (e instanceof ApiError || e instanceof NetworkError) return e.message;
+  if (e instanceof ApiError || e instanceof NetworkError || e instanceof PairingError) return e.message;
   return 'Algo deu errado. Tente de novo.';
 }

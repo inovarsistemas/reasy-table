@@ -16,13 +16,10 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { queryClient } from '@/api/query-client';
 import { cart } from '@/cart/store';
 import { ConnectionProvider, useConnection, type ConnectionStatus } from '@/connection/connection-provider';
-import { Realtime } from '@/session/realtime';
-import { SessionProvider, useSession } from '@/session/session-provider';
 import { DialogHost } from '@/components/dialog';
-import { TableProvider, useTable } from '@/table/table-provider';
 import { fontFamily, useTheme } from '@/theme';
 
-// A splash fica até a fonte carregar, a sessão ser lida e a primeira conferência do PDV terminar.
+// A splash fica até a fonte carregar e a primeira conferência do PDV terminar.
 void SplashScreen.preventAutoHideAsync();
 
 // Uma família com cinco faces: o fontWeight dos estilos escolhe a face.
@@ -39,30 +36,24 @@ const SORA = [
   },
 ];
 
-function homeFor(s: { status: ConnectionStatus; signedIn: boolean; hasTable: boolean }): Href {
-  if (s.status === 'unpaired') return '/pareamento';
-  if (s.status === 'not-found') return '/pdv-nao-encontrado';
-  if (s.status === 'food-disabled') return '/food-desligado';
-  if (!s.signedIn) return '/entrar';
-  return s.hasTable ? '/' : '/escolher-mesa';
+function homeFor(status: ConnectionStatus): Href {
+  if (status === 'unpaired') return '/pareamento';
+  if (status === 'not-found') return '/pdv-nao-encontrado';
+  if (status === 'food-disabled') return '/food-desligado';
+  return '/';
 }
 
 function RootStack() {
   const { colors } = useTheme();
   const { status } = useConnection();
-  const session = useSession();
-  const table = useTable();
   // O tablet fica ligado na mesa: a tela não apaga sozinha.
   useKeepAwake();
   // Se a fonte falhar, o app segue com a fonte do sistema em vez de travar na splash.
   const [fontsLoaded, fontError] = useFonts(SORA);
-  const loading =
-    status === 'loading' || session.status === 'loading' || table.status === 'loading' || (!fontsLoaded && !fontError);
+  const loading = status === 'loading' || (!fontsLoaded && !fontError);
 
   // "offline" mantém o cliente na tela: uma faixa avisa e o app tenta de novo sozinho.
   const ready = status === 'online' || status === 'offline';
-  const signedIn = session.status === 'signed-in';
-  const hasTable = table.status === 'set';
 
   useEffect(() => {
     if (!loading) void SplashScreen.hideAsync();
@@ -73,12 +64,10 @@ function RootStack() {
     if (status === 'unpaired') cart.clear();
   }, [status]);
 
-  const inside = !loading && ready && signedIn && hasTable;
-
-  // A tela de cada estado. Quando o estado muda (instalou, o PDV voltou, a sessão caiu), a pilha é limpa e o app
+  // A tela de cada estado. Quando o estado muda (pareou, o PDV voltou, o aparelho foi revogado), a pilha é limpa e o app
   // vai para ela: sem isso o roteador escolhe sozinho e pode parar nos ajustes, que ficam liberados quase sempre.
   // Fica num efeito para rodar depois que o guard já mudou; navegar antes seria ignorado.
-  const home = loading ? null : homeFor({ status, signedIn, hasTable });
+  const home = loading ? null : homeFor(status);
   const lastHome = useRef<Href | null>(null);
   useEffect(() => {
     if (home && home !== lastHome.current) {
@@ -102,19 +91,12 @@ function RootStack() {
       <Stack.Protected guard={status === 'food-disabled'}>
         <Stack.Screen name="food-desligado" />
       </Stack.Protected>
-      <Stack.Protected guard={ready && !signedIn}>
-        <Stack.Screen name="entrar" />
-        <Stack.Screen name="trocar-pdv" />
-      </Stack.Protected>
-      <Stack.Protected guard={ready && signedIn && !hasTable}>
-        <Stack.Screen name="escolher-mesa" />
-      </Stack.Protected>
-      <Stack.Protected guard={inside}>
+      <Stack.Protected guard={ready}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(cardapio)" />
       </Stack.Protected>
       {/* Também abre com o PDV fora do ar. */}
-      <Stack.Protected guard={hasTable && status !== 'unpaired'}>
+      <Stack.Protected guard={status !== 'unpaired'}>
         <Stack.Screen name="ajustes" />
       </Stack.Protected>
     </Stack>
@@ -128,13 +110,8 @@ export default function RootLayout() {
       <NavigationBar hidden />
       <QueryClientProvider client={queryClient}>
         <ConnectionProvider>
-          <SessionProvider>
-            <TableProvider>
-              <RootStack />
-              <DialogHost />
-              <Realtime />
-            </TableProvider>
-          </SessionProvider>
+          <RootStack />
+          <DialogHost />
         </ConnectionProvider>
       </QueryClientProvider>
     </KeyboardProvider>

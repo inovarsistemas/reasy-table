@@ -16,12 +16,12 @@ let mockKey = 0;
 jest.mock('expo-crypto', () => ({ randomUUID: () => `chave-${++mockKey}` }));
 jest.mock('@/api/pdv', () => ({ launchOrder: (...a: unknown[]) => mockLaunch(...a) }));
 jest.mock('@/data/queries', () => ({
-  queryKeys: { order: (u: string) => ['order', u], tables: ['tables'], orders: () => ['orders'], catalog: ['catalog'] },
+  queryKeys: { deviceOrder: ['device-order'], catalog: ['catalog'] },
   useAuthed: () => ({ run: (fn: (auth: object) => unknown) => fn({}) }),
 }));
-jest.mock('@/table/table-provider', () => ({ useTable: () => ({ number: 10 }) }));
+jest.mock('@/connection/connection-provider', () => ({ useConnection: () => ({ tableNumber: 10 }) }));
 
-const ok = (status = 'printed') => ({ order: { uuid: 'u1' }, launchedItemUuids: [], production: { status, warnings: [] } });
+const ok = (notLaunched?: unknown[]) => ({ order: { uuid: 'u1' }, notLaunched });
 const send = async () => {
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
@@ -43,9 +43,9 @@ beforeEach(() => {
 it('envia para a mesa do tablet, esvazia o pedido e guarda o que foi enviado', async () => {
   mockLaunch.mockResolvedValue(ok());
   expect(await send()).toEqual({ kind: 'sent' });
-  expect(mockLaunch.mock.calls[0][1]).toMatchObject({ type: 'mesa', number: 10, items: [{ productId: 7, quantity: 2 }] });
+  expect(mockLaunch.mock.calls[0][1]).toEqual({ items: [{ productId: 7, quantity: 2 }] });
   expect(cart.get()).toEqual({ lines: [], pending: null });
-  expect(getLastSent()).toMatchObject({ printed: true, lines: [{ name: 'Coca', qty: 2 }] });
+  expect(getLastSent()).toMatchObject({ kept: [], unclear: false, lines: [{ name: 'Coca', qty: 2 }] });
 });
 
 it('grava a chave no aparelho antes de o envio sair', async () => {
@@ -67,21 +67,27 @@ it('sem resposta trava o pedido, e tentar de novo repete a mesma chave', async (
 
 it('recusado libera o pedido, e o próximo envio usa outra chave', async () => {
   mockLaunch.mockRejectedValueOnce(new ApiError(422, 'business', 'Produto inativo.')).mockResolvedValueOnce(ok());
-  expect(await send()).toEqual({ kind: 'rejected', message: 'Produto inativo.' });
+  expect(await send()).toEqual({ kind: 'rejected', missingProduct: false });
   expect(cart.get()).toMatchObject({ pending: null, lines: [{ name: 'Coca' }] });
   await send();
   expect(keys()).toEqual(['chave-1', 'chave-2']);
 });
 
-it('sessão que cai no envio mantém o pedido travado para repetir depois de entrar', async () => {
-  mockLaunch.mockRejectedValueOnce(new ApiError(401, 'session_invalid', ''));
-  expect(await send()).toEqual({ kind: 'signed-out' });
-  expect(cart.get().pending?.key).toBe('chave-1');
+it('aparelho revogado no envio', async () => {
+  mockLaunch.mockRejectedValueOnce(new ApiError(401, 'device_invalid', ''));
+  expect(await send()).toEqual({ kind: 'unpaired' });
 });
 
-it('gravou mas não imprimiu: conta como enviado, para ninguém pedir de novo', async () => {
-  mockLaunch.mockResolvedValue(ok('failed'));
+it('o que não entrou continua no pedido, livre para mudar; o resto conta como enviado', async () => {
+  cart.saveLine({ productId: 8, name: 'Suco', groupName: 'Bebidas', price: 9, qty: 1, note: '', answers: [], asks: false });
+  mockLaunch.mockResolvedValue(ok([{ productId: 8, quantity: 1 }]));
   expect(await send()).toEqual({ kind: 'sent' });
-  expect(getLastSent()?.printed).toBe(false);
-  expect(cart.get().lines).toEqual([]);
+  expect(getLastSent()).toMatchObject({ lines: [{ name: 'Coca' }], kept: [{ name: 'Suco' }] });
+  expect(cart.get()).toMatchObject({ pending: null, lines: [{ name: 'Suco', qty: 1 }] });
+});
+
+it('nada entrou: é recusa, e o pedido continua inteiro', async () => {
+  mockLaunch.mockResolvedValue(ok([{ productId: 7, quantity: 2 }]));
+  expect(await send()).toEqual({ kind: 'rejected', missingProduct: false });
+  expect(cart.get()).toMatchObject({ pending: null, lines: [{ name: 'Coca', qty: 2 }] });
 });

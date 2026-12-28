@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { cartCount, cartTotal, lineTotal } from '@/cart/logic';
@@ -22,21 +22,25 @@ export function Enviado() {
   const { colors } = useTheme();
   const [order] = useState(getLastSent);
   const [left, setLeft] = useState(SECONDS);
-  const auto = !order || order.printed;
+  const complete = !!order && !order.kept.length && !order.unclear;
 
-  useEffect(() => {
-    if (!auto) return;
-    const timer = setInterval(() => setLeft((n) => n - 1), 1_000);
-    return () => clearInterval(timer);
-  }, [auto]);
+  // Só conta com a tela à vista: com a Conta aberta por cima, não tira o cliente de lá.
+  useFocusEffect(
+    useCallback(() => {
+      if (!complete) return;
+      setLeft(SECONDS);
+      const timer = setInterval(() => setLeft((n) => n - 1), 1_000);
+      return () => clearInterval(timer);
+    }, [complete]),
+  );
   const done = !order || left <= 0;
   useEffect(() => {
     if (done) home();
   }, [done]);
 
   if (!order) return null;
-  const { lines, printed } = order;
-  const tone = printed
+  const { lines, kept } = order;
+  const tone = complete
     ? { bg: colors.success50, line: colors.success500, strong: colors.success700 }
     : { bg: colors.warning50, line: colors.warning700, strong: colors.warning700 };
 
@@ -64,19 +68,21 @@ export function Enviado() {
             backgroundColor: tone.strong,
           }}
         >
-          <Icon name={printed ? 'confirmar' : 'alerta'} size={30} color={colors.onAction} />
+          <Icon name={complete ? 'confirmar' : 'alerta'} size={30} color={colors.onAction} />
         </View>
         <View accessibilityLiveRegion="polite" style={{ flex: 1, gap: spacing.xs }}>
           <ThemedText variant="pageTitle" accessibilityRole="header">
-            {printed ? 'Pedido feito' : 'Chame o garçom, por favor'}
+            {complete ? 'Pedido feito' : 'Parte do pedido não foi enviada'}
           </ThemedText>
           <ThemedText variant="body" style={{ color: tone.strong }}>
-            {printed
+            {complete
               ? `Enviado para a cozinha às ${clock(order.at)}`
-              : 'Seu pedido foi registrado, mas a cozinha pode não ter recebido. Não precisa pedir de novo.'}
+              : kept.length
+                ? 'O que faltou continua no seu pedido. Chame o garçom, por favor.'
+                : 'Chame o garçom para conferir o que faltou, por favor.'}
           </ThemedText>
         </View>
-        {auto ? (
+        {complete ? (
           <View style={{ width: 220, gap: spacing.sm }}>
             <ThemedText variant="caption">Voltando ao início em {Math.max(left, 0)} s</ThemedText>
             <View style={{ height: 6, borderRadius: radius.full, overflow: 'hidden', backgroundColor: colors.bgSurface }}>
@@ -86,10 +92,22 @@ export function Enviado() {
         ) : null}
       </View>
       <ScrollView contentContainerStyle={{ width: '100%', maxWidth: 880, alignSelf: 'center', padding: spacing.x5, gap: spacing.xxl }}>
+        {kept.length ? (
+          <Card style={{ paddingHorizontal: spacing.x4, paddingVertical: spacing.x3, gap: spacing.md }}>
+            <ThemedText variant="groupTitle" accessibilityRole="header">
+              Não enviados
+            </ThemedText>
+            {kept.map((line) => (
+              <ThemedText key={line.id} variant="body" style={{ fontWeight: '600' }}>
+                {line.qty}× {line.name}
+              </ThemedText>
+            ))}
+          </Card>
+        ) : null}
         <Card style={{ paddingHorizontal: spacing.x4, paddingVertical: spacing.x3 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <ThemedText variant="groupTitle" accessibilityRole="header">
-              Itens do pedido
+              {complete ? 'Itens do pedido' : 'Enviados'}
             </ThemedText>
             <ThemedText variant="caption">{itemsLabel(cartCount(lines))}</ThemedText>
           </View>
@@ -113,7 +131,7 @@ export function Enviado() {
           </View>
         </Card>
         <View style={{ flexDirection: 'row', gap: spacing.xl }}>
-          <Button variant="secondary" size="lg" title="Voltar ao início" onPress={home} style={{ flex: 1 }} />
+          <Button variant="secondary" size="lg" title="Ver conta" onPress={() => router.navigate('/conta')} style={{ flex: 1 }} />
           <Button size="lg" title="Pedir mais" onPress={() => router.dismissTo('/cardapio')} style={{ flex: 1 }} />
         </View>
       </ScrollView>

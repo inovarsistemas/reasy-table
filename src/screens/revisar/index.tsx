@@ -10,7 +10,6 @@ import { dialog } from '@/components/dialog';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
-import { useTable } from '@/table/table-provider';
 import { radius, spacing, useTheme } from '@/theme';
 import { brl, itemsLabel } from '@/utils/format';
 
@@ -44,8 +43,7 @@ function SendingOverlay() {
 export function Revisar() {
   const { colors } = useTheme();
   const { lines, count, total, locked } = useCart();
-  const { status } = useConnection();
-  const { number } = useTable();
+  const { status, tableNumber } = useConnection();
   const send = useSendOrder();
   const [sending, setSending] = useState(false);
   const wide = useWindowDimensions().width >= 1000;
@@ -69,7 +67,9 @@ export function Revisar() {
     if (result.kind === 'rejected') {
       void dialog.alert({
         title: 'O pedido não foi aceito',
-        message: `${result.message}\nNada foi enviado para a cozinha. Se precisar, chame o garçom.`,
+        message: result.missingProduct
+          ? 'Um dos produtos não está mais disponível. Nada foi enviado: confira os itens e peça de novo.'
+          : 'Nada foi enviado, e seu pedido continua aqui. Chame o garçom, por favor.',
         icon: 'alerta',
         tone: 'danger',
       });
@@ -105,7 +105,7 @@ export function Revisar() {
           Revisar pedido
         </ThemedText>
         <ThemedText variant="body" style={{ color: colors.ink700 }}>
-          Mesa {number} · {itemsLabel(count)}
+          Mesa {tableNumber} · {itemsLabel(count)}
         </ThemedText>
       </View>
       <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column', gap: wide ? spacing.x5 : 0 }}>

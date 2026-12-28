@@ -1,66 +1,90 @@
-/**
- * Consultas ao PDV com React Query. As chaves são a forma de o tempo real (/events) avisar o que ficou
- * velho: ['tables'], ['orders', tipo], ['order', uuid] e ['catalog', ...].
- */
+/** Consultas ao PDV com React Query. */
 import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { NetworkError } from '@/api/errors';
-import { getCategories, getProducts, getTables, type Auth } from '@/api/pdv';
-import type { CatalogProduct, CatalogProducts } from '@/api/types';
+import { getCategories, getDeviceOrder, getProducts, type Auth } from '@/api/pdv';
+import type { CatalogCategories, CatalogProduct, CatalogProducts } from '@/api/types';
 import { useConnection } from '@/connection/connection-provider';
-import { useSession } from '@/session/session-provider';
 
 export const queryKeys = {
-  tables: ['tables'] as const,
-  orders: (type?: 'mesa' | 'comanda') => (type ? (['orders', type] as const) : (['orders'] as const)),
-  order: (uuid: string) => ['order', uuid] as const,
+  deviceOrder: ['device-order'] as const,
   catalog: ['catalog'] as const,
   categories: ['catalog', 'categories'] as const,
   products: (category: string | undefined, search: string) => ['catalog', 'products', category ?? '', search] as const,
   product: (id: number) => ['catalog', 'product', id] as const,
-  /** Fica sob ['catalog']: o catalog.changed também pede as fotos de novo. */
   catalogImage: (catalogVersion: string, kind: 'produtos' | 'grupos', id: number | null) =>
     ['catalog', 'image', catalogVersion, kind, id] as const,
 };
 
 /**
- * Endereço + sessionToken, e um executor que manda os 401 para o tratamento central da sessão e, quando o
- * PDV não responde, confere a conexão (é o que acende o aviso "Sem conexão").
+ * Endereço + deviceToken, e um executor que manda os 401 para o tratamento central e, quando o PDV não responde,
+ * confere a conexão (é o que acende o aviso "Sem conexão").
  */
 export function useAuthed() {
-  const { pairing, retry: checkConnection } = useConnection();
-  const { sessionToken, handleAuthError } = useSession();
+  const { pairing, retry: checkConnection, handleAuthError } = useConnection();
   const host = pairing?.host;
   const port = pairing?.port;
+  const token = pairing?.deviceToken;
 
   const run = useCallback(
     async <T>(fn: (auth: Auth) => Promise<T>): Promise<T> => {
-      if (!host || !port || !sessionToken) throw new Error('Sem sessão com o PDV.');
+      if (!host || !port || !token) throw new Error('Tablet sem pareamento.');
       try {
-        return await fn({ address: { host, port }, token: sessionToken });
+        return await fn({ address: { host, port }, token });
       } catch (e) {
         handleAuthError(e);
         if (e instanceof NetworkError) void checkConnection();
         throw e;
       }
     },
-    [host, port, sessionToken, handleAuthError, checkConnection],
+    [host, port, token, handleAuthError, checkConnection],
   );
 
-  return { ready: !!host && !!port && !!sessionToken, run };
+  return { ready: !!host && !!port && !!token, run };
 }
 
-/** Mapa de mesas e as configurações do Food. */
-export function useTablesQuery() {
+/** O pedido da mesa. Sem tempo real: busca sempre que a tela abre, e o envio já deixa aqui a resposta dele. */
+export function useDeviceOrderQuery() {
   const { ready, run } = useAuthed();
-  return useQuery({ queryKey: queryKeys.tables, queryFn: () => run(getTables), enabled: ready });
+  const { syncTable } = useConnection();
+  return useQuery({
+    queryKey: queryKeys.deviceOrder,
+    queryFn: async () => {
+      const res = await run(getDeviceOrder);
+      // A resposta da troca de mesa pode ter se perdido: vale a mesa que o PDV diz.
+      syncTable(res.tableNumber);
+      return res;
+    },
+    enabled: ready,
+    refetchOnMount: 'always',
+  });
 }
 
-/** Grupos do cardápio e a contagem de "Mais pedidos". Só recarrega quando chega catalog.changed. */
+const CATALOG_CHECK_MS = 60_000;
+
+/**
+ * Grupos do cardápio e a contagem de "Mais pedidos". O tablet não recebe avisos do PDV, então confere aqui de tempos
+ * em tempos; quando a versão do catálogo muda, os produtos recarregam (as fotos já são separadas por versão).
+ */
 export function useCategoriesQuery() {
   const { ready, run } = useAuthed();
-  return useQuery({ queryKey: queryKeys.categories, queryFn: () => run(getCategories), enabled: ready, staleTime: Infinity });
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: queryKeys.categories,
+    queryFn: async () => {
+      const before = queryClient.getQueryData<CatalogCategories>(queryKeys.categories);
+      const now = await run(getCategories);
+      if (before && before.catalogVersion !== now.catalogVersion) {
+        void queryClient.invalidateQueries({ queryKey: ['catalog', 'products'] });
+        void queryClient.invalidateQueries({ queryKey: ['catalog', 'product'] });
+      }
+      return now;
+    },
+    enabled: ready,
+    staleTime: Infinity,
+    refetchInterval: CATALOG_CHECK_MS,
+  });
 }
 
 /** `category` que traz os mais pedidos, em vez de um grupo. */

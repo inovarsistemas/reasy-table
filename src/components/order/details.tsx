@@ -6,7 +6,7 @@ import { spacing, useTheme } from '@/theme';
 import { brl } from '@/utils/format';
 
 /** Respostas e observação de um item, com o valor dos adicionais por unidade. */
-export function LineDetails({ line }: { line: Line }) {
+export function LineDetails({ line }: { line: Pick<Line, 'answers' | 'note'> }) {
   const { colors } = useTheme();
   if (!line.answers.length && !line.note) return null;
   return (

@@ -6,20 +6,18 @@ export type PdvAddress = { host: string; port: number };
 export const DEFAULT_PORT = 7700;
 export const DEFAULT_TIMEOUT_MS = 10_000;
 /**
- * POST /v1/orders/launch só responde depois que a cozinha imprime, o que pode levar alguns segundos
+ * POST /v1/device/order/launch só responde depois que a cozinha imprime, o que pode levar alguns segundos
  * com muitos pedidos. Timeout ou 503: reenviar com a mesma Idempotency-Key (§10).
  */
 export const LAUNCH_TIMEOUT_MS = 35_000;
-/** POST /v1/orders/{uuid}/bill também só responde depois de imprimir. */
-export const BILL_TIMEOUT_MS = 35_000;
 
 export function baseUrl({ host, port }: PdvAddress) {
   return `http://${host}:${port}/v1`;
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'DELETE';
-  /** Bearer: deviceToken em /session, sessionToken no resto. Ausente nas rotas "sem auth". */
+  method?: 'GET' | 'POST' | 'PUT';
+  /** Bearer: o deviceToken. Ausente nas rotas "sem auth". */
   token?: string | null;
   query?: Record<string, string | number | undefined>;
   body?: unknown;

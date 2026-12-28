@@ -1,0 +1,1 @@
+{ "platforms": ["android"], "android": { "modules": ["br.com.inovarsistemas.argon2.Argon2Module"] } }

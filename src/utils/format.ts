@@ -16,3 +16,9 @@ export function itemsLabel(n: number) {
 export function firstName(name: string) {
   return name.trim().split(/\s+/)[0] ?? name;
 }
+
+/** Hora no fuso do aparelho, ex. "20:14". */
+export function clock(ms: number) {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}

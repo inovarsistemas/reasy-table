@@ -64,6 +64,13 @@ export function normalizeAnswers(questions: CatalogQuestion[], answers: ItemAnsw
   return out;
 }
 
+export function answersKey(answers: ItemAnswer[] | undefined) {
+  return (answers ?? [])
+    .map((a) => `${a.questionId}:${a.answerId}:${a.quantity}`)
+    .sort()
+    .join('|');
+}
+
 /** Quanto as respostas somam em cada unidade do item. */
 export function answersPrice(answers: ItemAnswer[] | undefined) {
   return (answers ?? []).reduce((n, a) => n + a.price * a.quantity, 0);

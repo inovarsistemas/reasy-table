@@ -79,7 +79,7 @@ const ICONS = {
       { d: 'M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12' },
     ],
   },
-  // Produto sem foto (a API não manda imagem)
+  // Cardápio e produto sem foto
   talheres: {
     sw: 1.8,
     shapes: [{ d: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7' }],

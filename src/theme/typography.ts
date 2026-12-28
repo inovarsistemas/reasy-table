@@ -20,6 +20,8 @@ const makeStyles = (colors: Colors) =>
     nav: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
     /** Teclas do teclado de PIN. */
     key: { fontSize: 24, lineHeight: 30, fontWeight: '600', color: colors.ink900, fontVariant: tabular },
+    /** Título de seção do cardápio. */
+    groupTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: colors.ink900 },
     screenTitle: { fontSize: 17, lineHeight: 21, fontWeight: '700', letterSpacing: -0.17, color: colors.ink900 },
     screenSubtitle: { fontSize: 11.5, lineHeight: 15, color: colors.ink700 },
     dialogTitle: { fontSize: 20, lineHeight: 25, fontWeight: '700', letterSpacing: -0.2, color: colors.ink900 },
@@ -44,6 +46,7 @@ const makeStyles = (colors: Colors) =>
     tileNumber: { fontSize: 24, lineHeight: 27, fontWeight: '700', color: colors.ink900, fontVariant: tabular },
     price: { fontSize: 13, lineHeight: 18, color: colors.ink700, fontVariant: tabular },
     priceStrong: { fontSize: 18, lineHeight: 23, fontWeight: '700', color: colors.ink900, fontVariant: tabular },
+    productPrice: { fontSize: 21, lineHeight: 27, fontWeight: '700', color: colors.ink900, fontVariant: tabular },
     qty: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: colors.ink900, fontVariant: tabular },
     total: { fontSize: 15, lineHeight: 21, fontWeight: '700', color: colors.ink900, fontVariant: tabular },
   }) as const satisfies Record<string, TextStyle>;

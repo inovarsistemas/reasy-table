@@ -3,12 +3,15 @@ import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@
 import { useCallback } from 'react';
 
 import { NetworkError } from '@/api/errors';
-import { getCategories, getDeviceOrder, getProducts, type Auth } from '@/api/pdv';
+import { getCategories, getDeviceOrder, getDeviceSettings, getProducts, type Auth } from '@/api/pdv';
 import type { CatalogCategories, CatalogProduct, CatalogProducts } from '@/api/types';
 import { useConnection } from '@/connection/connection-provider';
 
 export const queryKeys = {
-  deviceOrder: ['device-order'] as const,
+  deviceMode: ['device-mode'] as const,
+  deviceOrders: ['device-order'] as const,
+  /** null: o pedido da mesa. */
+  deviceOrder: (comanda: number | null) => ['device-order', comanda] as const,
   catalog: ['catalog'] as const,
   categories: ['catalog', 'categories'] as const,
   products: (category: string | undefined, search: string) => ['catalog', 'products', category ?? '', search] as const,
@@ -44,19 +47,36 @@ export function useAuthed() {
   return { ready: !!host && !!port && !!token, run };
 }
 
-/** O pedido da mesa. Sem tempo real: busca sempre que a tela abre, e o envio já deixa aqui a resposta dele. */
-export function useDeviceOrderQuery() {
+/** comanda: só comandas, ou mesas e comandas. O pedido vai para a comanda lida na hora, e não para a mesa. */
+export type DeviceMode = 'mesa' | 'comanda';
+
+/** O modo pode mudar no PDV a qualquer hora: confere ao abrir cada tela que depende dele. */
+export function useDeviceModeQuery() {
+  const { ready, run } = useAuthed();
+  return useQuery({
+    queryKey: queryKeys.deviceMode,
+    queryFn: async (): Promise<DeviceMode> => ((await run(getDeviceSettings)).usesComandas ? 'comanda' : 'mesa'),
+    enabled: ready,
+    refetchOnMount: 'always',
+  });
+}
+
+/**
+ * O pedido da mesa (comanda null) ou de uma comanda. Sem tempo real: busca sempre que a tela abre, e o envio já deixa
+ * aqui a resposta dele.
+ */
+export function useDeviceOrderQuery(comanda: number | null, enabled: boolean) {
   const { ready, run } = useAuthed();
   const { syncTable } = useConnection();
   return useQuery({
-    queryKey: queryKeys.deviceOrder,
+    queryKey: queryKeys.deviceOrder(comanda),
     queryFn: async () => {
-      const res = await run(getDeviceOrder);
+      const res = await run((auth) => getDeviceOrder(auth, comanda));
       // A resposta da troca de mesa pode ter se perdido: vale a mesa que o PDV diz.
       syncTable(res.tableNumber);
       return res;
     },
-    enabled: ready,
+    enabled: ready && enabled,
     refetchOnMount: 'always',
   });
 }

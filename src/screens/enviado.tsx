@@ -39,7 +39,9 @@ export function Enviado() {
   }, [done]);
 
   if (!order) return null;
-  const { lines, kept } = order;
+  const { lines, kept, comanda } = order;
+  // Quem acabou de pedir já leu a comanda: a Conta abre nela, sem ler de novo.
+  const seeBill = () => router.navigate(comanda ? { pathname: '/conta', params: { comanda } } : '/conta');
   const tone = complete
     ? { bg: colors.success50, line: colors.success500, strong: colors.success700 }
     : { bg: colors.warning50, line: colors.warning700, strong: colors.warning700 };
@@ -76,7 +78,7 @@ export function Enviado() {
           </ThemedText>
           <ThemedText variant="body" style={{ color: tone.strong }}>
             {complete
-              ? `Pedido recebido às ${clock(order.at)}`
+              ? `Pedido recebido às ${clock(order.at)}${order.comanda ? ` na comanda ${order.comanda}` : ''}`
               : kept.length
                 ? 'O que faltou continua no seu pedido. Chame o garçom, por favor.'
                 : 'Chame o garçom para conferir o que faltou, por favor.'}
@@ -131,7 +133,7 @@ export function Enviado() {
           </View>
         </Card>
         <View style={{ flexDirection: 'row', gap: spacing.xl }}>
-          <Button variant="secondary" size="lg" title="Ver conta" onPress={() => router.navigate('/conta')} style={{ flex: 1 }} />
+          <Button variant="secondary" size="lg" title="Ver conta" onPress={seeBill} style={{ flex: 1 }} />
           <Button size="lg" title="Pedir mais" onPress={() => router.dismissTo('/cardapio')} style={{ flex: 1 }} />
         </View>
       </ScrollView>

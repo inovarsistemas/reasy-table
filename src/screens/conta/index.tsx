@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 
 import type { Order } from '@/api/types';
+import { ComandaScanner } from '@/comanda/scanner';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { IconTile } from '@/components/icon-tile';
@@ -9,45 +11,66 @@ import { LoadState } from '@/components/load-state';
 import { LineDetails } from '@/components/order/details';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
-import { useDeviceOrderQuery } from '@/data/queries';
+import { useDeviceModeQuery, useDeviceOrderQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
 import { brl, clock, itemsLabel } from '@/utils/format';
 
 const more = () => router.dismissTo('/cardapio');
 
-/** Tudo o que está na mesa, inclusive o que o garçom ou o caixa lançou. Só mostra: fechar a conta é com a equipe. */
-export function Conta() {
+/**
+ * O consumo da mesa ou, quando o PDV usa comandas, só o da comanda que o cliente ler. Inclui o que o garçom ou o caixa
+ * lançou. Só mostra: fechar a conta é com a equipe. Sair da tela esquece a comanda.
+ */
+export function Conta({ initialComanda }: { initialComanda: number | null }) {
   const { colors } = useTheme();
   const { tableNumber } = useConnection();
-  const { data, error, isFetching, refetch } = useDeviceOrderQuery();
+  const mode = useDeviceModeQuery();
+  const [read, setRead] = useState(initialComanda);
+  const byComanda = mode.data === 'comanda';
+  const comanda = byComanda ? read : null;
+  const query = useDeviceOrderQuery(comanda, mode.data === 'mesa' || comanda !== null);
+  // Sem saber o modo não dá para saber o que mostrar: o erro da tela é o dele.
+  const { error, isFetching, refetch } = mode.data ? query : mode;
+  const data = mode.data ? query.data : undefined;
   const wide = useWindowDimensions().width >= 1000;
   const order = data?.order;
   const items = order?.items ?? [];
+
+  if (byComanda && comanda === null) {
+    return (
+      <ComandaScanner
+        title="Ver a conta"
+        onRead={setRead}
+        onClose={() => (router.canGoBack() ? router.back() : more())}
+      />
+    );
+  }
 
   return (
     <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column', backgroundColor: colors.bgPage }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: spacing.x5, gap: spacing.x3 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.x3 }}>
           <View style={{ flex: 1, gap: spacing.xs }}>
-            <ThemedText variant="caption">Mesa {tableNumber}</ThemedText>
+            <ThemedText variant="caption">{comanda ? `Comanda ${comanda} · ` : ''}Mesa {tableNumber}</ThemedText>
             <ThemedText variant="pageTitle" accessibilityRole="header">
-              Consumo da mesa
+              {comanda ? 'Consumo da comanda' : 'Consumo da mesa'}
             </ThemedText>
           </View>
+          {comanda ? <Button variant="ghost" title="Ler outra comanda" onPress={() => setRead(null)} /> : null}
           {order ? <Button variant="ghost" title="Atualizar" loading={isFetching} onPress={() => refetch()} /> : null}
           <Button variant="secondary" icon="talheres" title="Pedir mais" onPress={more} />
         </View>
         {!data ? (
           <LoadState
             error={error}
-            message="Não deu para buscar o consumo da mesa."
+            message={comanda ? 'Não deu para buscar o consumo da comanda.' : 'Não deu para buscar o consumo da mesa.'}
             retrying={isFetching}
             onRetry={() => refetch()}
           />
         ) : !items.length ? (
           <View style={{ alignItems: 'center', gap: spacing.lg, padding: spacing.x6 }}>
             <IconTile icon="recibo" tone="brand" size={56} iconSize={26} />
-            <ThemedText variant="total">Nada foi pedido nesta mesa ainda</ThemedText>
+            <ThemedText variant="total">{`Nada foi pedido ${comanda ? 'nesta comanda' : 'nesta mesa'} ainda`}</ThemedText>
             <ThemedText variant="caption">O que você pedir aparece aqui.</ThemedText>
           </View>
         ) : (
@@ -85,12 +108,12 @@ export function Conta() {
           </Card>
         )}
       </ScrollView>
-      {order ? <Totals order={order} wide={wide} /> : null}
+      {order ? <Totals order={order} wide={wide} label={comanda ? 'Total da comanda' : 'Total da mesa'} /> : null}
     </View>
   );
 }
 
-function Totals({ order, wide }: { order: Order; wide: boolean }) {
+function Totals({ order, wide, label }: { order: Order; wide: boolean; label: string }) {
   const { colors } = useTheme();
   const count = order.items.reduce((n, i) => n + i.quantity, 0);
   // O total do PDV já inclui tudo isto; as linhas só explicam a diferença para o subtotal.
@@ -113,7 +136,7 @@ function Totals({ order, wide }: { order: Order; wide: boolean }) {
         }
       >
         <ThemedText variant="label" style={{ color: colors.onDarkSecondary }}>
-          Total da mesa · {itemsLabel(count)}
+          {label} · {itemsLabel(count)}
         </ThemedText>
         <ThemedText variant={wide ? 'hero' : 'pageTitle'} numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.onDark }}>
           {brl(order.total)}

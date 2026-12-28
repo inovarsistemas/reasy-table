@@ -53,6 +53,7 @@ src/
   api/          cliente HTTP, rotas do PDV, tipos do contrato
   connection/   pareamento, conferência assinada (Ed25519) e estado da conexão com o PDV
   kiosk/        trava do tablet no app
+  comanda/      leitura do QR da comanda
   support/      senha da Inovar e o limite de tentativas
   cart/         o pedido em montagem, salvo no aparelho, e o envio para a cozinha
   data/         consultas ao PDV com React Query

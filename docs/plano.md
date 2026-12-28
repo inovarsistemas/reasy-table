@@ -50,6 +50,15 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
 Diferenças do design: sem número do pedido, "Observação do pedido", "Que tal adicionar?" e "Para a sobremesa" (a API
 não tem).
 
+## Comanda
+
+- Com comandas ligadas no PDV (sozinhas ou junto com mesas), **Pedir** e **Conta** abrem a câmera para ler o QR da
+  comanda. O pedido vai para ela, com a mesa do aparelho, e a Conta mostra só o consumo dela.
+- **Depende da API** (`docs/comanda-api.md`). Sem a rota do modo, o app segue só com a mesa.
+- Envio sem resposta: "Tentar de novo" repete a mesma comanda, sem ler outra. "Ver conta", logo depois de pedir, abre
+  na comanda que acabou de ser lida.
+- Sair da Conta esquece a comanda. A câmera esquecida aberta fecha em 1 minuto.
+
 ## Conta: diferenças do design
 
 - Sem "Pedir a conta": a API não tem essa rota para o tablet. A tela diz para chamar o garçom.

@@ -7,6 +7,8 @@ export type ApiErrorCode =
   | 'not_found'
   | 'idempotency_conflict'
   | 'business'
+  /** Comanda que não existe ou não pode receber itens (docs/comanda-api.md). */
+  | 'comanda_invalid'
   | 'unavailable'
   | 'internal';
 

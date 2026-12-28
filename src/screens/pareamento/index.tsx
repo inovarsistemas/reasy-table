@@ -1,16 +1,16 @@
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { parsePairingQr } from '@/api/pairing';
 import type { PairingQr } from '@/api/types';
 import { Button } from '@/components/button';
+import { QrCamera } from '@/components/qr-camera';
 import { SetupLayout } from '@/components/setup-layout';
 import { TableForm } from '@/components/table-form';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
-import { radius, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { isKioskOwner } from '../../../modules/kiosk';
 
@@ -22,13 +22,10 @@ export function Pareamento() {
   const { height } = useWindowDimensions();
   const { pairWithQr, supportHash } = useConnection();
   const [owner] = useState(isKioskOwner);
-  const [permission, requestPermission] = useCameraPermissions();
   const [phase, setPhase] = useState<Phase>({ kind: 'scanning' });
-  // Tablet preso no suporte costuma só alcançar o QR com a câmera da frente.
-  const [facing, setFacing] = useState<'back' | 'front'>('back');
   const busy = useRef(false);
 
-  const onScanned = ({ data }: BarcodeScanningResult) => {
+  const onScanned = (data: string) => {
     if (busy.current) return;
     busy.current = true;
     const qr = parsePairingQr(data);
@@ -73,36 +70,7 @@ export function Pareamento() {
       }
     >
       <View style={{ alignSelf: 'center', width: size, gap: spacing.x4 }}>
-        {permission?.granted ? (
-          <View
-            style={{
-              height: size,
-              borderRadius: radius.xl,
-              borderCurve: 'continuous',
-              overflow: 'hidden',
-              backgroundColor: colors.camera,
-            }}
-          >
-            <CameraView
-              style={StyleSheet.absoluteFill}
-              facing={facing}
-              barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-              onBarcodeScanned={phase.kind === 'scanning' ? onScanned : undefined}
-            />
-          </View>
-        ) : null}
-        {!permission ? (
-          <ActivityIndicator color={colors.action} />
-        ) : !permission.granted ? (
-          <>
-            <ThemedText variant="body">A câmera é usada só para ler o QR de pareamento. Nada é gravado.</ThemedText>
-            {permission.canAskAgain ? (
-              <Button title="Permitir câmera" icon="qrcode" onPress={requestPermission} />
-            ) : (
-              <Button title="Abrir configurações" onPress={() => Linking.openSettings()} />
-            )}
-          </>
-        ) : phase.kind === 'invalid' ? (
+        {phase.kind === 'invalid' ? (
           <>
             <ThemedText accessibilityLiveRegion="polite" variant="body" style={{ color: colors.danger700 }}>
               {'Esse QR não é de pareamento. Abra "Parear aparelho" no Reasy.'}
@@ -110,10 +78,12 @@ export function Pareamento() {
             <Button title="Ler outro QR" icon="qrcode" onPress={scanAgain} />
           </>
         ) : (
-          <Button
-            variant="secondary"
-            title={facing === 'back' ? 'Usar a câmera da frente' : 'Usar a câmera de trás'}
-            onPress={() => setFacing(facing === 'back' ? 'front' : 'back')}
+          // Tablet preso no suporte costuma só alcançar o QR com a câmera da frente.
+          <QrCamera
+            size={size}
+            reason="A câmera é usada só para ler o QR de pareamento. Nada é gravado."
+            initialFacing="back"
+            onScanned={onScanned}
           />
         )}
       </View>

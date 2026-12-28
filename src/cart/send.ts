@@ -20,6 +20,8 @@ export type SentOrder = {
   kept: Line[];
   /** Faltou algo e não deu para saber qual item. */
   unclear: boolean;
+  /** null: foi para a mesa. */
+  comanda: number | null;
   at: number;
 };
 let lastSent: SentOrder | null = null;
@@ -28,7 +30,7 @@ export const getLastSent = () => lastSent;
 export type SendResult =
   | { kind: 'sent' }
   /** Nada entrou: o pedido continua no tablet. */
-  | { kind: 'rejected'; missingProduct: boolean }
+  | { kind: 'rejected'; reason: 'product' | 'comanda' | 'other' }
   /** Sem resposta: pode ter chegado ou não. O pedido fica travado para repetir igual. */
   | { kind: 'unknown' }
   /** O aparelho foi revogado: o app já foi para o pareamento. */
@@ -39,16 +41,22 @@ export function useSendOrder() {
   const { tableNumber } = useConnection();
   const queryClient = useQueryClient();
 
-  return async (): Promise<SendResult> => {
+  /** comanda: a que o cliente acabou de ler, ou null no modo mesa. Um envio a confirmar repete a dele. */
+  return async (comanda: number | null): Promise<SendResult> => {
     if (tableNumber === null) return { kind: 'unpaired' };
-    const { key, body } = cart.startSend();
+    const { key, body } = cart.startSend(comanda);
+    const sentTo = body.comandaNumber ?? null;
     try {
       const res = await run((auth) => launchOrder(auth, body, key, { delays: RETRY_DELAYS_MS }));
       const { sent, kept, unclear } = splitLaunched(cart.get().lines, res.notLaunched ?? []);
       cart.finishSend(kept);
-      queryClient.setQueryData<DeviceOrderResponse>(queryKeys.deviceOrder, { tableNumber, order: res.order });
-      if (!sent.length) return { kind: 'rejected', missingProduct: false };
-      lastSent = { lines: sent, kept, unclear, at: Date.now() };
+      queryClient.setQueryData<DeviceOrderResponse>(queryKeys.deviceOrder(sentTo), {
+        tableNumber,
+        comandaNumber: sentTo,
+        order: res.order,
+      });
+      if (!sent.length) return { kind: 'rejected', reason: 'other' };
+      lastSent = { lines: sent, kept, unclear, comanda: sentTo, at: Date.now() };
       return { kind: 'sent' };
     } catch (e) {
       if (!(e instanceof ApiError) || e.status >= 500) return { kind: 'unknown' };
@@ -57,7 +65,7 @@ export function useSendOrder() {
       // Produto que saiu, preço ou pergunta que mudou: recarrega o cardápio para corrigir o item.
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalog });
       // O texto do PDV é para a equipe (fala de impressora, caixa): a tela mostra o dela.
-      return { kind: 'rejected', missingProduct: e.status === 404 };
+      return { kind: 'rejected', reason: e.code === 'comanda_invalid' ? 'comanda' : e.status === 404 ? 'product' : 'other' };
     }
   };
 }

@@ -16,18 +16,18 @@ let mockKey = 0;
 jest.mock('expo-crypto', () => ({ randomUUID: () => `chave-${++mockKey}` }));
 jest.mock('@/api/pdv', () => ({ launchOrder: (...a: unknown[]) => mockLaunch(...a) }));
 jest.mock('@/data/queries', () => ({
-  queryKeys: { deviceOrder: ['device-order'], catalog: ['catalog'] },
+  queryKeys: { deviceOrder: (c: number | null) => ['device-order', c], catalog: ['catalog'] },
   useAuthed: () => ({ run: (fn: (auth: object) => unknown) => fn({}) }),
 }));
 jest.mock('@/connection/connection-provider', () => ({ useConnection: () => ({ tableNumber: 10 }) }));
 
 const ok = (notLaunched?: unknown[]) => ({ order: { uuid: 'u1' }, notLaunched });
-const send = async () => {
+const send = async (comanda: number | null = null) => {
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   const { result } = await renderHook(() => useSendOrder(), { wrapper });
   let r;
-  await act(async () => void (r = await result.current()));
+  await act(async () => void (r = await result.current(comanda)));
   client.clear();
   return r;
 };
@@ -67,7 +67,7 @@ it('sem resposta trava o pedido, e tentar de novo repete a mesma chave', async (
 
 it('recusado libera o pedido, e o próximo envio usa outra chave', async () => {
   mockLaunch.mockRejectedValueOnce(new ApiError(422, 'business', 'Produto inativo.')).mockResolvedValueOnce(ok());
-  expect(await send()).toEqual({ kind: 'rejected', missingProduct: false });
+  expect(await send()).toEqual({ kind: 'rejected', reason: 'other' });
   expect(cart.get()).toMatchObject({ pending: null, lines: [{ name: 'Coca' }] });
   await send();
   expect(keys()).toEqual(['chave-1', 'chave-2']);
@@ -93,6 +93,21 @@ it('o que não entrou continua no pedido, livre para mudar; o resto conta como e
 
 it('nada entrou: é recusa, e o pedido continua inteiro', async () => {
   mockLaunch.mockResolvedValue(ok([{ productId: 7, quantity: 2 }]));
-  expect(await send()).toEqual({ kind: 'rejected', missingProduct: false });
+  expect(await send()).toEqual({ kind: 'rejected', reason: 'other' });
   expect(cart.get()).toMatchObject({ pending: null, lines: [{ name: 'Coca', qty: 2 }] });
+});
+
+it('com comanda: vai para ela, e tentar de novo repete a mesma mesmo sem ler outra', async () => {
+  mockLaunch.mockRejectedValueOnce(new NetworkError('timeout')).mockResolvedValueOnce(ok());
+  expect(await send(12)).toEqual({ kind: 'unknown' });
+  expect(JSON.parse(mockSaved['cart.v1']).pending.body.comandaNumber).toBe(12);
+  expect(await send(null)).toEqual({ kind: 'sent' });
+  expect(mockLaunch.mock.calls.map((c) => c[1].comandaNumber)).toEqual([12, 12]);
+  expect(getLastSent()).toMatchObject({ comanda: 12 });
+});
+
+it('comanda recusada libera o pedido para ler outra', async () => {
+  mockLaunch.mockRejectedValueOnce(new ApiError(422, 'comanda_invalid', ''));
+  expect(await send(99)).toEqual({ kind: 'rejected', reason: 'comanda' });
+  expect(cart.get().pending).toBeNull();
 });

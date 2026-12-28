@@ -69,7 +69,7 @@ function Settings() {
             if (n !== tableNumber) {
               await changeTable(n);
               cart.clear();
-              queryClient.removeQueries({ queryKey: queryKeys.deviceOrder });
+              queryClient.removeQueries({ queryKey: queryKeys.deviceOrders });
             }
             back();
           }}

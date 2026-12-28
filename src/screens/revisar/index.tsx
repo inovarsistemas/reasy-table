@@ -4,12 +4,14 @@ import { ActivityIndicator, Modal, ScrollView, useWindowDimensions, View } from 
 
 import { useSendOrder } from '@/cart/send';
 import { useCart } from '@/cart/store';
+import { ComandaScanner } from '@/comanda/scanner';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { dialog } from '@/components/dialog';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
+import { useDeviceModeQuery } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
 import { brl, itemsLabel } from '@/utils/format';
 
@@ -42,34 +44,50 @@ function SendingOverlay() {
 /** Revisão antes de pedir: itens, total e o envio para a cozinha. */
 export function Revisar() {
   const { colors } = useTheme();
-  const { lines, count, total, locked } = useCart();
+  const { lines, count, total, locked, pendingComanda } = useCart();
   const { status, tableNumber } = useConnection();
   const send = useSendOrder();
+  const mode = useDeviceModeQuery();
   const [sending, setSending] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const wide = useWindowDimensions().width >= 1000;
+
+  const alertOffline = () =>
+    void dialog.alert({
+      title: 'Sem conexão com o restaurante',
+      message: 'Seu pedido continua aqui. Tente de novo em instantes ou chame o garçom.',
+      icon: 'wifi-off',
+      tone: 'warning',
+    });
 
   const submit = async () => {
     if (sending) return;
+    // Envio a confirmar: repete igual, na mesma comanda. Não lê de novo.
+    if (locked) return sendTo(null);
     // Sem conexão já de saída, nada foi enviado: avisa sem travar o pedido.
-    if (status === 'offline' && !locked) {
-      void dialog.alert({
-        title: 'Sem conexão com o restaurante',
-        message: 'Seu pedido continua aqui. Tente de novo em instantes ou chame o garçom.',
-        icon: 'wifi-off',
-        tone: 'warning',
-      });
-      return;
-    }
+    if (status === 'offline') return alertOffline();
+    // O modo pode ter mudado no PDV com esta tela aberta.
     setSending(true);
-    const result = await send();
+    const { data, isError } = await mode.refetch();
+    setSending(false);
+    if (isError || !data) return alertOffline();
+    if (data === 'comanda') return setScanning(true);
+    return sendTo(null);
+  };
+
+  const sendTo = async (comanda: number | null) => {
+    setSending(true);
+    const result = await send(comanda);
     if (result.kind === 'sent') return router.replace('/enviado');
     setSending(false);
     if (result.kind === 'rejected') {
       void dialog.alert({
         title: 'O pedido não foi aceito',
-        message: result.missingProduct
-          ? 'Um dos produtos não está mais disponível. Nada foi enviado: confira os itens e peça de novo.'
-          : 'Nada foi enviado, e seu pedido continua aqui. Chame o garçom, por favor.',
+        message: {
+          product: 'Um dos produtos não está mais disponível. Nada foi enviado: confira os itens e peça de novo.',
+          comanda: 'Essa comanda não pode receber pedidos. Nada foi enviado: confira a comanda ou chame o garçom.',
+          other: 'Nada foi enviado, e seu pedido continua aqui. Chame o garçom, por favor.',
+        }[result.reason],
         icon: 'alerta',
         tone: 'danger',
       });
@@ -105,7 +123,8 @@ export function Revisar() {
           Revisar pedido
         </ThemedText>
         <ThemedText variant="body" style={{ color: colors.ink700 }}>
-          Mesa {tableNumber} · {itemsLabel(count)}
+          Mesa {tableNumber} · {pendingComanda ? `Comanda ${pendingComanda} · ` : ''}
+          {itemsLabel(count)}
         </ThemedText>
       </View>
       <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column', gap: wide ? spacing.x5 : 0 }}>
@@ -152,6 +171,16 @@ export function Revisar() {
           </Card>
         </View>
       </View>
+      {scanning ? (
+        <ComandaScanner
+          title="Em qual comanda?"
+          onClose={() => setScanning(false)}
+          onRead={(comanda) => {
+            setScanning(false);
+            void sendTo(comanda);
+          }}
+        />
+      ) : null}
       {sending ? <SendingOverlay /> : null}
     </View>
   );

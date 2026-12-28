@@ -62,8 +62,8 @@ export const cart = {
   removeLine: (id: string) => set(removeLine(state, id)),
   reprice: (product: CatalogProduct) => set(reprice(state, product)),
   /** Trava o pedido e grava a chave do envio antes de ele sair. */
-  startSend: () => {
-    const next = startSend(state, randomUUID);
+  startSend: (comanda: number | null) => {
+    const next = startSend(state, comanda, randomUUID);
     if (!state.pending) set(next);
     return next.pending;
   },
@@ -76,5 +76,5 @@ export const cart = {
 
 export function useCart() {
   const c = useSyncExternalStore(subscribe, cart.get, cart.get);
-  return { lines: c.lines, locked: !!c.pending, count: cartCount(c.lines), total: cartTotal(c.lines) };
+  return { lines: c.lines, locked: !!c.pending, pendingComanda: c.pending?.body.comandaNumber ?? null, count: cartCount(c.lines), total: cartTotal(c.lines) };
 }

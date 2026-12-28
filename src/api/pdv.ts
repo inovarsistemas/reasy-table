@@ -1,10 +1,11 @@
 import { LAUNCH_TIMEOUT_MS, request, type PdvAddress } from './client';
-import { isApiError, isRetryable } from './errors';
+import { ApiError, isApiError, isRetryable } from './errors';
 import type {
   CatalogCategories,
   CatalogImage,
   CatalogProducts,
   DeviceOrderResponse,
+  DeviceSettings,
   GroupImage,
   LaunchRequest,
   LaunchResponse,
@@ -66,9 +67,25 @@ export function getGroupImage(auth: Auth, groupId: number) {
   });
 }
 
-/** GET /v1/device/order: tudo o que está na mesa, inclusive o que o garçom ou o caixa lançou. */
-export function getDeviceOrder({ address, token }: Auth) {
-  return request<DeviceOrderResponse>(address, '/device/order', { token });
+/** GET /v1/device/settings. Reasy ainda sem a rota (404): só mesas, como sempre foi no tablet. */
+export async function getDeviceSettings({ address, token }: Auth): Promise<DeviceSettings> {
+  try {
+    return await request<DeviceSettings>(address, '/device/settings', { token });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return { usesTables: true, usesComandas: false };
+    throw e;
+  }
+}
+
+/** GET /v1/device/order: tudo o que está na mesa ou, com `comanda`, só o que está nela. */
+export async function getDeviceOrder({ address, token }: Auth, comanda: number | null) {
+  const res = await request<DeviceOrderResponse>(address, '/device/order', {
+    token,
+    query: comanda === null ? undefined : { comanda },
+  });
+  // Um PDV que não conheça o parâmetro devolveria a mesa inteira: não mostrar o consumo dos outros como se fosse dela.
+  if (comanda !== null && res.comandaNumber !== comanda) throw new Error('O PDV não respondeu pela comanda pedida.');
+  return res;
 }
 
 /** PUT /v1/device/table. O PDV não pede senha aqui: o app pede a da Inovar antes. */

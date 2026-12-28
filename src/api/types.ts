@@ -152,8 +152,14 @@ export type Order = Omit<OrderSummary, 'total'> & {
   cancelledItems?: CancelledItem[];
 };
 
-/** GET /v1/device/order. null: mesa sem pedido em andamento. */
-export type DeviceOrderResponse = { tableNumber: number; order: Order | null };
+/** GET /v1/device/settings: como o Food trabalha neste PDV. Proposta em docs/comanda-api.md; Reasy atual não tem. */
+export type DeviceSettings = { usesTables: boolean; usesComandas: boolean };
+
+/**
+ * GET /v1/device/order. null: mesa (ou comanda) sem pedido em andamento.
+ * comandaNumber: a comanda pedida em `?comanda=`; ausente quando a consulta é da mesa.
+ */
+export type DeviceOrderResponse = { tableNumber: number; comandaNumber?: number | null; order: Order | null };
 
 // Lançamento
 export type LaunchItem = {
@@ -163,8 +169,11 @@ export type LaunchItem = {
   /** Por unidade do item: 2 lanches com 1 bacon = 2 bacons. */
   answers?: { questionId: number; answerId: number; quantity: number }[];
 };
-/** POST /v1/device/order/launch: vai sempre para a mesa cadastrada no aparelho. */
-export type LaunchRequest = { items: LaunchItem[] };
+/**
+ * POST /v1/device/order/launch. Sem comandaNumber, vai para a mesa cadastrada no aparelho; com ele, vai para a comanda,
+ * e o PDV anota nela a mesa do aparelho.
+ */
+export type LaunchRequest = { items: LaunchItem[]; comandaNumber?: number };
 /** Item que não imprimiu e por isso ficou fora do pedido. */
 export type NotLaunchedItem = {
   productId: number;

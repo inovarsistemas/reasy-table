@@ -78,9 +78,9 @@ export function reprice(cart: Cart, product: CatalogProduct): Cart {
 }
 
 /** O envio pendente, se houver (repete igual); senão, um novo com os itens de agora. */
-export function startSend(cart: Cart, makeKey: () => string): Cart & { pending: Pending } {
+export function startSend(cart: Cart, comanda: number | null, makeKey: () => string): Cart & { pending: Pending } {
   if (cart.pending) return { ...cart, pending: cart.pending };
-  return { ...cart, pending: { key: makeKey(), body: { items: cart.lines.map(toLaunchItem) } } };
+  return { ...cart, pending: { key: makeKey(), body: { items: cart.lines.map(toLaunchItem), comandaNumber: comanda ?? undefined } } };
 }
 
 /**

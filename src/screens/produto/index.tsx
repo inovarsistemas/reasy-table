@@ -10,11 +10,11 @@ import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
 import { TopBar } from '@/components/order/top-bar';
+import { Price, PromoBadge } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { useProductQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
 import { answersPrice, normalizeAnswers, questionError } from '@/utils/answers';
-import { brl } from '@/utils/format';
 
 import { AddBar, addToOrder, NoteField } from './parts';
 import { QuestionCard } from './question-card';
@@ -24,7 +24,7 @@ export function Produto({
   product,
   lineId,
 }: {
-  product: { id: number; name: string; price: number; groupName: string };
+  product: { id: number; name: string; price: number; originalPrice?: number | null; groupName: string };
   /** Item do pedido em edição. */
   lineId?: string;
 }) {
@@ -38,7 +38,7 @@ export function Produto({
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const questionY = useRef<Record<number, number>>({});
   // Nome, preço e perguntas de agora: se o cardápio mudar com a tela aberta, ela acompanha.
-  const { name, price, groupName, questions = [] } = { ...product, ...catalog.data };
+  const { name, price, originalPrice, groupName, questions = [] } = { ...product, ...catalog.data };
   const observation = catalog.data?.observation?.trim();
   const answers = normalizeAnswers(questions, picked);
 
@@ -78,12 +78,15 @@ export function Produto({
           style={{ flexGrow: 0, flexShrink: 0, width: '40%', backgroundColor: colors.bgSurface }}
           contentContainerStyle={{ padding: spacing.x5, gap: spacing.x3 }}
         >
-          <ProductPhoto productId={product.id} iconSize={72} style={{ width: '100%', aspectRatio: 1.44 }} />
+          <View>
+            <ProductPhoto productId={product.id} iconSize={72} style={{ width: '100%', aspectRatio: 1.44 }} />
+            {originalPrice != null ? <PromoBadge /> : null}
+          </View>
           <View style={{ gap: spacing.sm }}>
             <ThemedText variant="pageTitle" accessibilityRole="header">
               {name}
             </ThemedText>
-            <ThemedText variant="productPrice">{brl(price)}</ThemedText>
+            <Price variant="productPrice" oldVariant="body" value={price} old={originalPrice} />
           </View>
           {observation ? <ThemedText variant="bodySecondary">{observation}</ThemedText> : null}
         </ScrollView>

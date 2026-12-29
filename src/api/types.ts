@@ -37,6 +37,8 @@ export type CatalogCategories = {
   catalogVersion: string;
   total: number;
   topCount: number;
+  /** Produtos em promoção hoje. Reasy antigo não manda. */
+  promoCount?: number;
   /** imageGroupId: id da foto do grupo; null = sem foto; ausente num Reasy ainda não atualizado. */
   groups: { name: string; count: number; imageGroupId?: number | null }[];
 };
@@ -54,7 +56,10 @@ export type CatalogQuestion = {
 export type CatalogProduct = {
   id: number;
   name: string;
+  /** O que vale hoje, já com a promoção. */
   price: number;
+  /** Preço de antes da promoção; null = sem promoção. Reasy antigo não manda. */
+  originalPrice?: number | null;
   groupName: string;
   /** Observação do cadastro do produto, usada como descrição. Reasy antigo não manda. */
   observation?: string | null;

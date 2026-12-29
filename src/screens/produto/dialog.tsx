@@ -4,10 +4,10 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/button';
 import { ProductPhoto } from '@/components/catalog-photo';
+import { Price, PromoBadge } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { useProductQuery } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
-import { brl } from '@/utils/format';
 
 import { closeProduct, openProduct, type OpenProduct } from './open';
 import { AddBar, addToOrder, NoteField } from './parts';
@@ -24,7 +24,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
   const [qty, setQty] = useState(line?.qty ?? 1);
   const [note, setNote] = useState(line?.note ?? '');
   const { data: fresh } = useProductQuery(product);
-  const { price, groupName } = fresh ?? product;
+  const { price, originalPrice, groupName } = fresh ?? product;
   const observation = fresh?.observation?.trim();
 
   // O produto ganhou perguntas no PDV depois que o cardápio carregou: segue na tela que sabe perguntar.
@@ -85,7 +85,10 @@ export function ProductDialog({ product, line }: OpenProduct) {
             boxShadow: shadows.raised,
           }}
         >
-          <ProductPhoto productId={product.id} iconSize={64} style={{ width: '40%', borderRadius: 0, borderWidth: 0 }} />
+          <View style={{ width: '40%' }}>
+            <ProductPhoto productId={product.id} iconSize={64} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
+            {originalPrice != null ? <PromoBadge /> : null}
+          </View>
           <View style={{ flex: 1 }}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
@@ -101,7 +104,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
                 </View>
                 <Button variant="ghost" icon="fechar" accessibilityLabel="Fechar" onPress={closeProduct} />
               </View>
-              <ThemedText variant="productPrice">{brl(price)}</ThemedText>
+              <Price variant="productPrice" oldVariant="body" value={price} old={originalPrice} />
               {observation ? <ThemedText variant="bodySecondary">{observation}</ThemedText> : null}
               <NoteField value={note} onChange={setNote} />
             </ScrollView>

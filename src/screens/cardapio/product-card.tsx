@@ -3,12 +3,12 @@ import { View } from 'react-native';
 import type { CatalogProduct } from '@/api/types';
 import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
+import { Price, priceLabel, PromoBadge } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { openProduct } from '@/screens/produto/open';
 import { spacing } from '@/theme';
-import { brl } from '@/utils/format';
 
-const label = (p: CatalogProduct) => `${p.name}, ${brl(p.price)}`;
+const label = (p: CatalogProduct) => `${p.name}, ${priceLabel(p)}`;
 
 /** Linha do Cardápio, na largura toda: foto, nome com a observação do cadastro embaixo e o preço à direita, na linha do nome. */
 export function ProductCard({ product }: { product: CatalogProduct }) {
@@ -19,13 +19,16 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       accessibilityLabel={observation ? `${label(product)}, ${observation}` : label(product)}
       style={{ minHeight: 132, flexDirection: 'row' }}
     >
-      <ProductPhoto productId={product.id} iconSize={32} style={{ width: 160, borderRadius: 0, borderWidth: 0 }} />
+      <View style={{ width: 160 }}>
+        <ProductPhoto productId={product.id} iconSize={32} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
+        {product.originalPrice != null ? <PromoBadge /> : null}
+      </View>
       <View style={{ flex: 1, padding: spacing.x3, gap: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.x3 }}>
           <ThemedText variant="total" numberOfLines={2} style={{ flex: 1 }}>
             {product.name}
           </ThemedText>
-          <ThemedText variant="total">{brl(product.price)}</ThemedText>
+          <Price variant="total" value={product.price} old={product.originalPrice} />
         </View>
         {observation ? (
           <ThemedText variant="bodySecondary" numberOfLines={3}>
@@ -58,9 +61,12 @@ export function ProductRowCard({ product }: { product: CatalogProduct }) {
         <ThemedText variant="productName" numberOfLines={3}>
           {product.name}
         </ThemedText>
-        <ThemedText variant="total">{brl(product.price)}</ThemedText>
+        <Price variant="total" value={product.price} old={product.originalPrice} />
       </View>
-      <ProductPhoto productId={product.id} iconSize={28} style={{ width: 84, borderRadius: 0, borderWidth: 0 }} />
+      <View style={{ width: 84 }}>
+        <ProductPhoto productId={product.id} iconSize={28} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
+        {product.originalPrice != null ? <PromoBadge ribbon /> : null}
+      </View>
     </Card>
   );
 }

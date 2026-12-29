@@ -2,10 +2,10 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import type { CatalogCategories } from '@/api/types';
 import { ThemedText } from '@/components/themed-text';
-import { TOP } from '@/data/queries';
+import { PROMO, TOP } from '@/data/queries';
 import { controlHeight, radius, spacing, useTheme } from '@/theme';
 
-/** Coluna de grupos. '' = todos; null = nenhum marcado (durante uma busca). "Mais pedidos" só aparece quando o PDV já tem o que mostrar. */
+/** Coluna de grupos. '' = todos; null = nenhum marcado (durante uma busca). "Mais pedidos" e "Promoções" só aparecem quando o PDV tem o que mostrar. */
 export function GroupList({
   categories,
   selected,
@@ -17,8 +17,9 @@ export function GroupList({
 }) {
   const { colors } = useTheme();
   const items = [
-    { value: '', label: 'Todos', count: categories.total },
     ...(categories.topCount > 0 ? [{ value: TOP, label: 'Mais pedidos', count: categories.topCount }] : []),
+    ...(categories.promoCount ? [{ value: PROMO, label: 'Promoções', count: categories.promoCount }] : []),
+    { value: '', label: 'Todos', count: categories.total },
     ...categories.groups.map((g) => ({ value: g.name, label: g.name, count: g.count })),
   ];
   return (

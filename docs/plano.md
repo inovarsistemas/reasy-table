@@ -81,3 +81,11 @@ não tem).
 - Botão à esquerda da Conta, em todas as telas do cardápio, com os três motivos do contrato, e "Pedir a conta" também no painel da conta.
 - Cada chamada imprime de novo: o app não reenvia sozinho, e os dois botões ficam desligados enquanto o PDV não responde.
 - O tablet não sabe se o chamado foi atendido, então só diz que a equipe foi avisada.
+
+## Promoções
+
+- "Promoções" (`category=promo`) aparece entre "Mais pedidos" e "Todos", e como primeiro cartão dos grupos no Início, só com
+  `promoCount` maior que zero.
+- Produto com `originalPrice` mostra o selo amarelo, o preço antigo riscado e o novo em destaque, em qualquer lista e na tela dele.
+- A virada do dia não gera aviso: `useCatalogDay` recarrega o catálogo à meia-noite e de novo 10 minutos depois, para o PDV com o
+  relógio atrasado.

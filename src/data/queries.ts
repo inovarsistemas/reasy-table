@@ -89,7 +89,7 @@ const CATALOG_CHECK_MS = 60_000;
 
 /**
  * Grupos do cardápio e a contagem de "Mais pedidos". O tablet não recebe avisos do PDV, então confere aqui de tempos
- * em tempos; quando a versão do catálogo muda, os produtos recarregam (as fotos já são separadas por versão).
+ * em tempos; quando a versão do catálogo ou o número de promoções muda, os produtos recarregam (as fotos já são separadas por versão).
  */
 export function useCategoriesQuery() {
   const { ready, run } = useAuthed();
@@ -99,7 +99,7 @@ export function useCategoriesQuery() {
     queryFn: async () => {
       const before = queryClient.getQueryData<CatalogCategories>(queryKeys.categories);
       const now = await run(getCategories);
-      if (before && before.catalogVersion !== now.catalogVersion) {
+      if (before && (before.catalogVersion !== now.catalogVersion || before.promoCount !== now.promoCount)) {
         void queryClient.invalidateQueries({ queryKey: ['catalog', 'products'] });
         void queryClient.invalidateQueries({ queryKey: ['catalog', 'product'] });
       }
@@ -113,6 +113,8 @@ export function useCategoriesQuery() {
 
 /** `category` que traz os mais pedidos, em vez de um grupo. */
 export const TOP = 'top';
+/** `category` que traz os produtos em promoção hoje. */
+export const PROMO = 'promo';
 
 /** Produtos paginados (100 por página). A busca vai ao PDV, que ignora acento e maiúsculas. */
 export function useProductsQuery(category: string | undefined, search: string) {

@@ -8,7 +8,7 @@ import { LoadState } from '@/components/load-state';
 import { TopBar } from '@/components/order/top-bar';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
+import { PROMO, TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
 import { itemsLabel } from '@/utils/format';
 import { useDebounced } from '@/utils/use-debounced';
@@ -16,6 +16,7 @@ import { useDebounced } from '@/utils/use-debounced';
 import { GroupList } from './group-list';
 import { ProductCard } from './product-card';
 
+const TITLES: Record<string, string> = { '': 'Todos', [TOP]: 'Mais pedidos', [PROMO]: 'Promoções' };
 const GROUPS_WIDTH = 256;
 
 /** Lista de produtos de um grupo ou de uma busca. A próxima página de 100 carrega sozinha perto do fim. */
@@ -97,8 +98,9 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
   const { colors } = useTheme();
   const categories = useCategoriesQuery();
   const data = categories.data;
-  // O grupo pode ter saído do cardápio depois de escolhido: volta para todos.
-  const known = !data || group === TOP ? group : data.groups.some((g) => g.name === group) ? group : '';
+  // O grupo pode ter saído do cardápio (ou a promoção ter acabado) depois de escolhido: volta para todos.
+  const exists = !data || group === TOP || (group === PROMO ? !!data.promoCount : data.groups.some((g) => g.name === group));
+  const known = exists ? group : '';
 
   const [query, setQuery] = useState('');
   const debounced = useDebounced(query.trim(), 300);
@@ -162,7 +164,7 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
           {search ? (
             <ProductList key="busca" group="" search={search} title={`Resultados para “${search}”`} />
           ) : (
-            <ProductList key={known} group={known} search="" title={known === TOP ? 'Mais pedidos' : known || 'Todos'} />
+            <ProductList key={known} group={known} search="" title={TITLES[known] ?? known} />
           )}
         </View>
       </View>

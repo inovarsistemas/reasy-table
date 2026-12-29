@@ -1,4 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+
+import type { CatalogProduct } from '@/api/types';
 
 import { Cardapio } from '.';
 
@@ -12,13 +14,16 @@ jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 
 jest.mock('@/waiter/call', () => ({ useWaiterCall: () => ({ calling: false, choose: jest.fn() }) }));
 
+let mockPromoCount: number | undefined;
+let mockItems: CatalogProduct[] = [];
 const mockProducts = jest.fn();
 jest.mock('@/data/queries', () => ({
   TOP: 'top',
-  useCategoriesQuery: () => ({ data: { total: 9, topCount: 0, groups: [{ name: 'Vinhos', count: 3 }] } }),
+  PROMO: 'promo',
+  useCategoriesQuery: () => ({ data: { total: 9, topCount: 2, promoCount: mockPromoCount, groups: [{ name: 'Vinhos', count: 3 }] } }),
   useProductsQuery: (...a: unknown[]) => {
     mockProducts(...a);
-    return { data: { pages: [{ data: [], total: 0 }] } };
+    return { data: { pages: [{ data: mockItems, total: mockItems.length }] } };
   },
 }));
 
@@ -30,6 +35,8 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockProducts.mockClear();
   mockPath = '/cardapio';
+  mockPromoCount = undefined;
+  mockItems = [];
 });
 afterEach(() => jest.useRealTimers());
 
@@ -65,4 +72,27 @@ it('escolher um grupo ou ir ao Início limpa a busca; abrir um produto não', as
   mockPath = '/inicio';
   await rerender(<Cardapio group="Vinhos" onPick={onPick} />);
   expect(value()).toBe('');
+});
+
+const tabs = () => screen.getAllByRole('tab').map((t) => within(t).getAllByText(/./)[0].props.children);
+
+it('mostra "Promoções" depois de "Mais pedidos", e o preço antigo do produto em promoção', async () => {
+  mockPromoCount = 1;
+  mockItems = [
+    { id: 1, name: 'Coca', price: 5.5, originalPrice: 6.5, groupName: 'Vinhos', questions: [] },
+    { id: 2, name: 'Suco', price: 9, originalPrice: null, groupName: 'Vinhos', questions: [] },
+  ];
+  await render(<Cardapio group="promo" onPick={jest.fn()} />);
+  expect(tabs()).toEqual(['Mais pedidos', 'Promoções', 'Todos', 'Vinhos']);
+  expect(last()).toEqual(['promo', '']);
+  expect(screen.getByRole('button', { name: 'Coca, em promoção, de R$ 6,50 por R$ 5,50' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Suco, R$ 9,00' })).toBeTruthy();
+  expect(screen.getAllByText('Promoção')).toHaveLength(1);
+});
+
+it.each([0, undefined])('sem promoção hoje (%s), o grupo some e quem estava nele volta para todos', async (count) => {
+  mockPromoCount = count;
+  await render(<Cardapio group="promo" onPick={jest.fn()} />);
+  expect(tabs()).toEqual(['Mais pedidos', 'Todos', 'Vinhos']);
+  expect(last()).toEqual([undefined, '']);
 });

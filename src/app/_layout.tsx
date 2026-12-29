@@ -16,6 +16,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { queryClient } from '@/api/query-client';
 import { cart } from '@/cart/store';
 import { ConnectionProvider, useConnection, type ConnectionStatus } from '@/connection/connection-provider';
+import { useCatalogDay } from '@/data/catalog-day';
 import { DialogHost } from '@/components/dialog';
 import { useKioskLock } from '@/kiosk/use-kiosk-lock';
 import { fontFamily, useTheme } from '@/theme';
@@ -50,6 +51,7 @@ function RootStack() {
   // O tablet fica ligado na mesa: a tela não apaga sozinha.
   useKeepAwake();
   useKioskLock();
+  useCatalogDay();
   // Se a fonte falhar, o app segue com a fonte do sistema em vez de travar na splash.
   const [fontsLoaded, fontError] = useFonts(SORA);
   const loading = status === 'loading' || (!fontsLoaded && !fontError);

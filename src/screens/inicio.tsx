@@ -5,12 +5,13 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { GroupPhoto } from '@/components/catalog-photo';
+import { Icon } from '@/components/icon';
 import { LoadState } from '@/components/load-state';
 import { TopBar } from '@/components/order/top-bar';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
-import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
-import { spacing } from '@/theme';
+import { PROMO, TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
+import { spacing, useTheme } from '@/theme';
 import { itemsLabel } from '@/utils/format';
 
 import { ProductRowCard } from './cardapio/product-card';
@@ -51,8 +52,41 @@ function TopProducts({ cell }: { cell: object }) {
   );
 }
 
+function GroupCard({
+  cell,
+  name,
+  count,
+  photo,
+  onPress,
+}: {
+  cell: object;
+  name: string;
+  count: number;
+  photo: ReactNode;
+  onPress: () => void;
+}) {
+  return (
+    <View style={cell}>
+      <Card
+        onPress={onPress}
+        accessibilityLabel={`${name}, ${itemsLabel(count)}`}
+        style={{ height: 96, flexDirection: 'row', alignItems: 'center' }}
+      >
+        {photo}
+        <View style={{ flex: 1, padding: spacing.xxl, gap: spacing.xxs }}>
+          <ThemedText variant="productName" numberOfLines={2}>
+            {name}
+          </ThemedText>
+          <ThemedText variant="caption">{itemsLabel(count)}</ThemedText>
+        </View>
+      </Card>
+    </View>
+  );
+}
+
 /** Começo do cardápio: os mais pedidos e os grupos. */
 export function Inicio() {
+  const { colors } = useTheme();
   const { storeName } = useConnection();
   const categories = useCategoriesQuery();
   const columns = useWindowDimensions().width >= 900 ? 3 : 2;
@@ -74,26 +108,34 @@ export function Inicio() {
           <>
             {categories.data.topCount > 0 ? <TopProducts cell={cell} /> : null}
             <Section title="Grupos">
+              {categories.data.promoCount ? (
+                <GroupCard
+                  cell={cell}
+                  name="Promoções"
+                  count={categories.data.promoCount}
+                  photo={
+                    <View style={{ width: 96, height: '100%', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.promo }}>
+                      <Icon name="etiqueta" size={36} color={colors.onPromo} />
+                    </View>
+                  }
+                  onPress={() => openGroup(PROMO)}
+                />
+              ) : null}
               {categories.data.groups.map((g) => (
-                <View key={g.name} style={cell}>
-                  <Card
-                    onPress={() => openGroup(g.name)}
-                    accessibilityLabel={`${g.name}, ${itemsLabel(g.count)}`}
-                    style={{ height: 96, flexDirection: 'row', alignItems: 'center' }}
-                  >
+                <GroupCard
+                  key={g.name}
+                  cell={cell}
+                  name={g.name}
+                  count={g.count}
+                  photo={
                     <GroupPhoto
                       imageGroupId={g.imageGroupId ?? null}
                       icon="talheres"
                       style={{ width: 96, height: '100%', borderRadius: 0, borderWidth: 0 }}
                     />
-                    <View style={{ flex: 1, padding: spacing.xxl, gap: spacing.xxs }}>
-                      <ThemedText variant="productName" numberOfLines={2}>
-                        {g.name}
-                      </ThemedText>
-                      <ThemedText variant="caption">{itemsLabel(g.count)}</ThemedText>
-                    </View>
-                  </Card>
-                </View>
+                  }
+                  onPress={() => openGroup(g.name)}
+                />
               ))}
             </Section>
           </>

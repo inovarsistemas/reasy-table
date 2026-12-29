@@ -18,6 +18,7 @@ import { cart } from '@/cart/store';
 import { ConnectionProvider, useConnection, type ConnectionStatus } from '@/connection/connection-provider';
 import { useCatalogDay } from '@/data/catalog-day';
 import { DialogHost } from '@/components/dialog';
+import { ToastHost } from '@/components/toast';
 import { useKioskLock } from '@/kiosk/use-kiosk-lock';
 import { fontFamily, useTheme } from '@/theme';
 
@@ -116,6 +117,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <ConnectionProvider>
           <RootStack />
+          <ToastHost />
           <DialogHost />
         </ConnectionProvider>
       </QueryClientProvider>

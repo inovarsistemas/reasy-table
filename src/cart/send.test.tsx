@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { ApiError, NetworkError } from '@/api/errors';
 
-import { getLastSent, useSendOrder } from './send';
+import { useSendOrder } from './send';
 import { cart } from './store';
 
 const mockLaunch = jest.fn();
@@ -40,12 +40,11 @@ beforeEach(() => {
   cart.saveLine({ productId: 7, name: 'Coca', groupName: 'Bebidas', price: 6, qty: 2, note: '', answers: [], asks: false });
 });
 
-it('envia para a mesa do tablet, esvazia o pedido e guarda o que foi enviado', async () => {
+it('envia para a mesa do tablet, e esvazia o pedido', async () => {
   mockLaunch.mockResolvedValue(ok());
-  expect(await send()).toEqual({ kind: 'sent' });
+  expect(await send()).toEqual({ kind: 'sent', kept: [], unclear: false });
   expect(mockLaunch.mock.calls[0][1]).toEqual({ items: [{ productId: 7, quantity: 2 }] });
   expect(cart.get()).toEqual({ lines: [], pending: null });
-  expect(getLastSent()).toMatchObject({ kept: [], unclear: false, lines: [{ name: 'Coca', qty: 2 }] });
 });
 
 it('grava a chave no aparelho antes de o envio sair', async () => {
@@ -53,14 +52,14 @@ it('grava a chave no aparelho antes de o envio sair', async () => {
     expect(JSON.parse(mockSaved['cart.v1']).pending.key).toBe('chave-1');
     return ok();
   });
-  expect(await send()).toEqual({ kind: 'sent' });
+  expect(await send()).toEqual({ kind: 'sent', kept: [], unclear: false });
 });
 
 it('sem resposta trava o pedido, e tentar de novo repete a mesma chave', async () => {
   mockLaunch.mockRejectedValueOnce(new NetworkError('timeout')).mockResolvedValueOnce(ok());
   expect(await send()).toEqual({ kind: 'unknown' });
   expect(cart.saveLine({ ...cart.get().lines[0], id: undefined, note: 'x' })).toBe(false);
-  expect(await send()).toEqual({ kind: 'sent' });
+  expect(await send()).toEqual({ kind: 'sent', kept: [], unclear: false });
   expect(keys()).toEqual(['chave-1', 'chave-1']);
   expect(mockLaunch.mock.calls[1][1]).toBe(mockLaunch.mock.calls[0][1]);
 });
@@ -81,8 +80,7 @@ it('aparelho revogado no envio', async () => {
 it('o que não entrou continua no pedido, livre para mudar; o resto conta como enviado', async () => {
   cart.saveLine({ productId: 8, name: 'Suco', groupName: 'Bebidas', price: 9, qty: 1, note: '', answers: [], asks: false });
   mockLaunch.mockResolvedValue(ok([{ productId: 8, quantity: 1 }]));
-  expect(await send()).toEqual({ kind: 'sent' });
-  expect(getLastSent()).toMatchObject({ lines: [{ name: 'Coca' }], kept: [{ name: 'Suco' }] });
+  expect(await send()).toMatchObject({ kind: 'sent', kept: [{ name: 'Suco' }], unclear: false });
   expect(cart.get()).toMatchObject({ pending: null, lines: [{ name: 'Suco', qty: 1 }] });
   // Reenviar o que faltou: chave nova, porque a mesma devolveria a mesma resposta sem imprimir.
   mockLaunch.mockResolvedValue(ok([]));
@@ -101,9 +99,8 @@ it('com comanda: vai para ela, e tentar de novo repete a mesma mesmo sem ler out
   mockLaunch.mockRejectedValueOnce(new NetworkError('timeout')).mockResolvedValueOnce(ok());
   expect(await send(12)).toEqual({ kind: 'unknown' });
   expect(JSON.parse(mockSaved['cart.v1']).pending.body.comandaNumber).toBe(12);
-  expect(await send(null)).toEqual({ kind: 'sent' });
+  expect(await send(null)).toEqual({ kind: 'sent', kept: [], unclear: false });
   expect(mockLaunch.mock.calls.map((c) => c[1].comandaNumber)).toEqual([12, 12]);
-  expect(getLastSent()).toMatchObject({ comanda: 12 });
 });
 
 it('comanda em outra mesa libera o pedido para ler outra', async () => {

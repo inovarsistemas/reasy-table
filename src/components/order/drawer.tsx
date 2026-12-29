@@ -69,7 +69,7 @@ export function OrderDrawer({ children }: { children: ReactNode }) {
     progress.setValue(0);
     Animated.timing(progress, { toValue: 1, duration: MS, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     return () => {
-      // Saiu por outro caminho (pedido enviado, aparelho revogado): a próxima abertura começa do zero.
+      // Saiu por outro caminho (menu lateral, aparelho revogado): a próxima abertura começa do zero.
       // Se há outro painel embaixo, ele volta a aparecer aberto.
       mounted -= 1;
       progress.stopAnimation();

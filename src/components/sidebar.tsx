@@ -14,7 +14,7 @@ import { ThemedText } from './themed-text';
 
 // Mais entra aqui junto com a tela dele.
 const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string[] }[] = [
-  { href: '/inicio', label: 'Início', icon: 'casa', also: ['/enviado'] },
+  { href: '/inicio', label: 'Início', icon: 'casa' },
   { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: ['/produto/'] },
 ];
 

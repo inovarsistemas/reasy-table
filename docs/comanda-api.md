@@ -39,5 +39,5 @@ exibir o consumo de outro no lugar.
 
 - O app mostra o número lido e pede confirmação antes de enviar: o Reasy não sabe quais comandas existem, e um número errado
   abre outra.
-- O número não fica guardado entre pedidos: cada envio e cada abertura da conta leem de novo. As exceções são o envio sem
-  resposta, que repete a mesma comanda, e "Ver conta" logo depois de pedir.
+- O número não fica guardado entre pedidos: cada envio e cada abertura da conta leem de novo. A exceção é o envio sem
+  resposta, que repete a mesma comanda.

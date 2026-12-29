@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, View } from 'react-native';
 
@@ -12,6 +11,7 @@ import { IconTile } from '@/components/icon-tile';
 import { closeOrder } from '@/components/order/drawer';
 import { DrawerFrame, DrawerTotal } from '@/components/order/drawer-frame';
 import { ThemedText } from '@/components/themed-text';
+import { toast } from '@/components/toast';
 import { useConnection } from '@/connection/connection-provider';
 import { useDeviceModeQuery } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
@@ -109,8 +109,24 @@ export function Revisar() {
   const sendTo = async (comanda: number | null) => {
     setSending(true);
     const result = await send(comanda);
-    if (result.kind === 'sent') return router.replace('/enviado');
     setSending(false);
+    if (result.kind === 'sent') {
+      const { kept, unclear } = result;
+      if (!kept.length && !unclear) {
+        toast.success('Pedido enviado com sucesso');
+        return closeOrder();
+      }
+      // Não é sucesso: o cliente precisa saber o que faltou. O que sobrou continua no carrinho, que fica aberto.
+      if (!kept.length) closeOrder();
+      return void dialog.alert({
+        title: 'Parte do pedido não foi enviada',
+        message: kept.length
+          ? `Faltou: ${kept.map((l) => `${l.qty}× ${l.name}`).join(', ')}. O resto já foi enviado. Chame o garçom, por favor.`
+          : 'Chame o garçom para conferir o que faltou, por favor.',
+        icon: 'alerta',
+        tone: 'warning',
+      });
+    }
     if (result.kind === 'rejected') {
       void dialog.alert({
         title: 'O pedido não foi aceito',

@@ -8,7 +8,9 @@ import CardapioRoute from './app/(cardapio)/(abas)/cardapio';
 import CardapioLayout from './app/(cardapio)/_layout';
 import RootLayout from './app/_layout';
 import { cart } from './cart/store';
+import { closeOrder } from './components/order/drawer';
 import { TopBar } from './components/order/top-bar';
+import { toast } from './components/toast';
 import { openProduct } from './screens/produto/open';
 
 type State = { connection: string };
@@ -92,7 +94,6 @@ const open = async (state: State) => {
     '(cardapio)/(abas)/cardapio': CardapioRoute,
     '(cardapio)/produto/[codigo]': page('produto'),
     '(cardapio)/revisar': page('revisar'),
-    '(cardapio)/enviado': page('enviado'),
     '(cardapio)/conta': page('conta'),
     ajustes: page('ajustes'),
     'food-desligado': page('desligado'),
@@ -211,7 +212,7 @@ it('o Cardápio guarda o grupo ao trocar de aba, e o atalho do Início manda nel
   expect(screen.getByText('grupo:top')).toBeTruthy();
 });
 
-it('adiciona pela janela, revisa e, depois de enviado, volta ao início', async () => {
+it('adiciona pela janela, revisa e, depois de enviado, volta para onde estava, com o aviso', async () => {
   const press = async (name: RegExp) => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name })));
     await settle();
@@ -224,10 +225,13 @@ it('adiciona pela janela, revisa e, depois de enviado, volta ao início', async 
   expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2 }]);
   await press(/^Carrinho, 2 itens/);
   expect(app.getPathname()).toBe('/revisar');
-  await act(async () => router.replace('/enviado'));
+  await act(async () => {
+    toast.success('Pedido enviado com sucesso');
+    closeOrder();
+    await jest.advanceTimersByTimeAsync(1_000);
+  });
   await settle();
-  await act(async () => router.dismissTo('/inicio'));
-  await settle();
+  expect(screen.getByText('Pedido enviado com sucesso')).toBeTruthy();
   expect(app.getPathname()).toBe('/inicio');
 });
 

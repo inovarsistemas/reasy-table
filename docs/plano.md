@@ -46,9 +46,10 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Recusado pelo PDV (4xx): nada foi lançado, o pedido destrava e o cardápio recarrega. O texto do PDV é para a equipe,
   então a tela mostra o dela e pede para chamar o garçom.
 - **Item que não imprime não entra no pedido.** Nada imprimiu: 422, como acima. Parte imprimiu: 200 com `notLaunched`;
-  a tela mostra o que não entrou, e isso continua no pedido, para ir com uma chave nova. O app casa pelo `productId`,
+  um aviso mostra o que não entrou, e isso continua no carrinho, para ir com uma chave nova. O app casa pelo `productId`,
   observação e respostas. Sem certeza, não devolve ao pedido, para o cliente não pedir em dobro.
 - Grupo sem impressora: o item é lançado e o PDV avisa a equipe. O tablet trata como enviado e não mostra o aviso.
+- **Enviado:** o carrinho fecha, o cliente volta para onde estava e um toast diz "Pedido enviado com sucesso" por 4 segundos.
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
 - O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho no
@@ -67,8 +68,7 @@ não tem).
   confirmação; o Reasy grava nela a mesa do tablet. A Conta mostra só o consumo dela.
 - No modo só cardápio somem adicionar, carrinho, conta e garçom.
 - Os Ajustes do tablet mostram o modo que o Reasy informou.
-- Envio sem resposta: "Tentar de novo" repete a mesma comanda, sem ler outra. "Ver conta", logo depois de pedir, abre
-  na comanda que acabou de ser lida.
+- Envio sem resposta: "Tentar de novo" repete a mesma comanda, sem ler outra.
 - Fechar a Conta esquece a comanda. A câmera esquecida aberta fecha em 1 minuto.
 
 ## Conta: diferenças do design

@@ -29,14 +29,14 @@ beforeEach(() => mockOrder.mockClear());
 
 it('só mesas: mostra a mesa, sem câmera', async () => {
   mockMode = 'mesa';
-  await render(<Conta initialComanda={null} />);
+  await render(<Conta />);
   expect(screen.getByText('Consumo da mesa')).toBeTruthy();
   expect(mockOrder).toHaveBeenLastCalledWith(null, true);
 });
 
 it('com comandas: não busca nada até ler, ignora QR estranho e mostra só a comanda lida', async () => {
   mockMode = 'comanda';
-  await render(<Conta initialComanda={null} />);
+  await render(<Conta />);
   expect(screen.queryByText(/Consumo/)).toBeNull();
   expect(mockOrder).toHaveBeenLastCalledWith(null, false);
   await act(async () => mockScan('https://exemplo.com/12'));
@@ -52,7 +52,7 @@ it('mostra os itens, o total e de onde vem a diferença para o subtotal', async 
     status: 'aberta', subtotal: 60, discountValue: 5, serviceValue: 6, servicePercent: 10, surcharge: 0, total: 61,
     items: [{ uuid: 'a', productId: 7, productName: 'Burger', quantity: 2, total: 60, note: 'sem cebola', answers: [] }],
   };
-  await render(<Conta initialComanda={null} />);
+  await render(<Conta />);
   expect(screen.getByText('Burger')).toBeTruthy();
   expect(screen.getByText('Quantidade: 2')).toBeTruthy();
   expect(screen.getByText(/sem cebola/)).toBeTruthy();

@@ -20,6 +20,10 @@ jest.mock('@/comanda/scanner', () => ({
 }));
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 jest.mock('@/components/dialog', () => ({ dialog: { confirm: jest.fn(), alert: jest.fn() } }));
+const mockToast = jest.fn();
+const mockClose = jest.fn();
+jest.mock('@/components/toast', () => ({ toast: { success: (t: string) => mockToast(t) } }));
+jest.mock('@/components/order/drawer', () => ({ closeOrder: () => mockClose(), useOrderDrawerWidth: () => 1024 }));
 jest.mock('@/connection/connection-provider', () => ({ useConnection: () => ({ status: 'online', tableNumber: 5 }) }));
 jest.mock('@/data/queries', () => ({ useProductQuery: () => ({}), useDeviceModeQuery: () => ({ refetch: async () => ({ data: mockMode }) }) }));
 
@@ -27,6 +31,7 @@ const confirm = jest.mocked(dialog.confirm);
 const button = (name: string) => screen.queryByRole('button', { name });
 
 beforeEach(() => {
+  jest.clearAllMocks();
   mockSend.mockReset().mockResolvedValue({ kind: 'unknown' });
   cart.clear();
   cart.saveLine({ productId: 7, name: 'Burger', groupName: 'B', price: 30, qty: 2, note: '', answers: [], asks: false });
@@ -81,4 +86,24 @@ it('loja que deixou de aceitar pedido pelo tablet: avisa e não envia', async ()
   await submit();
   expect(dialog.alert).toHaveBeenCalledWith(expect.objectContaining({ title: 'Pedidos pelo tablet desligados' }));
   expect(mockSend).not.toHaveBeenCalled();
+});
+
+it('enviado: avisa num toast e fecha o carrinho', async () => {
+  mockMode = 'mesa';
+  mockSend.mockResolvedValue({ kind: 'sent', kept: [], unclear: false });
+  await render(<Revisar />);
+  await submit();
+  expect(mockToast).toHaveBeenCalledWith('Pedido enviado com sucesso');
+  expect(mockClose).toHaveBeenCalledTimes(1);
+  expect(dialog.alert).not.toHaveBeenCalled();
+});
+
+it('enviado em parte: não diz que deu certo, mostra o que faltou e deixa o carrinho aberto', async () => {
+  mockMode = 'mesa';
+  mockSend.mockResolvedValue({ kind: 'sent', kept: [{ qty: 2, name: 'Suco' }], unclear: false });
+  await render(<Revisar />);
+  await submit();
+  expect(mockToast).not.toHaveBeenCalled();
+  expect(mockClose).not.toHaveBeenCalled();
+  expect(dialog.alert).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('2× Suco') }));
 });

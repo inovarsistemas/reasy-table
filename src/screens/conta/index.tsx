@@ -21,9 +21,9 @@ import { ItemCard } from './item-card';
  * O consumo da mesa ou, quando o PDV usa comandas, só o da comanda que o cliente ler. Inclui o que o garçom ou o caixa
  * lançou. Abre no mesmo painel do carrinho e se atualiza sozinho enquanto está aberto; fechar esquece a comanda.
  */
-export function Conta({ initialComanda }: { initialComanda: number | null }) {
+export function Conta() {
   const mode = useDeviceModeQuery();
-  const [read, setRead] = useState(initialComanda);
+  const [read, setRead] = useState<number | null>(null);
   const byComanda = mode.data === 'comanda';
   const comanda = byComanda ? read : null;
   const query = useDeviceOrderQuery(comanda, mode.data === 'mesa' || comanda !== null);

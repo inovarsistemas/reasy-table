@@ -13,9 +13,9 @@ const BILL_WIDTH = 130;
 
 /**
  * Garçom, conta e carrinho, no canto de todas as telas do cardápio. Os dois últimos abrem um painel por cima da tela;
- * Somem quando a loja não aceita pedido pelo tablet. `onBill` e `onCart` trocam o que o toque faz.
+ * Somem quando a loja não aceita pedido pelo tablet. `onCart` troca o que o toque no carrinho faz.
  */
-export function TopActions({ onBill, onCart }: { onBill?: () => void; onCart?: () => void }) {
+export function TopActions({ onCart }: { onCart?: () => void }) {
   const { calling, choose } = useWaiterCall();
   if (useMenuOnly()) return null;
   return (
@@ -38,7 +38,7 @@ export function TopActions({ onBill, onCart }: { onBill?: () => void; onCart?: (
         iconSize={20}
         title="Conta"
         elevated
-        onPress={onBill ?? (() => openDrawer('/conta'))}
+        onPress={() => openDrawer('/conta')}
         style={{ width: BILL_WIDTH, paddingHorizontal: spacing.md }}
       />
       <CartButton onPress={onCart} />

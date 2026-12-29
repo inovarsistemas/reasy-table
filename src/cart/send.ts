@@ -13,22 +13,14 @@ import { cart } from './store';
 /** Reenvios automáticos quando o PDV não responde. Menos que no app do garçom: o cliente está olhando a tela. */
 const RETRY_DELAYS_MS = [1_000, 3_000];
 
-/** O último pedido enviado, para a tela de confirmação. */
-export type SentOrder = {
-  lines: Line[];
-  /** O que o PDV não lançou: continua no pedido em montagem. */
-  kept: Line[];
-  /** Faltou algo e não deu para saber qual item. */
-  unclear: boolean;
-  /** null: foi para a mesa. */
-  comanda: number | null;
-  at: number;
-};
-let lastSent: SentOrder | null = null;
-export const getLastSent = () => lastSent;
-
 export type SendResult =
-  | { kind: 'sent' }
+  | {
+      kind: 'sent';
+      /** O que o PDV não lançou: continua no pedido em montagem. */
+      kept: Line[];
+      /** Faltou algo e não deu para saber qual item. */
+      unclear: boolean;
+    }
   /** Nada entrou: o pedido continua no tablet. */
   | { kind: 'rejected'; reason: 'product' | 'comanda' | 'other' }
   /** Sem resposta: pode ter chegado ou não. O pedido fica travado para repetir igual. */
@@ -55,8 +47,7 @@ export function useSendOrder() {
         order: res.order,
       });
       if (!sent.length) return { kind: 'rejected', reason: 'other' };
-      lastSent = { lines: sent, kept, unclear, comanda: sentTo, at: Date.now() };
-      return { kind: 'sent' };
+      return { kind: 'sent', kept, unclear };
     } catch (e) {
       if (!(e instanceof ApiError) || e.status >= 500) return { kind: 'unknown' };
       if (e.status === 401) return { kind: 'unpaired' };

@@ -61,8 +61,10 @@ export function useDeviceModeQuery() {
   });
 }
 
+export const ORDER_CHECK_MS = 15_000;
+
 /**
- * O pedido da mesa (comanda null) ou de uma comanda. Sem tempo real: busca sempre que a tela abre, e o envio já deixa
+ * O pedido da mesa (comanda null) ou de uma comanda. Sem tempo real: busca ao abrir e repete enquanto está aberto, e o envio já deixa
  * aqui a resposta dele.
  */
 export function useDeviceOrderQuery(comanda: number | null, enabled: boolean) {
@@ -78,6 +80,8 @@ export function useDeviceOrderQuery(comanda: number | null, enabled: boolean) {
     },
     enabled: ready && enabled,
     refetchOnMount: 'always',
+    // O tablet não recebe avisos do PDV: com a conta aberta, o que o garçom ou o caixa lança chega por aqui.
+    refetchInterval: ORDER_CHECK_MS,
   });
 }
 

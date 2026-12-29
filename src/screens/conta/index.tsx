@@ -18,7 +18,7 @@ import { ItemCard } from './item-card';
 
 /**
  * O consumo da mesa ou, quando o PDV usa comandas, só o da comanda que o cliente ler. Inclui o que o garçom ou o caixa
- * lançou. Abre no mesmo painel do carrinho e busca de novo a cada abertura; fechar esquece a comanda.
+ * lançou. Abre no mesmo painel do carrinho e se atualiza sozinho enquanto está aberto; fechar esquece a comanda.
  */
 export function Conta({ initialComanda }: { initialComanda: number | null }) {
   const mode = useDeviceModeQuery();
@@ -43,8 +43,6 @@ export function Conta({ initialComanda }: { initialComanda: number | null }) {
       action={
         comanda ? (
           <Button variant="surface" title="Ler outra comanda" onPress={() => setRead(null)} />
-        ) : order ? (
-          <Button variant="surface" title="Atualizar" loading={isFetching} onPress={() => refetch()} />
         ) : null
       }
       footer={order ? <Totals order={order} label={comanda ? 'Total da comanda' : 'Total da mesa'} /> : null}

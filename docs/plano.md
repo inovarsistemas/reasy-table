@@ -74,7 +74,7 @@ não tem).
 - Itens cancelados no caixa não aparecem.
 - Não é uma tela nem uma aba: o botão "Conta", à esquerda do carrinho no Início e no Cardápio, abre o mesmo painel do
   carrinho. Itens em cartões; no rodapé, o total (com subtotal, taxa e desconto quando houver), "Pedir mais" e
-  "Pedir a conta". Busca de novo a cada abertura.
+  "Pedir a conta". Busca ao abrir e a cada 15 segundos enquanto está aberto (o tablet não tem tempo real).
 
 ## Chamar o garçom
 

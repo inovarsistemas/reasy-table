@@ -1,9 +1,8 @@
 import { FlashList } from '@shopify/flash-list';
-import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
-import { useOrderPanelWidth } from '@/components/order/panel';
 import { ThemedText } from '@/components/themed-text';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
@@ -13,15 +12,10 @@ import { GroupList } from './group-list';
 import { ProductCard } from './product-card';
 
 const GROUPS_WIDTH = 232;
-/** Menu lateral + coluna de grupos. */
-const SIDE = 96 + GROUPS_WIDTH;
-/** Largura mínima de um cartão; daí sai o número de colunas. */
-const CARD_MIN = 250;
 
-/** Grade de produtos de um grupo. A próxima página de 100 carrega sozinha perto do fim. */
-function ProductGrid({ group, title }: { group: string; title: string }) {
+/** Lista de produtos de um grupo. A próxima página de 100 carrega sozinha perto do fim. */
+function ProductList({ group, title }: { group: string; title: string }) {
   const { colors } = useTheme();
-  const columns = Math.max(1, Math.floor((useWindowDimensions().width - SIDE - useOrderPanelWidth()) / CARD_MIN));
   const products = useProductsQuery(group || undefined, '');
   const items = products.data?.pages.flatMap((p) => p.data) ?? [];
 
@@ -42,10 +36,9 @@ function ProductGrid({ group, title }: { group: string; title: string }) {
   return (
     <FlashList
       data={items}
-      numColumns={columns}
       keyExtractor={(p) => String(p.id)}
       renderItem={({ item }) => (
-        <View style={{ padding: spacing.md }}>
+        <View style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
           <ProductCard product={item} />
         </View>
       )}
@@ -90,7 +83,7 @@ function ProductGrid({ group, title }: { group: string; title: string }) {
   );
 }
 
-/** Cardápio: grupos à esquerda e os produtos do grupo escolhido em grade. '' = todos. */
+/** Cardápio: grupos à esquerda e os produtos do grupo escolhido, um por linha. '' = todos. */
 export function Cardapio({ group, onPick }: { group: string; onPick: (group: string) => void }) {
   const { colors } = useTheme();
   const categories = useCategoriesQuery();
@@ -133,7 +126,7 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
         )}
       </View>
       <View style={{ flex: 1 }}>
-        <ProductGrid key={known} group={known} title={known === TOP ? 'Mais pedidos' : known || 'Todos'} />
+        <ProductList key={known} group={known} title={known === TOP ? 'Mais pedidos' : known || 'Todos'} />
       </View>
     </View>
   );

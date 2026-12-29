@@ -10,17 +10,28 @@ import { brl } from '@/utils/format';
 
 const label = (p: CatalogProduct) => `${p.name}, ${brl(p.price)}`;
 
-/** Cartão da grade: foto em cima, nome e preço embaixo. */
+/** Linha do Cardápio, na largura toda: foto, nome com a descrição embaixo e o preço à direita, na linha do nome. */
 export function ProductCard({ product }: { product: CatalogProduct }) {
+  const description = product.description?.trim();
   return (
-    <Card onPress={() => openProduct(product)} accessibilityLabel={label(product)}>
-      <ProductPhoto productId={product.id} iconSize={40} style={{ height: 150, borderRadius: 0, borderWidth: 0 }} />
-      <View style={{ paddingHorizontal: spacing.xxl, paddingVertical: spacing.xl, gap: spacing.sm }}>
-        {/* Altura de duas linhas sempre, para os preços da fileira ficarem alinhados. */}
-        <ThemedText variant="productName" numberOfLines={2} style={{ minHeight: 36 }}>
-          {product.name}
-        </ThemedText>
-        <ThemedText variant="total">{brl(product.price)}</ThemedText>
+    <Card
+      onPress={() => openProduct(product)}
+      accessibilityLabel={description ? `${label(product)}, ${description}` : label(product)}
+      style={{ minHeight: 120, flexDirection: 'row' }}
+    >
+      <ProductPhoto productId={product.id} iconSize={32} style={{ width: 160, borderRadius: 0, borderWidth: 0 }} />
+      <View style={{ flex: 1, padding: spacing.x3, gap: spacing.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.x3 }}>
+          <ThemedText variant="total" numberOfLines={2} style={{ flex: 1 }}>
+            {product.name}
+          </ThemedText>
+          <ThemedText variant="total">{brl(product.price)}</ThemedText>
+        </View>
+        {description ? (
+          <ThemedText variant="bodySecondary" numberOfLines={3}>
+            {description}
+          </ThemedText>
+        ) : null}
       </View>
     </Card>
   );

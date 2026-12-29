@@ -6,7 +6,7 @@
 
 ## Para completar o design
 
-- Descrição do produto.
+- Descrição do produto: o app já mostra se `GET /v1/catalog/products` trouxer `description` (texto ou `null`).
 - Dados do restaurante: logo, foto para o descanso, horário, endereço e Wi-Fi.
 - Destaques: banners, "Novidade", combos e "Combina com".
 - Observação geral do pedido.

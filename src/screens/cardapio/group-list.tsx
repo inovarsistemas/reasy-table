@@ -5,14 +5,14 @@ import { ThemedText } from '@/components/themed-text';
 import { TOP } from '@/data/queries';
 import { controlHeight, radius, spacing, useTheme } from '@/theme';
 
-/** Coluna de grupos. '' = todos. "Mais pedidos" só aparece quando o PDV já tem o que mostrar. */
+/** Coluna de grupos. '' = todos; null = nenhum marcado (durante uma busca). "Mais pedidos" só aparece quando o PDV já tem o que mostrar. */
 export function GroupList({
   categories,
   selected,
   onPick,
 }: {
   categories: CatalogCategories;
-  selected: string;
+  selected: string | null;
   onPick: (group: string) => void;
 }) {
   const { colors } = useTheme();

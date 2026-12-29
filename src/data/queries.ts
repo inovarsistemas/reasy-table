@@ -1,5 +1,5 @@
 /** Consultas ao PDV com React Query. */
-import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { NetworkError } from '@/api/errors';
@@ -120,6 +120,8 @@ export function useProductsQuery(category: string | undefined, search: string) {
     initialPageParam: 1,
     getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
     enabled: ready,
+    // Enquanto a busca muda, os resultados de antes ficam na tela em vez de piscar.
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
   });
 }

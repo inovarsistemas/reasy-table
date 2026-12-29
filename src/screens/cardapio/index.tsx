@@ -1,22 +1,28 @@
 import { FlashList } from '@shopify/flash-list';
+import { usePathname } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
+import { useOrderCollapsed } from '@/components/order/collapsed';
+import { useOrderBeside } from '@/components/order/panel';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
-import { spacing, useTheme } from '@/theme';
+import { controlHeight, spacing, useTheme } from '@/theme';
 import { itemsLabel } from '@/utils/format';
+import { useDebounced } from '@/utils/use-debounced';
 
 import { GroupList } from './group-list';
 import { ProductCard } from './product-card';
 
 const GROUPS_WIDTH = 232;
 
-/** Lista de produtos de um grupo. A próxima página de 100 carrega sozinha perto do fim. */
-function ProductList({ group, title }: { group: string; title: string }) {
+/** Lista de produtos de um grupo ou de uma busca. A próxima página de 100 carrega sozinha perto do fim. */
+function ProductList({ group, search, title }: { group: string; search: string; title: string }) {
   const { colors } = useTheme();
-  const products = useProductsQuery(group || undefined, '');
+  const products = useProductsQuery(group || undefined, search);
   const items = products.data?.pages.flatMap((p) => p.data) ?? [];
 
   if (!products.data) {
@@ -35,6 +41,10 @@ function ProductList({ group, title }: { group: string; title: string }) {
   };
   return (
     <FlashList
+      // Outra busca começa do topo.
+      key={search}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       data={items}
       keyExtractor={(p) => String(p.id)}
       renderItem={({ item }) => (
@@ -52,11 +62,11 @@ function ProductList({ group, title }: { group: string; title: string }) {
             alignItems: 'baseline',
             gap: spacing.lg,
             paddingHorizontal: spacing.md,
-            paddingTop: spacing.x5,
+            paddingTop: spacing.x3,
             paddingBottom: spacing.sm,
           }}
         >
-          <ThemedText variant="groupTitle" accessibilityRole="header">
+          <ThemedText variant="groupTitle" accessibilityRole="header" numberOfLines={1} style={{ flexShrink: 1 }}>
             {title}
           </ThemedText>
           <ThemedText variant="caption">{itemsLabel(products.data.pages[0].total)}</ThemedText>
@@ -64,7 +74,7 @@ function ProductList({ group, title }: { group: string; title: string }) {
       }
       ListEmptyComponent={
         <ThemedText variant="bodySecondary" style={{ padding: spacing.md }}>
-          Nenhum produto neste grupo.
+          {search ? 'Nada encontrado. Confira o nome ou escolha um grupo ao lado.' : 'Nenhum produto neste grupo.'}
         </ThemedText>
       }
       ListFooterComponent={
@@ -90,6 +100,19 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
   const data = categories.data;
   // O grupo pode ter saído do cardápio depois de escolhido: volta para todos.
   const known = !data || group === TOP ? group : data.groups.some((g) => g.name === group) ? group : '';
+
+  const [query, setQuery] = useState('');
+  const debounced = useDebounced(query.trim(), 300);
+  // Apagar o texto volta ao grupo na hora.
+  const search = query.trim() ? debounced : '';
+  // A aba fica montada: quem foi ao Início volta ao cardápio sem a busca antiga. Abrir um produto não apaga a busca.
+  if (usePathname() === '/inicio' && query) setQuery('');
+  const pick = (g: string) => {
+    setQuery('');
+    onPick(g);
+  };
+  const beside = useOrderBeside();
+  const floatingButton = useOrderCollapsed() && beside;
   return (
     <View style={{ flex: 1, flexDirection: 'row' }}>
       <View
@@ -114,7 +137,7 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
           Cardápio
         </ThemedText>
         {data ? (
-          <GroupList categories={data} selected={known} onPick={onPick} />
+          <GroupList categories={data} selected={search ? null : known} onPick={pick} />
         ) : (
           <LoadState
             label="Carregando grupos…"
@@ -126,7 +149,33 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
         )}
       </View>
       <View style={{ flex: 1 }}>
-        <ProductList key={known} group={known} title={known === TOP ? 'Mais pedidos' : known || 'Todos'} />
+        <View
+          style={{
+            paddingTop: spacing.xxl,
+            paddingLeft: spacing.x4,
+            // Recolhido, o botão de abrir "Meu pedido" flutua neste canto, na mesma altura.
+            paddingRight: floatingButton ? spacing.xxl + controlHeight.md + spacing.xl : spacing.x4,
+          }}
+        >
+          <TextField
+            label="Busca"
+            hideLabel
+            value={query}
+            onChangeText={setQuery}
+            icon="pesquisar"
+            clearable
+            placeholder="Buscar no cardápio"
+            autoCorrect={false}
+            maxLength={60}
+            returnKeyType="search"
+          />
+        </View>
+        {/* A busca vale para o cardápio inteiro, não só para o grupo aberto. */}
+        {search ? (
+          <ProductList key="busca" group="" search={search} title={`Resultados para “${search}”`} />
+        ) : (
+          <ProductList key={known} group={known} search="" title={known === TOP ? 'Mais pedidos' : known || 'Todos'} />
+        )}
       </View>
     </View>
   );

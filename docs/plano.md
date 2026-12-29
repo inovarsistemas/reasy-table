@@ -30,6 +30,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
 
 ## Cardápio: diferenças do design
 
+- A busca procura no cardápio inteiro (`search` do PDV: nome ou referência, sem acento). Escolher um grupo ou ir ao
+  Início limpa a busca.
 - Sem banner, "Peça novamente", "Combina com", descrição e selos: a API não manda esses dados.
 - O Início mostra os mais pedidos (quando o PDV já tem) e os grupos.
 

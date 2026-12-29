@@ -106,7 +106,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
               <NoteField value={note} onChange={setNote} />
             </ScrollView>
             {/* Fora da rolagem: uma observação longa não esconde o botão. */}
-            <View style={{ paddingHorizontal: spacing.x5, paddingBottom: spacing.x5 }}>
+            <View style={{ paddingHorizontal: spacing.x5, paddingTop: spacing.xl, paddingBottom: spacing.x5 }}>
               <AddBar qty={qty} onChange={setQty} unit={price} title={line ? 'Salvar' : 'Adicionar'} onAdd={add} />
             </View>
           </View>

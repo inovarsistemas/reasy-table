@@ -106,6 +106,7 @@ export function Revisar() {
     }
   };
 
+  const canClear = lines.length > 0 && !locked;
   const place = `Mesa ${tableNumber} · ${pendingComanda ? `Comanda ${pendingComanda} · ` : ''}${itemsLabel(count)}`;
 
   return (
@@ -121,7 +122,8 @@ export function Revisar() {
           backgroundColor: colors.action,
         }}
       >
-        {/* Os dois lados dividem a sobra por igual: o título fica no centro. Em painel estreito, ele vai para a esquerda. */}
+        {/* Título no centro. Com os dois botões, quem cede é o texto da esquerda: com fonte grande no aparelho, eles
+            cobririam o título. Em painel estreito, o título vai para a esquerda. */}
         {wide ? (
           <ThemedText variant="body" numberOfLines={1} style={{ flex: 1, color: colors.onAction }}>
             {place}
@@ -135,8 +137,8 @@ export function Revisar() {
         >
           Carrinho de compras
         </ThemedText>
-        <View style={{ flex: wide ? 1 : undefined, flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.md }}>
-          {lines.length && !locked ? <Button variant="surface" title="Limpar carrinho" onPress={clear} /> : null}
+        <View style={{ flex: wide && !canClear ? 1 : undefined, flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.md }}>
+          {canClear ? <Button variant="surface" title="Limpar carrinho" onPress={clear} /> : null}
           <Button variant="surface" icon="fechar" title="Continuar pedindo" onPress={closeOrder} />
         </View>
       </View>

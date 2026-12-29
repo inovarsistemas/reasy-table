@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import type { Order } from '@/api/types';
 import { ComandaScanner } from '@/comanda/scanner';
@@ -10,7 +10,6 @@ import { IconTile } from '@/components/icon-tile';
 import { LoadState } from '@/components/load-state';
 import { LineDetails } from '@/components/order/details';
 import { ThemedText } from '@/components/themed-text';
-import { useConnection } from '@/connection/connection-provider';
 import { useDeviceModeQuery, useDeviceOrderQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
 import { brl, clock, itemsLabel } from '@/utils/format';
@@ -24,7 +23,6 @@ const more = () => router.dismissTo('/cardapio');
  */
 export function Conta({ initialComanda }: { initialComanda: number | null }) {
   const { colors } = useTheme();
-  const { tableNumber } = useConnection();
   const mode = useDeviceModeQuery();
   const [read, setRead] = useState(initialComanda);
   const byComanda = mode.data === 'comanda';
@@ -33,7 +31,6 @@ export function Conta({ initialComanda }: { initialComanda: number | null }) {
   // Sem saber o modo não dá para saber o que mostrar: o erro da tela é o dele.
   const { error, isFetching, refetch } = mode.data ? query : mode;
   const data = mode.data ? query.data : undefined;
-  const wide = useWindowDimensions().width >= 1000;
   const order = data?.order;
   const items = order?.items ?? [];
 
@@ -48,11 +45,11 @@ export function Conta({ initialComanda }: { initialComanda: number | null }) {
   }
 
   return (
-    <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column', backgroundColor: colors.bgPage }}>
+    <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: spacing.x5, gap: spacing.x3 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.x3 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.x3 }}>
           <View style={{ flex: 1, gap: spacing.xs }}>
-            <ThemedText variant="caption">{comanda ? `Comanda ${comanda} · ` : ''}Mesa {tableNumber}</ThemedText>
+            {comanda ? <ThemedText variant="caption">Comanda {comanda}</ThemedText> : null}
             <ThemedText variant="pageTitle" accessibilityRole="header">
               {comanda ? 'Consumo da comanda' : 'Consumo da mesa'}
             </ThemedText>
@@ -109,16 +106,17 @@ export function Conta({ initialComanda }: { initialComanda: number | null }) {
           </Card>
         )}
       </ScrollView>
-      {order ? <Totals order={order} wide={wide} label={comanda ? 'Total da comanda' : 'Total da mesa'} /> : null}
+      {order ? <Totals order={order} label={comanda ? 'Total da comanda' : 'Total da mesa'} /> : null}
     </View>
   );
 }
 
-function Totals({ order, wide, label }: { order: Order; wide: boolean; label: string }) {
+/** Barra na borda de baixo: o total, de onde ele vem e o pedido da conta no canto direito. */
+function Totals({ order, label }: { order: Order; label: string }) {
   const { colors } = useTheme();
   const { calling, call } = useWaiterCall();
   const count = order.items.reduce((n, i) => n + i.quantity, 0);
-  // O total do PDV já inclui tudo isto; as linhas só explicam a diferença para o subtotal.
+  // O total do PDV já inclui tudo isto; os valores só explicam a diferença para o subtotal.
   const parts = [
     { label: `Taxa de serviço (${String(order.servicePercent).replace('.', ',')}%)`, value: order.serviceValue },
     { label: 'Acréscimo', value: order.surcharge },
@@ -127,46 +125,51 @@ function Totals({ order, wide, label }: { order: Order; wide: boolean; label: st
   return (
     <View
       style={{
-        ...(wide ? { width: 340, padding: spacing.x5 } : { paddingHorizontal: spacing.x5, paddingVertical: spacing.xxl }),
-        gap: wide ? spacing.x4 : spacing.lg,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: spacing.x6,
+        rowGap: spacing.xl,
+        paddingHorizontal: spacing.x5,
+        paddingVertical: spacing.x3,
         backgroundColor: colors.bgDark,
       }}
     >
-      <View
-        style={
-          wide ? { gap: spacing.sm } : { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }
-        }
-      >
-        <ThemedText variant="label" style={{ color: colors.onDarkSecondary }}>
+      <View>
+        <ThemedText variant="caption" style={{ color: colors.onDarkSecondary }}>
           {label} · {itemsLabel(count)}
         </ThemedText>
-        <ThemedText variant={wide ? 'hero' : 'pageTitle'} numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.onDark }}>
+        <ThemedText variant="pageTitle" style={{ color: colors.onDark }}>
           {brl(order.total)}
         </ThemedText>
       </View>
-      {parts.length ? (
-        <View style={{ gap: spacing.md }}>
-          {[{ label: 'Subtotal', value: order.subtotal }, ...parts].map((p) => (
-            <View key={p.label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xl }}>
-              <ThemedText variant="body" style={{ flex: 1, color: colors.onDarkSecondary }}>
-                {p.label}
-              </ThemedText>
-              <ThemedText variant="body" style={{ color: colors.onDark }}>
-                {brl(p.value)}
-              </ThemedText>
-            </View>
-          ))}
-        </View>
-      ) : null}
-      <View style={wide && { marginTop: 'auto' }}>
-        {order.status === 'conta' ? (
-          <ThemedText variant="bodySecondary" style={{ color: colors.onDarkSecondary }}>
-            A conta já foi pedida. Aguarde na mesa.
-          </ThemedText>
-        ) : (
-          <Button size="lg" title="Pedir a conta" loading={calling} onPress={() => void call('pedir_conta')} />
-        )}
+      <View style={{ flexGrow: 1, flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.x5, rowGap: spacing.sm }}>
+        {parts.length
+          ? [{ label: 'Subtotal', value: order.subtotal }, ...parts].map((p) => (
+              <View key={p.label}>
+                <ThemedText variant="caption" style={{ color: colors.onDarkSecondary }}>
+                  {p.label}
+                </ThemedText>
+                <ThemedText variant="total" style={{ color: colors.onDark }}>
+                  {brl(p.value)}
+                </ThemedText>
+              </View>
+            ))
+          : null}
       </View>
+      {order.status === 'conta' ? (
+        <ThemedText variant="bodySecondary" style={{ color: colors.onDarkSecondary }}>
+          A conta já foi pedida. Aguarde na mesa.
+        </ThemedText>
+      ) : (
+        <Button
+          size="lg"
+          title="Pedir a conta"
+          loading={calling}
+          onPress={() => void call('pedir_conta')}
+          style={{ minWidth: 292 }}
+        />
+      )}
     </View>
   );
 }

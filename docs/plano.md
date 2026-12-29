@@ -72,6 +72,7 @@ não tem).
 - "Pedir a conta" só avisa a equipe (`waiter-call`): não fecha a mesa nem muda o pedido.
 - Sem o total por grupo: os itens do pedido não trazem o grupo. No lugar, subtotal, taxa de serviço e desconto.
 - Itens cancelados no caixa não aparecem.
+- O total fica numa barra na borda de baixo, com subtotal, taxa e desconto quando houver, e "Pedir a conta" à direita.
 
 ## Chamar o garçom
 

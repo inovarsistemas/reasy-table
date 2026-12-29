@@ -159,19 +159,16 @@ export type Order = Omit<OrderSummary, 'total'> & {
   cancelledItems?: CancelledItem[];
 };
 
-/** GET /v1/device/settings: como o Food trabalha neste PDV. Proposta em docs/comanda-api.md; Reasy atual não tem. */
-export type DeviceSettings = {
-  usesTables: boolean;
-  usesComandas: boolean;
-  /** "Mesa na comanda": o PDV anota na comanda a mesa do tablet. */
-  comandaTableEnabled: boolean;
+/** GET /v1/device: como este tablet recebe pedidos (docs/comanda-api.md). Reasy antigo não tem. */
+export type DeviceInfo = {
+  tableNumber: number;
+  /** null: a loja não aceita pedido pelo tablet. */
+  orderMode: 'mesa' | 'comanda' | null;
+  foodEnabled: boolean;
 };
 
-/**
- * GET /v1/device/order. null: mesa (ou comanda) sem pedido em andamento.
- * comandaNumber: a comanda pedida em `?comanda=`; ausente quando a consulta é da mesa.
- */
-export type DeviceOrderResponse = { tableNumber: number; comandaNumber?: number | null; order: Order | null };
+/** GET /v1/device/order. null: mesa (ou comanda) sem pedido em andamento. */
+export type DeviceOrderResponse = { tableNumber: number; order: Order | null };
 
 // Lançamento
 export type LaunchItem = {

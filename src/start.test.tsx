@@ -20,6 +20,7 @@ jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, s
 jest.mock('@/data/queries', () => ({
   useAuthed: () => ({ ready: true, run: jest.fn() }),
   useProductQuery: () => ({ data: undefined }),
+  useMenuOnly: () => false,
 }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => undefined }));
 jest.mock('react-native-keyboard-controller', () => ({

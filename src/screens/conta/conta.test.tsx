@@ -15,7 +15,7 @@ jest.mock('@/components/qr-camera', () => ({
     return null;
   },
 }));
-let mockMode: 'mesa' | 'comanda' | 'comanda-mesa';
+let mockMode: 'mesa' | 'comanda' | 'cardapio';
 const mockOrder = jest.fn();
 let mockBill: object | null = null;
 jest.mock('@/data/queries', () => ({
@@ -35,7 +35,7 @@ it('só mesas: mostra a mesa, sem câmera', async () => {
 });
 
 it('com comandas: não busca nada até ler, ignora QR estranho e mostra só a comanda lida', async () => {
-  mockMode = 'comanda-mesa';
+  mockMode = 'comanda';
   await render(<Conta initialComanda={null} />);
   expect(screen.queryByText(/Consumo/)).toBeNull();
   expect(mockOrder).toHaveBeenLastCalledWith(null, false);

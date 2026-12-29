@@ -7,8 +7,6 @@ export type ApiErrorCode =
   | 'not_found'
   | 'idempotency_conflict'
   | 'business'
-  /** Comanda que não existe ou não pode receber itens (docs/comanda-api.md). */
-  | 'comanda_invalid'
   | 'unavailable'
   | 'internal';
 
@@ -39,6 +37,11 @@ export class NetworkError extends Error {
 
 export function isApiError(e: unknown, code?: ApiErrorCode): e is ApiError {
   return e instanceof ApiError && (code === undefined || e.code === code);
+}
+
+/** A comanda está em outra mesa. O PDV usa o mesmo código para toda recusa: só o texto separa. */
+export function isOtherTable(e: unknown) {
+  return e instanceof ApiError && e.status === 422 && /comanda.*outra mesa/i.test(e.message);
 }
 
 /**

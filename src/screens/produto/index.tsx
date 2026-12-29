@@ -12,7 +12,7 @@ import { LoadState } from '@/components/load-state';
 import { TopBar } from '@/components/order/top-bar';
 import { Price, PromoBadge } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
-import { useProductQuery } from '@/data/queries';
+import { useMenuOnly, useProductQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
 import { answersPrice, normalizeAnswers, questionError } from '@/utils/answers';
 
@@ -30,6 +30,7 @@ export function Produto({
 }) {
   const { colors } = useTheme();
   const [line] = useState(() => cart.get().lines.find((l) => l.id === lineId));
+  const menuOnly = useMenuOnly();
   const catalog = useProductQuery(product);
   const [picked, setPicked] = useState<ItemAnswer[]>(line?.answers ?? []);
   const [qty, setQty] = useState(line?.qty ?? 1);
@@ -117,9 +118,11 @@ export function Produto({
                 </View>
               ))
             )}
-            <Card style={{ paddingHorizontal: spacing.x4, paddingVertical: spacing.x3 }}>
-              <NoteField value={note} onChange={setNote} />
-            </Card>
+            {menuOnly ? null : (
+              <Card style={{ paddingHorizontal: spacing.x4, paddingVertical: spacing.x3 }}>
+                <NoteField value={note} onChange={setNote} />
+              </Card>
+            )}
           </KeyboardAwareScrollView>
           <View
             style={{

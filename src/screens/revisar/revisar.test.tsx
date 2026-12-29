@@ -1,24 +1,33 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { cart } from '@/cart/store';
 import { dialog } from '@/components/dialog';
 
 import { Revisar } from './index';
 
+const mockSend = jest.fn();
+let mockMode = 'mesa';
+let mockRead: (n: number) => void = () => {};
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'chave' }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, usePathname: () => '/revisar', useFocusEffect: () => undefined }));
-jest.mock('@/cart/send', () => ({ useSendOrder: () => jest.fn() }));
-jest.mock('@/comanda/scanner', () => ({ ComandaScanner: () => null }));
+jest.mock('@/cart/send', () => ({ useSendOrder: () => mockSend }));
+jest.mock('@/comanda/scanner', () => ({
+  ComandaScanner: ({ onRead }: { onRead: (n: number) => void }) => {
+    mockRead = onRead;
+    return null;
+  },
+}));
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 jest.mock('@/components/dialog', () => ({ dialog: { confirm: jest.fn(), alert: jest.fn() } }));
 jest.mock('@/connection/connection-provider', () => ({ useConnection: () => ({ status: 'online', tableNumber: 5 }) }));
-jest.mock('@/data/queries', () => ({ useProductQuery: () => ({}), useDeviceModeQuery: () => ({ refetch: jest.fn() }) }));
+jest.mock('@/data/queries', () => ({ useProductQuery: () => ({}), useDeviceModeQuery: () => ({ refetch: async () => ({ data: mockMode }) }) }));
 
 const confirm = jest.mocked(dialog.confirm);
 const button = (name: string) => screen.queryByRole('button', { name });
 
 beforeEach(() => {
+  mockSend.mockReset().mockResolvedValue({ kind: 'unknown' });
   cart.clear();
   cart.saveLine({ productId: 7, name: 'Burger', groupName: 'B', price: 30, qty: 2, note: '', answers: [], asks: false });
 });
@@ -40,4 +49,36 @@ it('com um envio a confirmar, não deixa limpar, remover nem editar', async () =
   await render(<Revisar />);
   expect(button('Tentar de novo')).toBeTruthy();
   for (const name of ['Limpar carrinho', 'Remover Burger do pedido', 'Editar Burger']) expect(button(name)).toBeNull();
+});
+
+const submit = () => fireEvent.press(button('Enviar pedido')!);
+
+it('por mesa, envia direto', async () => {
+  mockMode = 'mesa';
+  await render(<Revisar />);
+  await submit();
+  expect(mockSend.mock.calls).toEqual([[null]]);
+});
+
+it('por comanda, só envia depois de confirmar o número lido', async () => {
+  mockMode = 'comanda';
+  await render(<Revisar />);
+  await submit();
+  expect(mockSend).not.toHaveBeenCalled();
+  confirm.mockResolvedValueOnce(false);
+  await act(async () => mockRead(12));
+  expect(confirm).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Enviar para a comanda 12?' }));
+  expect(mockSend).not.toHaveBeenCalled();
+  await submit();
+  confirm.mockResolvedValueOnce(true);
+  await act(async () => mockRead(13));
+  expect(mockSend.mock.calls).toEqual([[13]]);
+});
+
+it('loja que deixou de aceitar pedido pelo tablet: avisa e não envia', async () => {
+  mockMode = 'cardapio';
+  await render(<Revisar />);
+  await submit();
+  expect(dialog.alert).toHaveBeenCalledWith(expect.objectContaining({ title: 'Pedidos pelo tablet desligados' }));
+  expect(mockSend).not.toHaveBeenCalled();
 });

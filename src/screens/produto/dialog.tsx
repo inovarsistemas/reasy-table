@@ -6,7 +6,7 @@ import { Button } from '@/components/button';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { Price, PromoBadge } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
-import { useProductQuery } from '@/data/queries';
+import { useMenuOnly, useProductQuery } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
 
 import { closeProduct, openProduct, type OpenProduct } from './open';
@@ -23,6 +23,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
   const { colors, shadows } = useTheme();
   const [qty, setQty] = useState(line?.qty ?? 1);
   const [note, setNote] = useState(line?.note ?? '');
+  const menuOnly = useMenuOnly();
   const { data: fresh } = useProductQuery(product);
   const { price, originalPrice, groupName } = fresh ?? product;
   const observation = fresh?.observation?.trim();
@@ -106,7 +107,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
               </View>
               <Price variant="productPrice" oldVariant="body" value={price} old={originalPrice} />
               {observation ? <ThemedText variant="bodySecondary">{observation}</ThemedText> : null}
-              <NoteField value={note} onChange={setNote} />
+              {menuOnly ? null : <NoteField value={note} onChange={setNote} />}
             </ScrollView>
             {/* Fora da rolagem: uma observação longa não esconde o botão. */}
             <View style={{ paddingHorizontal: spacing.x5, paddingTop: spacing.xl, paddingBottom: spacing.x5 }}>

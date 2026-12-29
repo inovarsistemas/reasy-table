@@ -128,7 +128,7 @@ function Settings() {
     >
       <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', gap: spacing.xl }}>
         <Row label="Mesa" value={String(tableNumber)} action="Trocar" disabled={status !== 'online'} onPress={() => setView('mesa')} />
-        <Row label="Forma de trabalho no Reasy" value={mode ?? (status === 'online' ? 'Consultando…' : 'Sem resposta')} />
+        <Row label="Pedidos por" value={mode ?? (status === 'online' ? 'Consultando…' : 'Sem resposta')} />
         {order.count ? (
           <Row
             label="Pedido em montagem"

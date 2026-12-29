@@ -1,7 +1,7 @@
 /** Envio do pedido para a cozinha (POST /v1/device/order/launch). */
 import { useQueryClient } from '@tanstack/react-query';
 
-import { ApiError } from '@/api/errors';
+import { ApiError, isOtherTable } from '@/api/errors';
 import { launchOrder } from '@/api/pdv';
 import type { DeviceOrderResponse } from '@/api/types';
 import { useConnection } from '@/connection/connection-provider';
@@ -52,7 +52,6 @@ export function useSendOrder() {
       cart.finishSend(kept);
       queryClient.setQueryData<DeviceOrderResponse>(queryKeys.deviceOrder(sentTo), {
         tableNumber,
-        comandaNumber: sentTo,
         order: res.order,
       });
       if (!sent.length) return { kind: 'rejected', reason: 'other' };
@@ -64,8 +63,10 @@ export function useSendOrder() {
       cart.unlock();
       // Produto que saiu, preço ou pergunta que mudou: recarrega o cardápio para corrigir o item.
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalog });
+      // A loja pode ter mudado a forma de trabalho.
+      if (e.status === 422) void queryClient.invalidateQueries({ queryKey: queryKeys.deviceMode });
       // O texto do PDV é para a equipe (fala de impressora, caixa): a tela mostra o dela.
-      return { kind: 'rejected', reason: e.code === 'comanda_invalid' ? 'comanda' : e.status === 404 ? 'product' : 'other' };
+      return { kind: 'rejected', reason: isOtherTable(e) ? 'comanda' : e.status === 404 ? 'product' : 'other' };
     }
   };
 }

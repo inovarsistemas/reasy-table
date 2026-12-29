@@ -13,8 +13,10 @@ jest.mock('@/waiter/call', () => ({ useWaiterCall: () => ({ calling: false, choo
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 
+let mockMenuOnly = false;
 let mockCatalog: { data?: CatalogProduct | null; error?: unknown };
 jest.mock('@/data/queries', () => ({
+  useMenuOnly: () => mockMenuOnly,
   useProductQuery: () => ({ isFetching: false, refetch: jest.fn(), ...mockCatalog }),
 }));
 
@@ -124,4 +126,13 @@ it('o botão do carrinho abre o painel; editando um item, volta para o carrinho 
   await press('button', /^Carrinho/);
   expect(router.navigate).not.toHaveBeenCalled();
   expect(router.back).toHaveBeenCalledTimes(1);
+});
+
+it('loja que não aceita pedido pelo tablet: só o cardápio', async () => {
+  mockMenuOnly = true;
+  await render(<Produto product={product} />);
+  mockMenuOnly = false;
+  expect(screen.getByText('Burger')).toBeTruthy();
+  expect(screen.getByText('Para pedir, chame o garçom.')).toBeTruthy();
+  for (const name of [/^Adicionar/, /^Carrinho/, 'Conta', 'Chamar o garçom']) expect(screen.queryByRole('button', { name })).toBeNull();
 });

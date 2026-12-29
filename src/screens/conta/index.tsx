@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { Order } from '@/api/types';
+import { isOtherTable } from '@/api/errors';
 import { ComandaScanner } from '@/comanda/scanner';
 import { Button } from '@/components/button';
 import { IconTile } from '@/components/icon-tile';
@@ -23,7 +24,7 @@ import { ItemCard } from './item-card';
 export function Conta({ initialComanda }: { initialComanda: number | null }) {
   const mode = useDeviceModeQuery();
   const [read, setRead] = useState(initialComanda);
-  const byComanda = !!mode.data && mode.data !== 'mesa';
+  const byComanda = mode.data === 'comanda';
   const comanda = byComanda ? read : null;
   const query = useDeviceOrderQuery(comanda, mode.data === 'mesa' || comanda !== null);
   // Sem saber o modo não dá para saber o que mostrar: o erro da tela é o dele.
@@ -47,10 +48,20 @@ export function Conta({ initialComanda }: { initialComanda: number | null }) {
       }
       footer={order ? <Totals order={order} label={comanda ? 'Total da comanda' : 'Total da mesa'} /> : null}
     >
-      {!data ? (
+      {mode.data === 'cardapio' ? (
+        <View style={{ alignItems: 'center', paddingVertical: spacing.x7 }}>
+          <ThemedText variant="total">Para ver a conta, chame o garçom</ThemedText>
+        </View>
+      ) : !data ? (
         <LoadState
           error={error}
-          message={comanda ? 'Não deu para buscar o consumo da comanda.' : 'Não deu para buscar o consumo da mesa.'}
+          message={
+            isOtherTable(error)
+              ? 'Esta comanda está em outra mesa. Chame o garçom.'
+              : comanda
+                ? 'Não deu para buscar o consumo da comanda.'
+                : 'Não deu para buscar o consumo da mesa.'
+          }
           retrying={isFetching}
           onRetry={() => refetch()}
         />

@@ -8,6 +8,7 @@ import { dialog } from '@/components/dialog';
 import { QuantityStepper } from '@/components/quantity-stepper';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
+import { useMenuOnly } from '@/data/queries';
 import { spacing } from '@/theme';
 import { brl } from '@/utils/format';
 
@@ -56,6 +57,7 @@ export function AddBar({
   onAdd: () => void;
 }) {
   const { locked } = useCart();
+  if (useMenuOnly()) return <ThemedText variant="body">Para pedir, chame o garçom.</ThemedText>;
   return (
     <View style={{ gap: spacing.md }}>
       {locked ? (

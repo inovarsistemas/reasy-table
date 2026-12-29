@@ -2,9 +2,9 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { NetworkError } from '@/api/errors';
-import { getCategories, getDeviceOrder, getDeviceSettings, getProducts, type Auth } from '@/api/pdv';
-import type { CatalogCategories, CatalogProduct, CatalogProducts, DeviceSettings } from '@/api/types';
+import { ApiError, NetworkError } from '@/api/errors';
+import { getCategories, getDevice, getDeviceOrder, getProducts, type Auth } from '@/api/pdv';
+import type { CatalogCategories, CatalogProduct, CatalogProducts, DeviceInfo } from '@/api/types';
 import { useConnection } from '@/connection/connection-provider';
 
 import { deviceMode, deviceModeLabel } from './device-mode';
@@ -49,20 +49,27 @@ export function useAuthed() {
   return { ready: !!host && !!port && !!token, run };
 }
 
-/** O modo pode mudar no PDV a qualquer hora: confere ao abrir cada tela que depende dele. */
-function useDeviceSettings<T>(select: (settings: DeviceSettings | null) => T) {
+/** O modo pode mudar no PDV a qualquer hora: confere ao abrir cada tela que depende dele e depois de um 422. */
+function useDevice<T>(select: (device: DeviceInfo | null) => T) {
   const { ready, run } = useAuthed();
+  const { syncTable } = useConnection();
   return useQuery({
     queryKey: queryKeys.deviceMode,
-    queryFn: () => run(getDeviceSettings),
+    queryFn: async () => {
+      const device = await run(getDevice);
+      if (device) syncTable(device.tableNumber);
+      return device;
+    },
     enabled: ready,
     refetchOnMount: 'always',
     select,
   });
 }
 
-export const useDeviceModeQuery = () => useDeviceSettings(deviceMode);
-export const useDeviceModeLabel = () => useDeviceSettings(deviceModeLabel).data;
+export const useDeviceModeQuery = () => useDevice(deviceMode);
+export const useDeviceModeLabel = () => useDevice(deviceModeLabel).data;
+/** A loja não aceita pedido pelo tablet: só o cardápio aparece. Enquanto não se sabe, vale que aceita. */
+export const useMenuOnly = () => useDeviceModeQuery().data === 'cardapio';
 
 export const ORDER_CHECK_MS = 15_000;
 
@@ -73,10 +80,14 @@ export const ORDER_CHECK_MS = 15_000;
 export function useDeviceOrderQuery(comanda: number | null, enabled: boolean) {
   const { ready, run } = useAuthed();
   const { syncTable } = useConnection();
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: queryKeys.deviceOrder(comanda),
     queryFn: async () => {
-      const res = await run((auth) => getDeviceOrder(auth, comanda));
+      const res = await run((auth) => getDeviceOrder(auth, comanda)).catch((e) => {
+        if (e instanceof ApiError && e.status === 422) void queryClient.invalidateQueries({ queryKey: queryKeys.deviceMode });
+        throw e;
+      });
       // A resposta da troca de mesa pode ter se perdido: vale a mesa que o PDV diz.
       syncTable(res.tableNumber);
       return res;

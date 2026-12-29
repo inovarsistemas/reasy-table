@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { useMenuOnly } from '@/data/queries';
 import { spacing } from '@/theme';
 import { useWaiterCall } from '@/waiter/call';
 
@@ -12,10 +13,11 @@ const BILL_WIDTH = 130;
 
 /**
  * Garçom, conta e carrinho, no canto de todas as telas do cardápio. Os dois últimos abrem um painel por cima da tela;
- * `onBill` e `onCart` trocam o que o toque faz.
+ * Somem quando a loja não aceita pedido pelo tablet. `onBill` e `onCart` trocam o que o toque faz.
  */
 export function TopActions({ onBill, onCart }: { onBill?: () => void; onCart?: () => void }) {
   const { calling, choose } = useWaiterCall();
+  if (useMenuOnly()) return null;
   return (
     <View style={{ flexDirection: 'row', gap: spacing.xl }}>
       {/* Desligado enquanto o PDV não responde: cada chamado imprime. */}

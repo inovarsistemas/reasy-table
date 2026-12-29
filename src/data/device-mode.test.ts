@@ -1,24 +1,15 @@
 import { deviceMode, deviceModeLabel } from './device-mode';
 
-const settings = (usesTables: boolean, usesComandas: boolean, comandaTableEnabled: boolean) => ({
-  usesTables,
-  usesComandas,
-  comandaTableEnabled,
+const device = (orderMode: 'mesa' | 'comanda' | null) => ({ tableNumber: 5, orderMode, foodEnabled: true });
+
+it('segue o modo que o Reasy informa; sem modo, só o cardápio; Reasy sem a rota, mesa', () => {
+  expect(deviceMode(device('mesa'))).toBe('mesa');
+  expect(deviceMode(device('comanda'))).toBe('comanda');
+  expect(deviceMode(device(null))).toBe('cardapio');
+  expect(deviceMode(null)).toBe('mesa');
 });
 
-it.each([
-  ['só mesas', settings(true, false, false), 'mesa'],
-  ['"Mesa na comanda" sem comandas não muda nada', settings(true, false, true), 'mesa'],
-  ['só comandas', settings(false, true, false), 'comanda'],
-  ['comandas com mesa', settings(false, true, true), 'comanda-mesa'],
-  ['mesas e comandas: valem as comandas', settings(true, true, false), 'comanda'],
-  ['mesas e comandas, com mesa na comanda', settings(true, true, true), 'comanda-mesa'],
-  ['Reasy que ainda não informa', null, 'mesa'],
-])('%s', (_, from, mode) => {
-  expect(deviceMode(from)).toBe(mode);
-});
-
-it('os ajustes separam "só mesas" de "o Reasy não informa"', () => {
-  expect(deviceModeLabel(settings(true, false, false))).toBe('Só mesas');
+it('os ajustes separam "mesa" de "o Reasy não informa"', () => {
+  expect(deviceModeLabel(device('mesa'))).toBe('Mesa');
   expect(deviceModeLabel(null)).toMatch(/ainda não informa/);
 });

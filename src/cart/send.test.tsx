@@ -16,7 +16,7 @@ let mockKey = 0;
 jest.mock('expo-crypto', () => ({ randomUUID: () => `chave-${++mockKey}` }));
 jest.mock('@/api/pdv', () => ({ launchOrder: (...a: unknown[]) => mockLaunch(...a) }));
 jest.mock('@/data/queries', () => ({
-  queryKeys: { deviceOrder: (c: number | null) => ['device-order', c], catalog: ['catalog'] },
+  queryKeys: { deviceOrder: (c: number | null) => ['device-order', c], catalog: ['catalog'], deviceMode: ['device-mode'] },
   useAuthed: () => ({ run: (fn: (auth: object) => unknown) => fn({}) }),
 }));
 jest.mock('@/connection/connection-provider', () => ({ useConnection: () => ({ tableNumber: 10 }) }));
@@ -106,8 +106,8 @@ it('com comanda: vai para ela, e tentar de novo repete a mesma mesmo sem ler out
   expect(getLastSent()).toMatchObject({ comanda: 12 });
 });
 
-it('comanda recusada libera o pedido para ler outra', async () => {
-  mockLaunch.mockRejectedValueOnce(new ApiError(422, 'comanda_invalid', ''));
+it('comanda em outra mesa libera o pedido para ler outra', async () => {
+  mockLaunch.mockRejectedValueOnce(new ApiError(422, 'business', 'Esta comanda está em outra mesa. Chame o garçom.'));
   expect(await send(99)).toEqual({ kind: 'rejected', reason: 'comanda' });
   expect(cart.get().pending).toBeNull();
 });

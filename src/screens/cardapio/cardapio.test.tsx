@@ -18,6 +18,7 @@ let mockPromoCount: number | undefined;
 let mockItems: CatalogProduct[] = [];
 const mockProducts = jest.fn();
 jest.mock('@/data/queries', () => ({
+  useMenuOnly: () => false,
   TOP: 'top',
   PROMO: 'promo',
   useCategoriesQuery: () => ({ data: { total: 9, topCount: 2, promoCount: mockPromoCount, groups: [{ name: 'Vinhos', count: 3 }] } }),

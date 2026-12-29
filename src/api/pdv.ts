@@ -5,7 +5,7 @@ import type {
   CatalogImage,
   CatalogProducts,
   DeviceOrderResponse,
-  DeviceSettings,
+  DeviceInfo,
   GroupImage,
   LaunchRequest,
   LaunchResponse,
@@ -68,10 +68,10 @@ export function getGroupImage(auth: Auth, groupId: number) {
   });
 }
 
-/** GET /v1/device/settings. null: Reasy ainda sem a rota (404). */
-export async function getDeviceSettings({ address, token }: Auth): Promise<DeviceSettings | null> {
+/** GET /v1/device. null: Reasy ainda sem a rota (404). */
+export async function getDevice({ address, token }: Auth): Promise<DeviceInfo | null> {
   try {
-    return await request<DeviceSettings>(address, '/device/settings', { token });
+    return await request<DeviceInfo>(address, '/device', { token });
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;
     throw e;
@@ -82,10 +82,12 @@ export async function getDeviceSettings({ address, token }: Auth): Promise<Devic
 export async function getDeviceOrder({ address, token }: Auth, comanda: number | null) {
   const res = await request<DeviceOrderResponse>(address, '/device/order', {
     token,
-    query: comanda === null ? undefined : { comanda },
+    query: comanda === null ? undefined : { comandaNumber: comanda },
   });
-  // Um PDV que não conheça o parâmetro devolveria a mesa inteira: não mostrar o consumo dos outros como se fosse dela.
-  if (comanda !== null && res.comandaNumber !== comanda) throw new Error('O PDV não respondeu pela comanda pedida.');
+  // Nunca mostrar o consumo dos outros como se fosse da comanda lida.
+  if (comanda !== null && res.order && (res.order.type !== 'comanda' || res.order.number !== comanda)) {
+    throw new Error('O PDV não respondeu pela comanda pedida.');
+  }
   return res;
 }
 

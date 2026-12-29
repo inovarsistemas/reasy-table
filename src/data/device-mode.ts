@@ -1,26 +1,24 @@
-/** Como o restaurante trabalha, conforme as configurações do Food no PDV. */
-import type { DeviceSettings } from '@/api/types';
+/** Como este tablet recebe pedidos, conforme as configurações do Food no PDV (GET /v1/device). */
+import type { DeviceInfo } from '@/api/types';
 
 /**
  * - mesa: o pedido vai para a mesa do tablet;
- * - comanda: vai para a comanda que o cliente ler, sem mesa;
- * - comanda-mesa: vai para a comanda, e o PDV anota nela a mesa do tablet ("Mesa na comanda").
- * Mesas e comandas ligadas juntas: valem as comandas, como no app do garçom.
+ * - comanda: vai para a comanda que o cliente ler, e o PDV grava nela a mesa do tablet;
+ * - cardapio: a loja não aceita pedido pelo tablet, que só mostra o cardápio.
  */
-export type DeviceMode = 'mesa' | 'comanda' | 'comanda-mesa';
+export type DeviceMode = 'mesa' | 'comanda' | 'cardapio';
 
-/** null: Reasy que ainda não informa. Fica só com mesas, como sempre foi no tablet. */
-export function deviceMode(settings: DeviceSettings | null): DeviceMode {
-  if (!settings?.usesComandas) return 'mesa';
-  return settings.comandaTableEnabled ? 'comanda-mesa' : 'comanda';
+/** null: Reasy que ainda não tem a rota. Fica só com mesas, como sempre foi no tablet. */
+export function deviceMode(device: DeviceInfo | null): DeviceMode {
+  return device ? (device.orderMode ?? 'cardapio') : 'mesa';
 }
 
 const LABELS: Record<DeviceMode, string> = {
-  mesa: 'Só mesas',
-  comanda: 'Só comandas',
-  'comanda-mesa': 'Comandas com a mesa do tablet',
+  mesa: 'Mesa',
+  comanda: 'Comanda, com a mesa deste tablet',
+  cardapio: 'Só cardápio: a loja não aceita pedido pelo tablet',
 };
 
 /** Para a equipe conferir nos ajustes. */
-export const deviceModeLabel = (settings: DeviceSettings | null) =>
-  settings ? LABELS[deviceMode(settings)] : 'Só mesas: este Reasy ainda não informa a forma de trabalho ao tablet';
+export const deviceModeLabel = (device: DeviceInfo | null) =>
+  device ? LABELS[deviceMode(device)] : 'Mesa: este Reasy ainda não informa a forma de trabalho ao tablet';

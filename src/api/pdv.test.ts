@@ -1,6 +1,6 @@
 import { request } from './client';
 import { ApiError, NetworkError } from './errors';
-import { getGroupImage, getProductImage, launchOrder, putDeviceTable } from './pdv';
+import { getDevice, getDeviceOrder, getGroupImage, getProductImage, launchOrder, putDeviceTable } from './pdv';
 import type { LaunchRequest, LaunchResponse } from './types';
 
 jest.mock('./client', () => ({ ...jest.requireActual('./client'), request: jest.fn() }));
@@ -86,6 +86,26 @@ describe('rotas do aparelho', () => {
     mockRequest.mockResolvedValueOnce(ok);
     await launchOrder(auth, body, 'k');
     expect(mockRequest).toHaveBeenCalledWith(auth.address, '/device/order/launch', expect.objectContaining({ body }));
+  });
+
+  it('consulta a comanda e recusa a resposta de outro pedido', async () => {
+    const answer = (type: string, number: number) => ({ tableNumber: 5, order: { type, number } });
+    mockRequest.mockResolvedValueOnce(answer('comanda', 12));
+    await expect(getDeviceOrder(auth, 12)).resolves.toEqual(answer('comanda', 12));
+    expect(mockRequest).toHaveBeenCalledWith(auth.address, '/device/order', { token: auth.token, query: { comandaNumber: 12 } });
+    for (const wrong of [answer('mesa', 5), answer('comanda', 13)]) {
+      mockRequest.mockResolvedValueOnce(wrong);
+      await expect(getDeviceOrder(auth, 12)).rejects.toThrow('comanda pedida');
+    }
+    mockRequest.mockResolvedValueOnce({ tableNumber: 5, order: null });
+    await expect(getDeviceOrder(auth, 12)).resolves.toEqual({ tableNumber: 5, order: null });
+  });
+
+  it('Reasy ainda sem a rota do aparelho (404) não é erro', async () => {
+    mockRequest.mockRejectedValueOnce(new ApiError(404, 'not_found', 'Rota não encontrada.'));
+    await expect(getDevice(auth)).resolves.toBeNull();
+    mockRequest.mockRejectedValueOnce(new ApiError(503, 'unavailable', ''));
+    await expect(getDevice(auth)).rejects.toBeInstanceOf(ApiError);
   });
 
   it('troca a mesa com PUT', async () => {

@@ -71,8 +71,28 @@ export function Revisar() {
     const { data, isError } = await mode.refetch();
     setSending(false);
     if (isError || !data) return alertOffline();
-    if (data !== 'mesa') return setScanning(true);
+    if (data === 'cardapio') {
+      return void dialog.alert({
+        title: 'Pedidos pelo tablet desligados',
+        message: 'Nada foi enviado. Para pedir, chame o garçom.',
+        icon: 'alerta',
+        tone: 'warning',
+      });
+    }
+    if (data === 'comanda') return setScanning(true);
     return sendTo(null);
+  };
+
+  /** O Reasy abre a comanda que receber: um número lido errado cairia na conta de outro. */
+  const confirmComanda = async (comanda: number) => {
+    const ok = await dialog.confirm({
+      title: `Enviar para a comanda ${comanda}?`,
+      message: 'Confira se é o número da sua comanda.',
+      cancelLabel: 'Voltar',
+      confirmLabel: 'Enviar pedido',
+      icon: 'recibo',
+    });
+    if (ok) await sendTo(comanda);
   };
 
   const clear = async () => {
@@ -96,7 +116,7 @@ export function Revisar() {
         title: 'O pedido não foi aceito',
         message: {
           product: 'Um dos produtos não está mais disponível. Nada foi enviado: confira os itens e peça de novo.',
-          comanda: 'Essa comanda não pode receber pedidos. Nada foi enviado: confira a comanda ou chame o garçom.',
+          comanda: 'Esta comanda está em outra mesa. Nada foi enviado: chame o garçom.',
           other: 'Nada foi enviado, e seu pedido continua aqui. Chame o garçom, por favor.',
         }[result.reason],
         icon: 'alerta',
@@ -164,7 +184,7 @@ export function Revisar() {
           onClose={() => setScanning(false)}
           onRead={(comanda) => {
             setScanning(false);
-            void sendTo(comanda);
+            void confirmComanda(comanda);
           }}
         />
       ) : null}

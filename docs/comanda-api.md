@@ -1,59 +1,43 @@
-# Comanda no tablet: o que a API precisa ter
+# Comanda no tablet: contrato com o Reasy
 
-Proposta do app para o time do PDV. O app já está pronto para isto; enquanto a rota do item 1 não existir (404), ele
-trabalha só com a mesa, como hoje. Tudo com `Authorization: Bearer <deviceToken>`.
+Aviso do time do PDV de 2026-12-29. Vale a partir da versão do Reasy com esta alteração, ainda não publicada nem validada
+com o app real. Tudo com `Authorization: Bearer <deviceToken>`.
 
-## 1. Saber a forma de trabalho: `GET /v1/device/settings` (nova)
-
-```json
-{ "usesTables": false, "usesComandas": true, "comandaTableEnabled": true }
-```
-
-Os mesmos valores que `GET /v1/tables` já manda ao app do garçom. São três formas:
-
-| Forma | `usesTables` | `usesComandas` | `comandaTableEnabled` | Para onde vai o pedido do tablet |
-|---|---|---|---|---|
-| Só mesas | `true` | `false` | tanto faz | Mesa do aparelho |
-| Só comandas | tanto faz | `true` | `false` | Comanda lida, **sem** mesa |
-| Comandas com mesa atribuída | tanto faz | `true` | `true` | Comanda lida, **com** a mesa do aparelho |
-
-- Mesas e comandas ligadas juntas: valem as comandas, como no app do garçom.
-- Nas duas formas com comanda, o cliente lê o QR dela ao pedir e ao abrir a conta.
-- Os três campos vêm sempre. O app consulta ao abrir o carrinho, a conta e os ajustes, e de novo ao tocar em Enviar pedido: a
-  mudança no Reasy vale sem reiniciar o tablet.
-
-## 2. Lançar na comanda: `POST /v1/device/order/launch`
-
-Campo novo e opcional, `comandaNumber`:
+## Modo da loja: `GET /v1/device`
 
 ```json
-{ "comandaNumber": 12, "items": [ { "productId": 877, "quantity": 2 } ] }
+{ "tableNumber": 5, "orderMode": "comanda", "foodEnabled": true }
 ```
 
-- O pedido vai para a comanda 12, que é aberta se estiver livre.
-- Com `comandaTableEnabled` ligado, o PDV anota nela a mesa cadastrada no aparelho; desligado, não anota. O app não manda a
-  mesa: vale a do cadastro.
-- `Idempotency-Key`, `notLaunched` e os outros erros continuam iguais.
-- Comanda que não existe ou não pode receber itens: `422` com `error: "comanda_invalid"`. O código separado deixa o app
-  pedir outra comanda em vez de mandar chamar o garçom por causa da impressora.
-- Com comandas ligadas e sem `comandaNumber`: recusar com `422 business`, para nada cair na mesa por engano.
+| `orderMode` | Quando | O que o app faz |
+|---|---|---|
+| `"mesa"` | Mesas ligadas, mesmo com comandas ligadas também | Pedido e conta da mesa, sem pedir comanda |
+| `"comanda"` | Mesas desligadas, Comandas e "Mesa na comanda" ligadas | Lê a comanda para pedir e para ver a conta |
+| `null` | A loja não aceita pedido pelo tablet | Só o cardápio: sem adicionar, carrinho, conta nem garçom |
 
-## 3. Consumo da comanda: `GET /v1/device/order?comanda=12`
+- `404`: Reasy ainda sem a rota. O app trabalha só com a mesa.
+- O app consulta ao abrir, ao tocar para começar, ao abrir as telas que dependem do modo, antes de enviar e depois de um `422`.
 
-```json
-{ "tableNumber": 5, "comandaNumber": 12, "order": { "…": "igual ao de hoje, só com os itens da comanda" } }
-```
+## Lançar: `POST /v1/device/order/launch`
 
-- `order: null` se a comanda não tiver pedido em andamento.
-- `comandaNumber` de volta é obrigatório: sem ele o app não mostra nada, para nunca exibir a mesa inteira no lugar da
-  comanda.
+`{ "comandaNumber": 12, "items": [ … ] }`. A comanda sem pedido em andamento é aberta, e o Reasy grava nela a mesa do
+tablet. Número novo, `Idempotency-Key` nova.
 
-## 4. Parear e trocar de mesa com as mesas desligadas
+## Consultar: `GET /v1/device/order?comandaNumber=12`
 
-Hoje `POST /v1/pairing` e `PUT /v1/device/table` recusam (`422`) quando as mesas estão desligadas. Nas formas com comanda
-eles precisam aceitar o número da mesa, senão o tablet não pareia.
+`order: null` é comanda sem pedido em andamento. O app confere `order.type` e `order.number` antes de mostrar, para nunca
+exibir o consumo de outro no lugar.
 
-## A confirmar
+## Erros
 
-- O QR da comanda traz só o número dela, como no app do garçom?
-- Comanda já aberta em outra mesa: ao receber um pedido deste tablet, a mesa dela muda para a do tablet ou continua a primeira?
+- `400 validation`: `comandaNumber` menor que 1 ou não numérico.
+- `422 business`: comanda em outra mesa, `comandaNumber` fora do modo comanda ou lançamento sem ele no modo comanda.
+- O código é o mesmo para tudo: o app reconhece "outra mesa" pelo texto "Esta comanda está em outra mesa. Chame o garçom.".
+  Se o texto mudar no Reasy, o cliente vê o aviso genérico.
+
+## Cuidados
+
+- O app mostra o número lido e pede confirmação antes de enviar: o Reasy não sabe quais comandas existem, e um número errado
+  abre outra.
+- O número não fica guardado entre pedidos: cada envio e cada abertura da conta leem de novo. As exceções são o envio sem
+  resposta, que repete a mesma comanda, e "Ver conta" logo depois de pedir.

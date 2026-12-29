@@ -11,7 +11,7 @@ import { SetupLayout } from '@/components/setup-layout';
 import { TableForm } from '@/components/table-form';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
-import { queryKeys } from '@/data/queries';
+import { queryKeys, useDeviceModeLabel } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
 import { itemsLabel } from '@/utils/format';
 
@@ -50,6 +50,7 @@ export function Ajustes() {
 function Settings() {
   const { pairing, storeName, status, tableNumber, changeTable, forgetPdv } = useConnection();
   const order = useCart();
+  const mode = useDeviceModeLabel();
   const [view, setView] = useState<'menu' | 'mesa'>('menu');
   const [owner] = useState(isKioskOwner);
   const back = () => setView('menu');
@@ -127,6 +128,7 @@ function Settings() {
     >
       <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', gap: spacing.xl }}>
         <Row label="Mesa" value={String(tableNumber)} action="Trocar" disabled={status !== 'online'} onPress={() => setView('mesa')} />
+        <Row label="Forma de trabalho no Reasy" value={mode ?? (status === 'online' ? 'Consultando…' : 'Sem resposta')} />
         {order.count ? (
           <Row
             label="Pedido em montagem"
@@ -163,7 +165,7 @@ function Row({
   value: string;
   action?: string;
   disabled?: boolean;
-  onPress: () => void;
+  onPress?: () => void;
 }) {
   const { colors } = useTheme();
   return (

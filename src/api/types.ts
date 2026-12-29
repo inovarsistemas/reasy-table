@@ -160,7 +160,12 @@ export type Order = Omit<OrderSummary, 'total'> & {
 };
 
 /** GET /v1/device/settings: como o Food trabalha neste PDV. Proposta em docs/comanda-api.md; Reasy atual não tem. */
-export type DeviceSettings = { usesTables: boolean; usesComandas: boolean };
+export type DeviceSettings = {
+  usesTables: boolean;
+  usesComandas: boolean;
+  /** "Mesa na comanda": o PDV anota na comanda a mesa do tablet. */
+  comandaTableEnabled: boolean;
+};
 
 /**
  * GET /v1/device/order. null: mesa (ou comanda) sem pedido em andamento.

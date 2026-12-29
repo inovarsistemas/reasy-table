@@ -71,7 +71,7 @@ export function Revisar() {
     const { data, isError } = await mode.refetch();
     setSending(false);
     if (isError || !data) return alertOffline();
-    if (data === 'comanda') return setScanning(true);
+    if (data !== 'mesa') return setScanning(true);
     return sendTo(null);
   };
 

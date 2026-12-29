@@ -68,12 +68,12 @@ export function getGroupImage(auth: Auth, groupId: number) {
   });
 }
 
-/** GET /v1/device/settings. Reasy ainda sem a rota (404): só mesas, como sempre foi no tablet. */
-export async function getDeviceSettings({ address, token }: Auth): Promise<DeviceSettings> {
+/** GET /v1/device/settings. null: Reasy ainda sem a rota (404). */
+export async function getDeviceSettings({ address, token }: Auth): Promise<DeviceSettings | null> {
   try {
     return await request<DeviceSettings>(address, '/device/settings', { token });
   } catch (e) {
-    if (e instanceof ApiError && e.status === 404) return { usesTables: true, usesComandas: false };
+    if (e instanceof ApiError && e.status === 404) return null;
     throw e;
   }
 }

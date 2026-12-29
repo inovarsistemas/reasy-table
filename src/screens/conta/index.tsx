@@ -23,7 +23,7 @@ import { ItemCard } from './item-card';
 export function Conta({ initialComanda }: { initialComanda: number | null }) {
   const mode = useDeviceModeQuery();
   const [read, setRead] = useState(initialComanda);
-  const byComanda = mode.data === 'comanda';
+  const byComanda = !!mode.data && mode.data !== 'mesa';
   const comanda = byComanda ? read : null;
   const query = useDeviceOrderQuery(comanda, mode.data === 'mesa' || comanda !== null);
   // Sem saber o modo não dá para saber o que mostrar: o erro da tela é o dele.

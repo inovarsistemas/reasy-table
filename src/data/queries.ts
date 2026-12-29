@@ -4,8 +4,10 @@ import { useCallback } from 'react';
 
 import { NetworkError } from '@/api/errors';
 import { getCategories, getDeviceOrder, getDeviceSettings, getProducts, type Auth } from '@/api/pdv';
-import type { CatalogCategories, CatalogProduct, CatalogProducts } from '@/api/types';
+import type { CatalogCategories, CatalogProduct, CatalogProducts, DeviceSettings } from '@/api/types';
 import { useConnection } from '@/connection/connection-provider';
+
+import { deviceMode, deviceModeLabel } from './device-mode';
 
 export const queryKeys = {
   deviceMode: ['device-mode'] as const,
@@ -47,19 +49,20 @@ export function useAuthed() {
   return { ready: !!host && !!port && !!token, run };
 }
 
-/** comanda: só comandas, ou mesas e comandas. O pedido vai para a comanda lida na hora, e não para a mesa. */
-export type DeviceMode = 'mesa' | 'comanda';
-
 /** O modo pode mudar no PDV a qualquer hora: confere ao abrir cada tela que depende dele. */
-export function useDeviceModeQuery() {
+function useDeviceSettings<T>(select: (settings: DeviceSettings | null) => T) {
   const { ready, run } = useAuthed();
   return useQuery({
     queryKey: queryKeys.deviceMode,
-    queryFn: async (): Promise<DeviceMode> => ((await run(getDeviceSettings)).usesComandas ? 'comanda' : 'mesa'),
+    queryFn: () => run(getDeviceSettings),
     enabled: ready,
     refetchOnMount: 'always',
+    select,
   });
 }
+
+export const useDeviceModeQuery = () => useDeviceSettings(deviceMode);
+export const useDeviceModeLabel = () => useDeviceSettings(deviceModeLabel).data;
 
 export const ORDER_CHECK_MS = 15_000;
 

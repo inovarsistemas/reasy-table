@@ -33,7 +33,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
 - A busca procura no cardápio inteiro (`search` do PDV: nome ou referência, sem acento). Escolher um grupo ou ir ao
   Início limpa a busca.
 - Sem banner, "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
-  catálogo (observação do cadastro): três linhas no Cardápio, inteira na tela do produto.
+  catálogo (observação do cadastro): três linhas no Cardápio, duas em "Meu pedido", inteira na
+  tela do produto.
 - O Início mostra os mais pedidos (quando o PDV já tem) e os grupos.
 
 ## Pedido: como o envio funciona

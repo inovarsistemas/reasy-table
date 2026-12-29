@@ -41,7 +41,6 @@ function ProductGrid({ group, title }: { group: string; title: string }) {
   };
   return (
     <FlashList
-      key={columns}
       data={items}
       numColumns={columns}
       keyExtractor={(p) => String(p.id)}

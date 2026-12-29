@@ -1,6 +1,8 @@
 import { Tabs } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { setOrderCollapsed } from '@/components/order/collapsed';
 import { OrderBar, OrderPanel, useOrderPanelWidth } from '@/components/order/panel';
 import { useTheme } from '@/theme';
 
@@ -11,6 +13,8 @@ import { useTheme } from '@/theme';
 export default function AbasLayout() {
   const { colors } = useTheme();
   const wide = useOrderPanelWidth() > 0;
+  // Voltou para a tela de descanso: o próximo cliente encontra o pedido aberto.
+  useEffect(() => () => setOrderCollapsed(false), []);
   return (
     <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column' }}>
       <View style={{ flex: 1 }}>

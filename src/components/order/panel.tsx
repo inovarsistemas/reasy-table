@@ -1,29 +1,71 @@
 import { router } from 'expo-router';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { lineTotal } from '@/cart/logic';
 import { cart, useCart } from '@/cart/store';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
 import { IconTile } from '@/components/icon-tile';
 import { QuantityStepper } from '@/components/quantity-stepper';
 import { ThemedText } from '@/components/themed-text';
 import { spacing, useTheme } from '@/theme';
 import { brl, itemsLabel } from '@/utils/format';
 
+import { setOrderCollapsed, useOrderCollapsed } from './collapsed';
 import { LineDetails } from './details';
 
 const PANEL_WIDTH = 340;
+const RAIL_WIDTH = 88;
 
 /** Largura que o "Meu pedido" ocupa ao lado do cardápio; 0 quando a tela é estreita e ele vira uma barra embaixo. */
 export function useOrderPanelWidth() {
-  return useWindowDimensions().width >= 1100 ? PANEL_WIDTH : 0;
+  const collapsed = useOrderCollapsed();
+  if (useWindowDimensions().width < 1100) return 0;
+  return collapsed ? RAIL_WIDTH : PANEL_WIDTH;
 }
 
 const review = () => router.navigate('/revisar');
 
-/** "Meu pedido", sempre visível ao lado do Início e do Cardápio. */
+/** "Meu pedido" ao lado do Início e do Cardápio: aberto, ou recolhido numa faixa. */
 export function OrderPanel() {
+  return useOrderCollapsed() ? <OrderRail /> : <OpenPanel />;
+}
+
+/** Recolhido: a faixa toda abre o painel, e a quantidade e o total continuam à vista. */
+function OrderRail() {
+  const { colors } = useTheme();
+  const { count, total } = useCart();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Abrir meu pedido, ${itemsLabel(count)}, ${brl(total)}`}
+      accessibilityState={{ expanded: false }}
+      onPress={() => setOrderCollapsed(false)}
+      style={({ pressed }) => ({
+        width: RAIL_WIDTH,
+        alignItems: 'center',
+        gap: spacing.x3,
+        paddingTop: spacing.x5,
+        paddingHorizontal: spacing.xs,
+        backgroundColor: pressed ? colors.bgMuted : colors.bgSurface,
+        borderLeftWidth: 1,
+        borderLeftColor: colors.borderDefault,
+      })}
+    >
+      <Icon name="chevron-left" size={18} color={colors.ink900} />
+      <IconTile icon="carrinho" tone="brand" size={48} iconSize={22} />
+      <View>
+        <Badge tone="info" label={itemsLabel(count)} />
+      </View>
+      <ThemedText variant="qty" numberOfLines={1} adjustsFontSizeToFit>
+        {brl(total)}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
+function OpenPanel() {
   const { colors } = useTheme();
   const { lines, count, total, locked } = useCart();
   return (
@@ -48,14 +90,27 @@ export function OrderPanel() {
         }}
       >
         <View style={{ flex: 1, gap: spacing.xxs }}>
-          <ThemedText variant="dialogTitle" accessibilityRole="header">
-            Meu pedido
-          </ThemedText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <ThemedText variant="dialogTitle" accessibilityRole="header">
+              Meu pedido
+            </ThemedText>
+            <View>
+              <Badge tone={locked ? 'warning' : 'info'} label={itemsLabel(count)} />
+            </View>
+          </View>
           <ThemedText variant="caption">
             {locked ? 'O envio ainda não foi confirmado' : 'Confira os itens antes de pedir'}
           </ThemedText>
         </View>
-        <Badge tone={locked ? 'warning' : 'info'} label={itemsLabel(count)} />
+        {locked ? null : (
+          <Button
+            variant="ghost"
+            icon="chevron-right"
+            accessibilityLabel="Recolher meu pedido"
+            onPress={() => setOrderCollapsed(true)}
+            style={{ marginRight: -spacing.md }}
+          />
+        )}
       </View>
       {lines.length ? (
         <ScrollView style={{ flex: 1 }}>

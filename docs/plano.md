@@ -63,6 +63,12 @@ não tem).
 
 ## Conta: diferenças do design
 
-- Sem "Pedir a conta": a API não tem essa rota para o tablet. A tela diz para chamar o garçom.
+- "Pedir a conta" só avisa a equipe (`waiter-call`): não fecha a mesa nem muda o pedido.
 - Sem o total por grupo: os itens do pedido não trazem o grupo. No lugar, subtotal, taxa de serviço e desconto.
 - Itens cancelados no caixa não aparecem.
+
+## Chamar o garçom
+
+- Botão no menu lateral, com os três motivos do contrato, e "Pedir a conta" também na tela Conta.
+- Cada chamada imprime de novo: o app não reenvia sozinho, e os dois botões ficam desligados enquanto o PDV não responde.
+- O tablet não sabe se o chamado foi atendido, então só diz que a equipe foi avisada.

@@ -16,7 +16,10 @@ const mockListeners = new Set<() => void>();
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
-jest.mock('@/data/queries', () => ({ useProductQuery: () => ({ data: undefined }) }));
+jest.mock('@/data/queries', () => ({
+  useAuthed: () => ({ ready: true, run: jest.fn() }),
+  useProductQuery: () => ({ data: undefined }),
+}));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => undefined }));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardProvider: ({ children }: { children: React.ReactNode }) => children,

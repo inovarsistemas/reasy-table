@@ -2,8 +2,7 @@
 
 ## Falta esclarecer ou criar
 
-1. **Pedir a conta pelo tablet**, sem imprimir: só avisar o caixa.
-2. **Grupos que o cliente não deve ver** (ex.: INSUMOS): hoje o catálogo manda todos.
+1. **Grupos que o cliente não deve ver** (ex.: INSUMOS): hoje o catálogo manda todos.
 
 ## Para completar o design
 

@@ -109,3 +109,27 @@ Aparelho revogado: `401 device_invalid`.
 - Grupo sem impressora configurada: o item **é** lançado, mas não será impresso. `notLaunched` vem vazio, com aviso em
   `production.warnings` e `production.status` `failed`. Não decida pelo `production.status`.
 - Tentar de novo depois de `422` ou de `notLaunched`: chave **nova**, só com o que faltou.
+
+## 9. Chamar o garçom (aviso do time do PDV, onde é a §8)
+
+**`POST /v1/device/waiter-call`** (auth: `deviceToken`)
+```json
+// requisição
+{ "reason": "pedir_conta" }
+// 200
+{ "tableNumber": 5, "reason": "pedir_conta" }
+```
+
+| `reason` | Texto para o cliente |
+|---|---|
+| `chamar_garcom` | Chamar o garçom |
+| `pedir_conta` | Pedir a conta |
+| `limpar_mesa` | Limpar a mesa |
+
+- O chamado sai na impressora da conta e aparece na tela do caixa. A mesa é a do cadastro do aparelho.
+- Funciona com a mesa livre, sem pedido.
+- `200` = chamado registrado. O tablet não fica sabendo se já foi atendido.
+- `pedir_conta` só avisa a equipe: não fecha a mesa nem muda o pedido.
+- Cada chamada imprime de novo, inclusive o reenvio: desabilite o botão enquanto espera a resposta.
+- Erros: motivo ausente ou fora da tabela, `400 validation`; Food desativado no Reasy, `422 business`; `503` ou sem
+  resposta, tente de novo; `401 device_invalid`, volte ao pareamento.

@@ -10,6 +10,7 @@ import type {
   LaunchRequest,
   LaunchResponse,
   ProductImage,
+  WaiterCallReason,
 } from './types';
 import { LIMITS } from './types';
 
@@ -91,6 +92,15 @@ export async function getDeviceOrder({ address, token }: Auth, comanda: number |
 /** PUT /v1/device/table. O PDV não pede senha aqui: o app pede a da Inovar antes. */
 export function putDeviceTable({ address, token }: Auth, tableNumber: number) {
   return request<{ tableNumber: number }>(address, '/device/table', { method: 'PUT', token, body: { tableNumber } });
+}
+
+/** POST /v1/device/waiter-call. Cada chamada imprime de novo, até o reenvio: não repita sem o cliente pedir. */
+export function callWaiter({ address, token }: Auth, reason: WaiterCallReason) {
+  return request<{ tableNumber: number; reason: WaiterCallReason }>(address, '/device/waiter-call', {
+    method: 'POST',
+    token,
+    body: { reason },
+  });
 }
 
 /** Esperas entre os reenvios do lançamento (§10): 1, 2, 4 e 8 s. */

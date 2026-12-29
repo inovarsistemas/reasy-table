@@ -6,7 +6,7 @@ export type DialogAction = {
   label: string;
   /** Valor devolvido pela Promise quando esta ação é tocada. Padrão: o próprio label. */
   value?: string;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'ghost';
 };
 
 export type DialogOptions = {

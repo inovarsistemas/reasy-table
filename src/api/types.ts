@@ -190,6 +190,9 @@ export type LaunchResponse = {
   notLaunched?: NotLaunchedItem[] | null;
 };
 
+/** Motivos de POST /v1/device/waiter-call. */
+export type WaiterCallReason = 'chamar_garcom' | 'pedir_conta' | 'limpar_mesa';
+
 // Limites do contrato
 export const LIMITS = {
   quantityMin: 1,

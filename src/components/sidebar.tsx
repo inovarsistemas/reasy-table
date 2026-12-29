@@ -1,9 +1,10 @@
 import { router, usePathname, type Href } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnection } from '@/connection/connection-provider';
 import { radius, spacing, useTheme } from '@/theme';
+import { useWaiterCall } from '@/waiter/call';
 
 import { Icon, type IconName } from './icon';
 import { Logo } from './logo';
@@ -57,6 +58,7 @@ export function Sidebar() {
             </Pressable>
           );
         })}
+        <WaiterButton />
       </View>
       <SettingsHold
         style={{
@@ -76,5 +78,39 @@ export function Sidebar() {
         </ThemedText>
       </SettingsHold>
     </View>
+  );
+}
+
+/** Não é uma aba: abre as opções por cima da tela da vez. Fica desligado enquanto o PDV não responde. */
+function WaiterButton() {
+  const { colors } = useTheme();
+  const { calling, choose } = useWaiterCall();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Chamar o garçom"
+      accessibilityState={{ disabled: calling, busy: calling }}
+      disabled={calling}
+      onPress={() => void choose()}
+      style={({ pressed }) => ({
+        height: 72,
+        marginHorizontal: spacing.lg,
+        borderRadius: radius.lg,
+        borderCurve: 'continuous',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: spacing.sm,
+        backgroundColor: pressed ? colors.darkHover : 'transparent',
+      })}
+    >
+      {calling ? (
+        <ActivityIndicator size={24} color={colors.onDarkSecondary} />
+      ) : (
+        <Icon name="notificacao" size={24} color={colors.onDarkSecondary} />
+      )}
+      <ThemedText variant="nav" style={{ color: colors.onDarkSecondary }}>
+        Garçom
+      </ThemedText>
+    </Pressable>
   );
 }

@@ -14,12 +14,13 @@ import { useConnection } from '@/connection/connection-provider';
 import { useDeviceModeQuery, useDeviceOrderQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
 import { brl, clock, itemsLabel } from '@/utils/format';
+import { useWaiterCall } from '@/waiter/call';
 
 const more = () => router.dismissTo('/cardapio');
 
 /**
  * O consumo da mesa ou, quando o PDV usa comandas, só o da comanda que o cliente ler. Inclui o que o garçom ou o caixa
- * lançou. Só mostra: fechar a conta é com a equipe. Sair da tela esquece a comanda.
+ * lançou. "Pedir a conta" só avisa a equipe, que é quem fecha. Sair da tela esquece a comanda.
  */
 export function Conta({ initialComanda }: { initialComanda: number | null }) {
   const { colors } = useTheme();
@@ -115,6 +116,7 @@ export function Conta({ initialComanda }: { initialComanda: number | null }) {
 
 function Totals({ order, wide, label }: { order: Order; wide: boolean; label: string }) {
   const { colors } = useTheme();
+  const { calling, call } = useWaiterCall();
   const count = order.items.reduce((n, i) => n + i.quantity, 0);
   // O total do PDV já inclui tudo isto; as linhas só explicam a diferença para o subtotal.
   const parts = [
@@ -156,9 +158,15 @@ function Totals({ order, wide, label }: { order: Order; wide: boolean; label: st
           ))}
         </View>
       ) : null}
-      <ThemedText variant="bodySecondary" style={{ color: colors.onDarkSecondary, ...(wide && { marginTop: 'auto' }) }}>
-        {order.status === 'conta' ? 'A conta já foi pedida. Aguarde na mesa.' : 'Para pagar, chame o garçom.'}
-      </ThemedText>
+      <View style={wide && { marginTop: 'auto' }}>
+        {order.status === 'conta' ? (
+          <ThemedText variant="bodySecondary" style={{ color: colors.onDarkSecondary }}>
+            A conta já foi pedida. Aguarde na mesa.
+          </ThemedText>
+        ) : (
+          <Button size="lg" title="Pedir a conta" loading={calling} onPress={() => void call('pedir_conta')} />
+        )}
+      </View>
     </View>
   );
 }

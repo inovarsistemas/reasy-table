@@ -5,8 +5,9 @@
 1. **Grupos que o cliente não deve ver** (ex.: INSUMOS): hoje o catálogo manda todos.
 
 2. **Colaboradores no tablet.** Os ajustes do tablet pedem o colaborador e a senha dele. Para isso `GET /v1/collaborators`,
-   `POST /v1/session` e `DELETE /v1/session` precisam aceitar o aparelho pareado como Autoatendimento. O guia do tablet diz
-   que não há login de colaborador nele; falta confirmar se o Reasy recusa. A sessão serve só para conferir a senha e pode
+   `POST /v1/session` e `DELETE /v1/session` precisam aceitar o aparelho pareado como Autoatendimento. Em
+   2026-12-29 o Reasy recusa a lista: "O tablet de autoatendimento não tem login de colaborador.". Enquanto recusar, a tela
+   oferece a senha da Inovar. A sessão serve só para conferir a senha e pode
    continuar sem acesso às rotas do garçom.
 
 ## Para completar o design

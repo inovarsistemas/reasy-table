@@ -11,7 +11,7 @@ import { openDrawer } from './drawer';
 export const CART_WIDTH = 140;
 
 /** Abre o carrinho, com o número de itens no canto do botão. */
-export function CartButton() {
+export function CartButton({ onPress = () => openDrawer('/revisar') }: { onPress?: () => void }) {
   const { colors } = useTheme();
   const { count, total, locked } = useCart();
   return (
@@ -23,7 +23,7 @@ export function CartButton() {
         title="Carrinho"
         elevated
         accessibilityLabel={`Carrinho, ${itemsLabel(count)}, ${brl(total)}${locked ? ', envio não confirmado' : ''}`}
-        onPress={() => openDrawer('/revisar')}
+        onPress={onPress}
         style={{ width: CART_WIDTH, paddingHorizontal: spacing.md }}
       />
       {count ? (

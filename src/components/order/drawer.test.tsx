@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Text } from 'react-native';
+import { Animated, Text } from 'react-native';
 
 import { OrderDrawer } from './drawer';
 
@@ -36,4 +36,18 @@ it('se a tela some durante a saída, não volta outra vez', async () => {
   await unmount();
   await wait();
   expect(router.back).not.toHaveBeenCalled();
+});
+
+it('com dois painéis montados, fechar o de cima deixa o de baixo aberto', async () => {
+  // A animação roda no lado nativo e não muda o estilo no teste: vale a posição em que o painel é deixado.
+  const position = jest.spyOn(Animated.Value.prototype, 'setValue');
+  const lower = <OrderDrawer key="a"><Text>carrinho</Text></OrderDrawer>;
+  const { rerender, unmount } = await render(<>{lower}</>);
+  await rerender(<>{lower}<OrderDrawer key="b"><Text>conta</Text></OrderDrawer></>);
+  await wait();
+  await rerender(<>{lower}</>);
+  expect(position).toHaveBeenLastCalledWith(1);
+  await unmount();
+  expect(position).toHaveBeenLastCalledWith(0);
+  position.mockRestore();
 });

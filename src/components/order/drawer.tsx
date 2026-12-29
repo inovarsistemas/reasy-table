@@ -18,10 +18,12 @@ export const useOrderDrawerWidth = () => Math.round(useWindowDimensions().width 
 // que é de outra parte da tela e precisa acompanhar.
 const progress = new Animated.Value(0);
 let closing = false;
+// Do carrinho dá para editar um item e, na tela do produto, abrir a conta: o painel de baixo continua montado.
+let mounted = 0;
 let openedAt = 0;
 
 /** Dois toques seguidos, em Conta e no carrinho, não abrem um painel sobre o outro. */
-export function openDrawer(href: '/revisar' | '/conta') {
+export function openDrawer(href: Href) {
   const now = Date.now();
   if (Math.abs(now - openedAt) < MS * 2) return;
   openedAt = now;
@@ -63,11 +65,15 @@ export function OrderDrawer({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     closing = false;
+    mounted += 1;
+    progress.setValue(0);
     Animated.timing(progress, { toValue: 1, duration: MS, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     return () => {
       // Saiu por outro caminho (pedido enviado, aparelho revogado): a próxima abertura começa do zero.
+      // Se há outro painel embaixo, ele volta a aparecer aberto.
+      mounted -= 1;
       progress.stopAnimation();
-      progress.setValue(0);
+      progress.setValue(mounted ? 1 : 0);
       closing = false;
     };
   }, []);

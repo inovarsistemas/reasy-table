@@ -9,6 +9,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
+import { TopBar } from '@/components/order/top-bar';
 import { ThemedText } from '@/components/themed-text';
 import { useProductQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
@@ -65,25 +66,13 @@ export function Produto({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
-      <View
-        style={{
-          height: 64,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingLeft: spacing.xl,
-          paddingRight: spacing.x4,
-          backgroundColor: colors.bgSurface,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.borderDefault,
-        }}
-      >
-        <Button
-          variant="ghost"
-          icon="chevron-left" title="Voltar" onPress={back}
-        />
-        <ThemedText variant="bodySecondary">{groupName}</ThemedText>
-      </View>
+      {/* Editando, o carrinho está logo atrás: voltar, em vez de abrir outro por cima. */}
+      <TopBar onCart={line ? back : undefined}>
+        <Button variant="ghost" icon="chevron-left" title="Voltar" onPress={back} />
+        <ThemedText variant="bodySecondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+          {groupName}
+        </ThemedText>
+      </TopBar>
       <View style={{ flex: 1, flexDirection: 'row' }}>
         <ScrollView
           style={{ flexGrow: 0, flexShrink: 0, width: '40%', backgroundColor: colors.bgSurface }}

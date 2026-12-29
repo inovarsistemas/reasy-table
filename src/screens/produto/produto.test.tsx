@@ -8,7 +8,8 @@ import { Produto } from '.';
 
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
 
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), navigate: jest.fn() } }));
+jest.mock('@/waiter/call', () => ({ useWaiterCall: () => ({ calling: false, choose: jest.fn() }) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 
@@ -110,4 +111,17 @@ it('editar abre com as escolhas do item e salva nele', async () => {
   await press('radio', 'Bem passada');
   await press('button', /^Salvar/);
   expect(cart.get().lines).toMatchObject([{ qty: 2, note: 'sem sal', answers: [{ answerId: 11 }] }]);
+});
+
+it('o botão do carrinho abre o painel; editando um item, volta para o carrinho que está atrás', async () => {
+  const { unmount } = await render(<Produto product={product} />);
+  await press('button', /^Carrinho/);
+  expect(router.navigate).toHaveBeenCalledWith('/revisar');
+  await unmount();
+  jest.clearAllMocks();
+  cart.saveLine({ productId: 7, name: 'Burger', groupName: 'Burgers', price: 30, qty: 1, note: '', answers: [], asks: true });
+  await render(<Produto product={product} lineId={cart.get().lines[0].id} />);
+  await press('button', /^Carrinho/);
+  expect(router.navigate).not.toHaveBeenCalled();
+  expect(router.back).toHaveBeenCalledTimes(1);
 });

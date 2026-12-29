@@ -8,6 +8,8 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { LineDetails } from '@/components/order/details';
+import { openDrawer } from '@/components/order/drawer';
+import { TopBar } from '@/components/order/top-bar';
 import { ThemedText } from '@/components/themed-text';
 import { radius, spacing, useTheme } from '@/theme';
 import { brl, clock, itemsLabel } from '@/utils/format';
@@ -24,7 +26,7 @@ export function Enviado() {
   const [left, setLeft] = useState(SECONDS);
   const complete = !!order && !order.kept.length && !order.unclear;
 
-  // Só conta com a tela à vista: com a Conta aberta por cima, não tira o cliente de lá.
+  // Só conta com a tela à vista: com a conta ou o carrinho por cima, não tira o cliente de lá.
   useFocusEffect(
     useCallback(() => {
       if (!complete) return;
@@ -41,13 +43,23 @@ export function Enviado() {
   if (!order) return null;
   const { lines, kept, comanda } = order;
   // Quem acabou de pedir já leu a comanda: a Conta abre nela, sem ler de novo.
-  const seeBill = () => router.navigate(comanda ? { pathname: '/conta', params: { comanda } } : '/conta');
+  const seeBill = () => openDrawer(comanda ? { pathname: '/conta', params: { comanda } } : '/conta');
   const tone = complete
     ? { bg: colors.success50, line: colors.success500, strong: colors.success700 }
     : { bg: colors.warning50, line: colors.warning700, strong: colors.warning700 };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
+      <TopBar onBill={seeBill}>
+        {complete ? (
+          <View style={{ width: 220, gap: spacing.sm, marginLeft: spacing.x4 }}>
+            <ThemedText variant="caption">Voltando ao início em {Math.max(left, 0)} s</ThemedText>
+            <View style={{ height: 6, borderRadius: radius.full, overflow: 'hidden', backgroundColor: colors.bgMuted }}>
+              <View style={{ height: '100%', width: `${(Math.max(left, 0) / SECONDS) * 100}%`, backgroundColor: tone.line }} />
+            </View>
+          </View>
+        ) : null}
+      </TopBar>
       <View
         style={{
           flexDirection: 'row',
@@ -84,14 +96,6 @@ export function Enviado() {
                 : 'Chame o garçom para conferir o que faltou, por favor.'}
           </ThemedText>
         </View>
-        {complete ? (
-          <View style={{ width: 220, gap: spacing.sm }}>
-            <ThemedText variant="caption">Voltando ao início em {Math.max(left, 0)} s</ThemedText>
-            <View style={{ height: 6, borderRadius: radius.full, overflow: 'hidden', backgroundColor: colors.bgSurface }}>
-              <View style={{ height: '100%', width: `${(Math.max(left, 0) / SECONDS) * 100}%`, backgroundColor: tone.line }} />
-            </View>
-          </View>
-        ) : null}
       </View>
       <ScrollView contentContainerStyle={{ width: '100%', maxWidth: 880, alignSelf: 'center', padding: spacing.x5, gap: spacing.xxl }}>
         {kept.length ? (

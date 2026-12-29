@@ -1,11 +1,10 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { lineTotal } from '@/cart/logic';
 import { cart, useCart } from '@/cart/store';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
-import { Icon } from '@/components/icon';
 import { IconTile } from '@/components/icon-tile';
 import { QuantityStepper } from '@/components/quantity-stepper';
 import { ThemedText } from '@/components/themed-text';
@@ -16,52 +15,37 @@ import { setOrderCollapsed, useOrderCollapsed } from './collapsed';
 import { LineDetails } from './details';
 
 const PANEL_WIDTH = 340;
-const RAIL_WIDTH = 88;
 
-/** Largura que o "Meu pedido" ocupa ao lado do cardápio; 0 quando a tela é estreita e ele vira uma barra embaixo. */
+/** Cabe o "Meu pedido" ao lado do cardápio? Em tela estreita ele vira uma barra embaixo. */
+export function useOrderBeside() {
+  return useWindowDimensions().width >= 1100;
+}
+
+/** Largura que o "Meu pedido" tira do cardápio; 0 quando está recolhido ou não cabe ao lado. */
 export function useOrderPanelWidth() {
   const collapsed = useOrderCollapsed();
-  if (useWindowDimensions().width < 1100) return 0;
-  return collapsed ? RAIL_WIDTH : PANEL_WIDTH;
+  return useOrderBeside() && !collapsed ? PANEL_WIDTH : 0;
 }
 
 const review = () => router.navigate('/revisar');
 
-/** "Meu pedido" ao lado do Início e do Cardápio: aberto, ou recolhido numa faixa. */
+/** "Meu pedido" ao lado do Início e do Cardápio: aberto, ou recolhido num botão. */
 export function OrderPanel() {
-  return useOrderCollapsed() ? <OrderRail /> : <OpenPanel />;
+  return useOrderCollapsed() ? <ExpandButton /> : <OpenPanel />;
 }
 
-/** Recolhido: a faixa toda abre o painel, e a quantidade e o total continuam à vista. */
-function OrderRail() {
-  const { colors } = useTheme();
+/** Flutua sobre o cardápio, no canto do botão de recolher e na altura do título da página. */
+function ExpandButton() {
   const { count, total } = useCart();
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Button
+      variant="secondary"
+      icon="chevron-left"
+      elevated
       accessibilityLabel={`Abrir meu pedido, ${itemsLabel(count)}, ${brl(total)}`}
-      accessibilityState={{ expanded: false }}
       onPress={() => setOrderCollapsed(false)}
-      style={({ pressed }) => ({
-        width: RAIL_WIDTH,
-        alignItems: 'center',
-        gap: spacing.x3,
-        paddingTop: spacing.x5,
-        paddingHorizontal: spacing.xs,
-        backgroundColor: pressed ? colors.bgMuted : colors.bgSurface,
-        borderLeftWidth: 1,
-        borderLeftColor: colors.borderDefault,
-      })}
-    >
-      <Icon name="chevron-left" size={18} color={colors.ink900} />
-      <IconTile icon="carrinho" tone="brand" size={48} iconSize={22} />
-      <View>
-        <Badge tone="info" label={itemsLabel(count)} />
-      </View>
-      <ThemedText variant="qty" numberOfLines={1} adjustsFontSizeToFit>
-        {brl(total)}
-      </ThemedText>
-    </Pressable>
+      style={{ position: 'absolute', top: spacing.xxl, right: spacing.xxl }}
+    />
   );
 }
 

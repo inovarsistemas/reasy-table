@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { setOrderCollapsed } from '@/components/order/collapsed';
-import { OrderBar, OrderPanel, useOrderPanelWidth } from '@/components/order/panel';
+import { OrderBar, OrderPanel, useOrderBeside } from '@/components/order/panel';
 import { useTheme } from '@/theme';
 
 /**
@@ -12,7 +12,7 @@ import { useTheme } from '@/theme';
  */
 export default function AbasLayout() {
   const { colors } = useTheme();
-  const wide = useOrderPanelWidth() > 0;
+  const wide = useOrderBeside();
   // Voltou para a tela de descanso: o próximo cliente encontra o pedido aberto.
   useEffect(() => () => setOrderCollapsed(false), []);
   return (

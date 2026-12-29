@@ -15,7 +15,7 @@ beforeEach(() => {
   setOrderCollapsed(false);
 });
 
-test('recolhe numa faixa com quantidade e total, e abre de novo', async () => {
+test('recolhe num botão e abre de novo', async () => {
   cart.saveLine(item);
   await render(<OrderPanel />);
   await fireEvent.press(screen.getByRole('button', { name: 'Recolher meu pedido' }));

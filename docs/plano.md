@@ -48,9 +48,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
 - Grupo sem impressora: o item é lançado e o PDV avisa a equipe. O tablet trata como enviado e não mostra o aviso.
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
-- O cliente pode recolher "Meu pedido"; sobra um botão para abrir. Volta aberto na tela de descanso e
-  enquanto houver um envio a confirmar.
-- Em tela com menos de 1100 dp, "Meu pedido" vira uma barra embaixo do cardápio.
+- "Meu pedido" é uma tela inteira, e não um painel ao lado. O botão de carrinho no canto do Início e do Cardápio abre
+  a tela e mostra o número de itens; com um envio a confirmar, mostra "!".
 
 Diferenças do design: sem número do pedido, "Observação do pedido", "Que tal adicionar?" e "Para a sobremesa" (a API
 não tem).

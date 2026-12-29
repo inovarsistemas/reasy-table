@@ -24,6 +24,7 @@ type Props = {
   /** Texto do botão. Sem title, é um botão só de ícone e precisa de accessibilityLabel. */
   title?: string;
   icon?: IconName;
+  iconSize?: number;
   /** Conteúdo à direita do texto, como o total do pedido. */
   trailing?: ReactNode;
   accessibilityLabel?: string;
@@ -39,6 +40,7 @@ export function Button({
   size = 'md',
   title,
   icon,
+  iconSize,
   trailing,
   accessibilityLabel,
   disabled,
@@ -85,7 +87,7 @@ export function Button({
       ) : (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexShrink: 1 }}>
-            {icon ? <Icon name={icon} size={s.icon} color={v.fg} /> : null}
+            {icon ? <Icon name={icon} size={iconSize ?? s.icon} color={v.fg} /> : null}
             {title ? (
               <Text numberOfLines={1} style={[text, { color: v.fg }]}>
                 {title}

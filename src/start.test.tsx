@@ -216,7 +216,7 @@ it('adiciona pela janela, revisa e, depois de enviado, volta ao início', async 
   await press(/^Aumentar quantidade/);
   await press(/^Adicionar/);
   expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2 }]);
-  await press(/^Revisar e pedir/);
+  await press(/^Meu pedido, 2 itens/);
   expect(app.getPathname()).toBe('/revisar');
   await act(async () => router.replace('/enviado'));
   await settle();

@@ -9,6 +9,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { dialog } from '@/components/dialog';
 import { Icon } from '@/components/icon';
+import { IconTile } from '@/components/icon-tile';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { useDeviceModeQuery } from '@/data/queries';
@@ -41,7 +42,7 @@ function SendingOverlay() {
   );
 }
 
-/** Revisão antes de pedir: itens, total e o envio para a cozinha. */
+/** "Meu pedido", o carrinho em tela inteira: itens, total e o envio para a cozinha. */
 export function Revisar() {
   const { colors } = useTheme();
   const { lines, count, total, locked, pendingComanda } = useCart();
@@ -120,7 +121,7 @@ export function Revisar() {
         }}
       >
         <ThemedText variant="pageTitle" accessibilityRole="header">
-          Revisar pedido
+          Meu pedido
         </ThemedText>
         <ThemedText variant="body" style={{ color: colors.ink700 }}>
           Mesa {tableNumber} · {pendingComanda ? `Comanda ${pendingComanda} · ` : ''}
@@ -140,7 +141,11 @@ export function Revisar() {
           {lines.length ? (
             lines.map((line) => <LineCard key={line.id} line={line} locked={locked} />)
           ) : (
-            <ThemedText variant="body">Seu pedido está vazio. Volte ao cardápio para escolher.</ThemedText>
+            <View style={{ alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.x6 }}>
+              <IconTile icon="carrinho" tone="brand" size={56} iconSize={26} />
+              <ThemedText variant="total">Seu pedido está vazio</ThemedText>
+              <ThemedText variant="bodySecondary">Volte ao cardápio e toque em um produto para adicionar.</ThemedText>
+            </View>
           )}
         </ScrollView>
         <View style={wide ? { width: 360, marginRight: spacing.x5 } : { padding: spacing.xl }}>

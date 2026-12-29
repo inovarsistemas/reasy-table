@@ -5,12 +5,11 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
-import { useOrderCollapsed } from '@/components/order/collapsed';
-import { useOrderBeside } from '@/components/order/panel';
+import { CART_BUTTON_SPACE } from '@/components/order/cart-button';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
-import { controlHeight, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 import { itemsLabel } from '@/utils/format';
 import { useDebounced } from '@/utils/use-debounced';
 
@@ -111,8 +110,6 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
     setQuery('');
     onPick(g);
   };
-  const beside = useOrderBeside();
-  const floatingButton = useOrderCollapsed() && beside;
   return (
     <View style={{ flex: 1, flexDirection: 'row' }}>
       <View
@@ -153,8 +150,8 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
           style={{
             paddingTop: spacing.xxl,
             paddingLeft: spacing.x4,
-            // Recolhido, o botão de abrir "Meu pedido" flutua neste canto, na mesma altura.
-            paddingRight: floatingButton ? spacing.xxl + controlHeight.md + spacing.xl : spacing.x4,
+            // O botão do pedido flutua neste canto, na mesma altura.
+            paddingRight: CART_BUTTON_SPACE,
           }}
         >
           <TextField

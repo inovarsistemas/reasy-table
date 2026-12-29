@@ -8,6 +8,7 @@ import CardapioRoute from './app/(cardapio)/(abas)/cardapio';
 import CardapioLayout from './app/(cardapio)/_layout';
 import RootLayout from './app/_layout';
 import { cart } from './cart/store';
+import { TopBar } from './components/order/top-bar';
 import { openProduct } from './screens/produto/open';
 
 type State = { connection: string };
@@ -27,9 +28,11 @@ jest.mock('react-native-keyboard-controller', () => ({
 }));
 jest.mock('@/screens/cardapio', () => {
   const { Text: T } = jest.requireActual<typeof import('react-native')>('react-native');
+  const { TopBar } = jest.requireActual<typeof import('./components/order/top-bar')>('./components/order/top-bar');
   return {
     Cardapio: ({ group, onPick }: { group: string; onPick: (g: string) => void }) => (
       <>
+        <TopBar />
         <T>{`grupo:${group}`}</T>
         <T onPress={() => onPick('Vinhos')}>Escolher vinhos</T>
         <T onPress={() => onPick('')}>Escolher todos</T>
@@ -82,7 +85,9 @@ const open = async (state: State) => {
     index: page('descanso'),
     '(cardapio)/_layout': CardapioLayout,
     '(cardapio)/(abas)/_layout': AbasLayout,
-    '(cardapio)/(abas)/inicio': page('inicio'),
+    '(cardapio)/(abas)/inicio': function Inicio() {
+      return <TopBar />;
+    },
     '(cardapio)/(abas)/cardapio': CardapioRoute,
     '(cardapio)/produto/[codigo]': page('produto'),
     '(cardapio)/revisar': page('revisar'),

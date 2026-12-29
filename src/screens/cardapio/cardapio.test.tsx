@@ -10,6 +10,8 @@ jest.mock('@shopify/flash-list', () => ({
 }));
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 
+jest.mock('@/waiter/call', () => ({ useWaiterCall: () => ({ calling: false, choose: jest.fn() }) }));
+
 const mockProducts = jest.fn();
 jest.mock('@/data/queries', () => ({
   TOP: 'top',

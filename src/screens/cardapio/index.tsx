@@ -5,7 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
-import { TOP_ACTIONS_SPACE } from '@/components/order/top-actions';
+import { TopBar } from '@/components/order/top-bar';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
@@ -111,49 +111,17 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
     onPick(g);
   };
   return (
-    <View style={{ flex: 1, flexDirection: 'row' }}>
-      <View
-        style={{
-          width: GROUPS_WIDTH,
-          backgroundColor: colors.bgSurface,
-          borderRightWidth: 1,
-          borderRightColor: colors.borderDefault,
-        }}
-      >
+    <View style={{ flex: 1 }}>
+      <TopBar>
+        {/* A busca começa alinhada com os produtos. */}
         <ThemedText
           variant="dialogTitle"
           accessibilityRole="header"
-          style={{
-            paddingHorizontal: spacing.x3,
-            paddingTop: spacing.x5,
-            paddingBottom: spacing.xxl,
-            borderBottomWidth: 1,
-            borderBottomColor: colors.borderDefault,
-          }}
+          style={{ width: GROUPS_WIDTH - spacing.xl * 2 + spacing.x4, paddingLeft: spacing.xs }}
         >
           Cardápio
         </ThemedText>
-        {data ? (
-          <GroupList categories={data} selected={search ? null : known} onPick={pick} />
-        ) : (
-          <LoadState
-            label="Carregando grupos…"
-            message="O cardápio não carregou."
-            error={categories.error}
-            retrying={categories.isFetching}
-            onRetry={() => void categories.refetch()}
-          />
-        )}
-      </View>
-      <View style={{ flex: 1 }}>
-        <View
-          style={{
-            paddingTop: spacing.xxl,
-            paddingLeft: spacing.x4,
-            // Os botões do garçom, da conta e do carrinho flutuam neste canto, na mesma altura.
-            paddingRight: TOP_ACTIONS_SPACE,
-          }}
-        >
+        <View style={{ flex: 1 }}>
           <TextField
             label="Busca"
             hideLabel
@@ -167,12 +135,36 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
             returnKeyType="search"
           />
         </View>
-        {/* A busca vale para o cardápio inteiro, não só para o grupo aberto. */}
-        {search ? (
-          <ProductList key="busca" group="" search={search} title={`Resultados para “${search}”`} />
-        ) : (
-          <ProductList key={known} group={known} search="" title={known === TOP ? 'Mais pedidos' : known || 'Todos'} />
-        )}
+      </TopBar>
+      <View style={{ flex: 1, flexDirection: 'row' }}>
+        <View
+          style={{
+            width: GROUPS_WIDTH,
+            backgroundColor: colors.bgSurface,
+            borderRightWidth: 1,
+            borderRightColor: colors.borderDefault,
+          }}
+        >
+          {data ? (
+            <GroupList categories={data} selected={search ? null : known} onPick={pick} />
+          ) : (
+            <LoadState
+              label="Carregando grupos…"
+              message="O cardápio não carregou."
+              error={categories.error}
+              retrying={categories.isFetching}
+              onRetry={() => void categories.refetch()}
+            />
+          )}
+        </View>
+        <View style={{ flex: 1 }}>
+          {/* A busca vale para o cardápio inteiro, não só para o grupo aberto. */}
+          {search ? (
+            <ProductList key="busca" group="" search={search} title={`Resultados para “${search}”`} />
+          ) : (
+            <ProductList key={known} group={known} search="" title={known === TOP ? 'Mais pedidos' : known || 'Todos'} />
+          )}
+        </View>
       </View>
     </View>
   );

@@ -5,7 +5,7 @@ import { spacing, useTheme } from '@/theme';
 
 import { TopActions } from './top-actions';
 
-/** Topo das telas que cobrem as abas: `children` à esquerda e os mesmos botões, no mesmo lugar. */
+/** O topo de todas as telas do cardápio: `children` à esquerda e os botões, sempre no mesmo lugar. */
 export function TopBar({ children, ...actions }: { children?: ReactNode } & ComponentProps<typeof TopActions>) {
   const { colors } = useTheme();
   return (

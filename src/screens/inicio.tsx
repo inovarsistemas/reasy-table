@@ -6,7 +6,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { GroupPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
-import { TOP_ACTIONS_SPACE } from '@/components/order/top-actions';
+import { TopBar } from '@/components/order/top-bar';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
@@ -58,47 +58,55 @@ export function Inicio() {
   const columns = useWindowDimensions().width >= 900 ? 3 : 2;
   const cell = { width: `${100 / columns}%`, padding: spacing.sm } as const;
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.x6, gap: spacing.x5 }}>
-      {/* Os botões do garçom, da conta e do carrinho flutuam neste canto. */}
-      <ThemedText variant="pageTitle" accessibilityRole="header" style={{ paddingRight: TOP_ACTIONS_SPACE }}>
-        {storeName}
-      </ThemedText>
-      {categories.data ? (
-        <>
-          {categories.data.topCount > 0 ? <TopProducts cell={cell} /> : null}
-          <Section title="Grupos">
-            {categories.data.groups.map((g) => (
-              <View key={g.name} style={cell}>
-                <Card
-                  onPress={() => openGroup(g.name)}
-                  accessibilityLabel={`${g.name}, ${itemsLabel(g.count)}`}
-                  style={{ height: 96, flexDirection: 'row', alignItems: 'center' }}
-                >
-                  <GroupPhoto
-                    imageGroupId={g.imageGroupId ?? null}
-                    icon="talheres"
-                    style={{ width: 96, height: '100%', borderRadius: 0, borderWidth: 0 }}
-                  />
-                  <View style={{ flex: 1, padding: spacing.xxl, gap: spacing.xxs }}>
-                    <ThemedText variant="productName" numberOfLines={2}>
-                      {g.name}
-                    </ThemedText>
-                    <ThemedText variant="caption">{itemsLabel(g.count)}</ThemedText>
-                  </View>
-                </Card>
-              </View>
-            ))}
-          </Section>
-        </>
-      ) : (
-        <LoadState
-          label="Carregando cardápio…"
-          message="O cardápio não carregou."
-          error={categories.error}
-          retrying={categories.isFetching}
-          onRetry={() => void categories.refetch()}
-        />
-      )}
-    </ScrollView>
+    <View style={{ flex: 1 }}>
+      <TopBar>
+        <ThemedText
+          variant="pageTitle"
+          accessibilityRole="header"
+          numberOfLines={1}
+          style={{ flexShrink: 1, marginLeft: spacing.x4 }}
+        >
+          {storeName}
+        </ThemedText>
+      </TopBar>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.x6, paddingVertical: spacing.x4, gap: spacing.x5 }}>
+        {categories.data ? (
+          <>
+            {categories.data.topCount > 0 ? <TopProducts cell={cell} /> : null}
+            <Section title="Grupos">
+              {categories.data.groups.map((g) => (
+                <View key={g.name} style={cell}>
+                  <Card
+                    onPress={() => openGroup(g.name)}
+                    accessibilityLabel={`${g.name}, ${itemsLabel(g.count)}`}
+                    style={{ height: 96, flexDirection: 'row', alignItems: 'center' }}
+                  >
+                    <GroupPhoto
+                      imageGroupId={g.imageGroupId ?? null}
+                      icon="talheres"
+                      style={{ width: 96, height: '100%', borderRadius: 0, borderWidth: 0 }}
+                    />
+                    <View style={{ flex: 1, padding: spacing.xxl, gap: spacing.xxs }}>
+                      <ThemedText variant="productName" numberOfLines={2}>
+                        {g.name}
+                      </ThemedText>
+                      <ThemedText variant="caption">{itemsLabel(g.count)}</ThemedText>
+                    </View>
+                  </Card>
+                </View>
+              ))}
+            </Section>
+          </>
+        ) : (
+          <LoadState
+            label="Carregando cardápio…"
+            message="O cardápio não carregou."
+            error={categories.error}
+            retrying={categories.isFetching}
+            onRetry={() => void categories.refetch()}
+          />
+        )}
+      </ScrollView>
+    </View>
   );
 }

@@ -20,8 +20,8 @@ Antes de dar algo por pronto: `npm run lint`, `npm run typecheck` e `npm test`.
 3. **Digitar o número da mesa.**
 
 Depois disso o tablet abre sempre no descanso. Para abrir os ajustes (trocar de mesa ou
-de PDV), segure o número da mesa por 2 segundos e escolha seu nome e digite a sua senha de colaborador.
-Se o Reasy não puder conferir, a tela oferece a senha da Inovar.
+de PDV), segure o número da mesa por 2 segundos e digite a sua senha de colaborador.
+Se o Reasy não puder conferir, vale a senha da Inovar, no mesmo campo.
 
 ### Travar o tablet no app
 

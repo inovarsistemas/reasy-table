@@ -159,8 +159,6 @@ export type Order = Omit<OrderSummary, 'total'> & {
   cancelledItems?: CancelledItem[];
 };
 
-/** GET /v1/collaborators: só os ativos, já em ordem de nome. Pode vir vazia. */
-export type CollaboratorsResponse = { collaborators: Collaborator[] };
 export type SessionRequest = { collaboratorId?: number; password: string };
 export type SessionResponse = { sessionToken: string; collaborator: Collaborator };
 

@@ -1,16 +1,19 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
+import { errorMessage } from '@/api/errors';
 import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
 import { SetupLayout } from '@/components/setup-layout';
 import { TextField } from '@/components/text-field';
 import { useConnection } from '@/connection/connection-provider';
-import { checkSupportPassword } from '@/support/password';
-import { spacing } from '@/theme';
+import { checkPassword } from '@/support/password';
+import { spacing, useTheme } from '@/theme';
 
-import { TOO_MANY_TRIES, useLockout } from './lockout';
-
-/** Pede a senha da Inovar, a reserva para quando o PDV não pode conferir a de um colaborador. É conferida no aparelho, então abre também com o PDV fora do ar. */
+/**
+ * Pede a senha de um colaborador. Sem o PDV para conferir, abre com a senha da Inovar. As recusas daqui não passam pelo
+ * tratamento central dos 401: um PDV que não aceite conferir no tablet não pode apagar o pareamento.
+ */
 export function Unlock({
   title = 'Ajustes do tablet',
   action = 'Abrir ajustes',
@@ -22,22 +25,41 @@ export function Unlock({
   onUnlock: () => void;
   onClose: () => void;
 }) {
-  const { supportHash } = useConnection();
+  const { colors } = useTheme();
+  const { pairing, status, supportHash } = useConnection();
+  // Fora do ar não adianta esperar o PDV responder.
+  const pdv = status === 'offline' || status === 'not-found' ? null : pairing;
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [error, setError] = useState<string>();
-  const { locked, lock } = useLockout(() => setError(undefined));
+  const [lockedUntil, setLockedUntil] = useState(0);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (!lockedUntil) return;
+    const timer = setTimeout(() => {
+      setLockedUntil(0);
+      setError(undefined);
+    }, lockedUntil - Date.now());
+    return () => clearTimeout(timer);
+  }, [lockedUntil]);
+
   const enter = async () => {
-    if (busy || locked || !supportHash) return;
+    if (busy || lockedUntil) return;
     if (!password) return setError('Digite a senha.');
     setBusy(true);
     try {
-      const result = await checkSupportPassword(supportHash, password);
+      const result = await checkPassword(pdv, supportHash, password);
       if (result.ok) return onUnlock();
       setPassword('');
-      lock(result.lockedUntil);
-      setError(result.lockedUntil ? TOO_MANY_TRIES : 'Senha errada.');
+      setLockedUntil(result.lockedUntil);
+      setError(
+        result.lockedUntil
+          ? 'Muitas tentativas. Espere 1 minuto.'
+          : result.pdvError
+            ? `O Reasy não conferiu a senha de colaborador. ${errorMessage(result.pdvError)} Por enquanto, use a senha da Inovar.`
+            : 'Senha inválida',
+      );
     } catch {
       setError('Não foi possível conferir a senha. Tente de novo.');
     }
@@ -47,26 +69,41 @@ export function Unlock({
   return (
     <SetupLayout
       title={title}
-      description="Área da equipe Inovar."
+      description={
+        pdv ? 'Área da equipe. Digite a sua senha de colaborador.' : 'Área da equipe. Sem conexão com o Reasy, use a senha da Inovar.'
+      }
       footer={<Button variant="secondary" title="Voltar" onPress={onClose} />}
     >
       <View style={{ width: '100%', maxWidth: 460, alignSelf: 'center', gap: spacing.x4 }}>
         <TextField
-          label="Senha da Inovar"
+          label={pdv ? 'Senha de colaborador' : 'Senha da Inovar'}
           value={password}
           onChangeText={(v) => {
             setPassword(v);
-            if (!locked) setError(undefined);
+            if (!lockedUntil) setError(undefined);
           }}
-          secureTextEntry
+          secureTextEntry={!show}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
+          // O tablet fica com o cliente: o Android não deve oferecer para guardar a senha.
+          autoComplete="off"
+          importantForAutofill="no"
           returnKeyType="go"
           onSubmitEditing={enter}
           error={error}
+          trailing={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={show ? 'Esconder senha' : 'Mostrar senha'}
+              onPress={() => setShow((s) => !s)}
+              style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Icon name={show ? 'olho-fechado' : 'olho'} size={20} color={colors.ink700} />
+            </Pressable>
+          }
         />
-        <Button size="lg" title={action} loading={busy} disabled={locked} onPress={enter} />
+        <Button size="lg" title={action} loading={busy} disabled={lockedUntil > 0} onPress={enter} />
       </View>
     </SetupLayout>
   );

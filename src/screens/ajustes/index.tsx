@@ -17,7 +17,6 @@ import { itemsLabel } from '@/utils/format';
 
 import { disownKiosk, isKioskOwner, releaseKiosk } from '../../../modules/kiosk';
 
-import { CollaboratorUnlock } from './collaborator-unlock';
 import { Unlock } from './unlock';
 
 /** Esquecido aberto, fecha sozinho: o tablet fica na mão do cliente. */
@@ -28,9 +27,6 @@ const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 /** Ajustes do tablet, atrás da senha de um colaborador. Sair da tela (ou do app) tranca de novo. */
 export function Ajustes() {
   const [unlocked, setUnlocked] = useState(false);
-  const [support, setSupport] = useState(false);
-  const { pairing } = useConnection();
-  const unlock = () => setUnlocked(true);
   const [touches, setTouches] = useState(0);
 
   useEffect(() => {
@@ -46,13 +42,7 @@ export function Ajustes() {
 
   return (
     <View style={{ flex: 1 }} onTouchStart={() => setTouches((n) => n + 1)}>
-      {unlocked ? (
-        <Settings />
-      ) : pairing && !support ? (
-        <CollaboratorUnlock pairing={pairing} onUnlock={unlock} onClose={close} onUseSupport={() => setSupport(true)} />
-      ) : (
-        <Unlock onUnlock={unlock} onClose={close} />
-      )}
+      {unlocked ? <Settings /> : <Unlock onUnlock={() => setUnlocked(true)} onClose={close} />}
     </View>
   );
 }

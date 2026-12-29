@@ -7,6 +7,12 @@ import { ProductDialog } from '@/screens/produto/dialog';
 import { useProductDialog } from '@/screens/produto/open';
 import { useTheme } from '@/theme';
 
+const drawer = {
+  presentation: 'transparentModal',
+  animation: 'none',
+  contentStyle: { backgroundColor: 'transparent' },
+} as const;
+
 /** Moldura do cardápio: menu lateral fixo, a tela da vez ao lado e a janela do produto por cima de tudo. */
 export default function CardapioLayout() {
   const { colors } = useTheme();
@@ -21,15 +27,9 @@ export default function CardapioLayout() {
         <View style={{ flex: 1 }}>
           <OfflineBanner />
           <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgPage } }}>
-            {/* O carrinho abre por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
-            <Stack.Screen
-              name="revisar"
-              options={{
-                presentation: 'transparentModal',
-                animation: 'none',
-                contentStyle: { backgroundColor: 'transparent' },
-              }}
-            />
+            {/* O carrinho e a conta abrem por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
+            <Stack.Screen name="revisar" options={drawer} />
+            <Stack.Screen name="conta" options={drawer} />
           </Stack>
         </View>
       </View>

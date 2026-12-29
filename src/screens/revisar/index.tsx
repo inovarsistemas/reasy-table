@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Modal, View } from 'react-native';
 
 import { useSendOrder } from '@/cart/send';
 import { cart, useCart } from '@/cart/store';
@@ -9,12 +9,12 @@ import { Button } from '@/components/button';
 import { dialog } from '@/components/dialog';
 import { Icon } from '@/components/icon';
 import { IconTile } from '@/components/icon-tile';
-import { closeOrder, useOrderDrawerWidth } from '@/components/order/drawer';
+import { closeOrder } from '@/components/order/drawer';
+import { DrawerFrame, DrawerTotal } from '@/components/order/drawer-frame';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { useDeviceModeQuery } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
-import { brl } from '@/utils/format';
 
 import { LineCard } from './line-card';
 
@@ -51,7 +51,6 @@ export function Revisar() {
   const mode = useDeviceModeQuery();
   const [sending, setSending] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const wide = useOrderDrawerWidth() >= 800;
 
   const alertOffline = () =>
     void dialog.alert({
@@ -106,39 +105,48 @@ export function Revisar() {
     }
   };
 
-  const canClear = lines.length > 0 && !locked;
-
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bgSurface }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.xl,
-          paddingLeft: spacing.x5,
-          paddingRight: spacing.xl,
-          paddingVertical: spacing.xl,
-          backgroundColor: colors.action,
-        }}
-      >
-        {/* Do tamanho do lado dos botões: o título fica no centro. Em painel estreito, ele vai para a esquerda. */}
-        {wide ? <View style={{ flex: 1 }} /> : null}
-        <ThemedText
-          variant="dialogTitle"
-          accessibilityRole="header"
-          numberOfLines={1}
-          style={{ flex: wide ? undefined : 1, color: colors.onAction }}
-        >
-          Carrinho de compras
-        </ThemedText>
-        <View style={{ flex: wide ? 1 : undefined, flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.md }}>
-          {canClear ? <Button variant="surface" title="Limpar carrinho" onPress={clear} /> : null}
-          <Button variant="surface" icon="fechar" iconSize={20} accessibilityLabel="Fechar carrinho" onPress={closeOrder} />
-        </View>
-      </View>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: colors.bgPage }}
-        contentContainerStyle={{ gap: spacing.xl, paddingHorizontal: spacing.x5, paddingVertical: spacing.x3 }}
+    <>
+      <DrawerFrame
+        title="Carrinho de compras"
+        closeLabel="Fechar carrinho"
+        action={lines.length && !locked ? <Button variant="surface" title="Limpar carrinho" onPress={clear} /> : null}
+        notice={
+          locked && !sending ? (
+            <View
+              accessibilityLiveRegion="polite"
+              style={{
+                flexDirection: 'row',
+                gap: spacing.md,
+                marginHorizontal: spacing.x5,
+                marginVertical: spacing.xl,
+                padding: spacing.xl,
+                borderRadius: radius.md,
+                backgroundColor: colors.warning50,
+              }}
+            >
+              <Icon name="alerta" size={18} color={colors.warning700} />
+              <ThemedText variant="bodySecondary" style={{ flex: 1, color: colors.warning700 }}>
+                Não deu para confirmar o envio. Toque em Tentar de novo: se o pedido já chegou, ele não vai em dobro. Se
+                continuar assim, chame o garçom.
+              </ThemedText>
+            </View>
+          ) : null
+        }
+        footer={
+          <>
+            <DrawerTotal label="Total do pedido" value={total} />
+            <Button size="lg" title="Adicionar mais itens" onPress={() => closeOrder()} style={{ minWidth: 220 }} />
+            <Button
+              variant="success"
+              size="lg"
+              title={locked && !sending ? 'Tentar de novo' : 'Enviar pedido'}
+              disabled={!lines.length}
+              onPress={submit}
+              style={{ minWidth: 220 }}
+            />
+          </>
+        }
       >
         {lines.length ? (
           lines.map((line) => <LineCard key={line.id} line={line} locked={locked} />)
@@ -149,53 +157,7 @@ export function Revisar() {
             <ThemedText variant="bodySecondary">Volte ao cardápio e toque em um produto para adicionar.</ThemedText>
           </View>
         )}
-      </ScrollView>
-      {locked && !sending ? (
-        <View
-          accessibilityLiveRegion="polite"
-          style={{
-            flexDirection: 'row',
-            gap: spacing.md,
-            marginHorizontal: spacing.x5,
-            marginVertical: spacing.xl,
-            padding: spacing.xl,
-            borderRadius: radius.md,
-            backgroundColor: colors.warning50,
-          }}
-        >
-          <Icon name="alerta" size={18} color={colors.warning700} />
-          <ThemedText variant="bodySecondary" style={{ flex: 1, color: colors.warning700 }}>
-            Não deu para confirmar o envio. Toque em Tentar de novo: se o pedido já chegou, ele não vai em dobro. Se
-            continuar assim, chame o garçom.
-          </ThemedText>
-        </View>
-      ) : null}
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          gap: spacing.xl,
-          paddingHorizontal: spacing.x5,
-          paddingVertical: spacing.x3,
-          borderTopWidth: 1,
-          borderTopColor: colors.borderDefault,
-        }}
-      >
-        <View style={{ flexGrow: 1 }}>
-          <ThemedText variant="caption">Total do pedido</ThemedText>
-          <ThemedText variant="pageTitle">{brl(total)}</ThemedText>
-        </View>
-        <Button size="lg" title="Adicionar mais itens" onPress={closeOrder} style={{ minWidth: 220 }} />
-        <Button
-          variant="success"
-          size="lg"
-          title={locked && !sending ? 'Tentar de novo' : 'Enviar pedido'}
-          disabled={!lines.length}
-          onPress={submit}
-          style={{ minWidth: 220 }}
-        />
-      </View>
+      </DrawerFrame>
       {scanning ? (
         <ComandaScanner
           title="Em qual comanda?"
@@ -207,6 +169,6 @@ export function Revisar() {
         />
       ) : null}
       {sending ? <SendingOverlay /> : null}
-    </View>
+    </>
   );
 }

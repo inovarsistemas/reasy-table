@@ -1,10 +1,14 @@
-import { router, useFocusEffect, usePathname } from 'expo-router';
+import { router, useFocusEffect, usePathname, type Href } from 'expo-router';
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { Animated, BackHandler, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 
-/** Quanto da tela inteira (com o menu lateral) o carrinho ocupa. */
+/** As rotas que abrem neste painel, por cima da tela da vez. */
+const ROUTES = ['/revisar', '/conta'];
+export const isDrawerRoute = (pathname: string) => ROUTES.includes(pathname);
+
+/** Quanto da tela inteira (com o menu lateral) o painel ocupa. */
 const SHARE = 0.8;
 const MS = 240;
 
@@ -14,15 +18,25 @@ export const useOrderDrawerWidth = () => Math.round(useWindowDimensions().width 
 // que é de outra parte da tela e precisa acompanhar.
 const progress = new Animated.Value(0);
 let closing = false;
+let openedAt = 0;
 
-/** Desliza de volta para a direita e só então sai da rota. */
-export function closeOrder() {
+/** Dois toques seguidos, em Conta e no carrinho, não abrem um painel sobre o outro. */
+export function openDrawer(href: '/revisar' | '/conta') {
+  const now = Date.now();
+  if (Math.abs(now - openedAt) < MS * 2) return;
+  openedAt = now;
+  router.navigate(href);
+}
+
+/** Desliza de volta para a direita e só então sai da rota: para a tela de trás ou, com `to`, para outra. */
+export function closeOrder(to?: Href) {
   if (closing) return;
   closing = true;
   Animated.timing(progress, { toValue: 0, duration: MS, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(
     ({ finished }) => {
       if (!finished) return;
-      if (router.canGoBack()) router.back();
+      if (to) router.dismissTo(to);
+      else if (router.canGoBack()) router.back();
       else router.replace('/cardapio');
     },
   );
@@ -32,14 +46,14 @@ function Scrim() {
   const { colors } = useTheme();
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
-      <Pressable accessible={false} testID="order-scrim" onPress={closeOrder} style={{ flex: 1, backgroundColor: colors.overlay }} />
+      <Pressable accessible={false} testID="order-scrim" onPress={() => closeOrder()} style={{ flex: 1, backgroundColor: colors.overlay }} />
     </Animated.View>
   );
 }
 
 /** O fundo escuro na parte do menu lateral. */
 export function SidebarScrim() {
-  return usePathname() === '/revisar' ? <Scrim /> : null;
+  return isDrawerRoute(usePathname()) ? <Scrim /> : null;
 }
 
 /** Painel que entra pela direita, por cima da tela em que o cliente estava. Fecha no fundo escuro ou no voltar. */

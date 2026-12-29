@@ -60,22 +60,24 @@ não tem).
 
 ## Comanda
 
-- Com comandas ligadas no PDV (sozinhas ou junto com mesas), **Enviar pedido** e **Conta** abrem a câmera para ler o QR da
+- Com comandas ligadas no PDV (sozinhas ou junto com mesas), **Enviar pedido** e o botão **Conta** abrem a câmera para ler o QR da
   comanda. O pedido vai para ela, com a mesa do aparelho, e a Conta mostra só o consumo dela.
 - **Depende da API** (`docs/comanda-api.md`). Sem a rota do modo, o app segue só com a mesa.
 - Envio sem resposta: "Tentar de novo" repete a mesma comanda, sem ler outra. "Ver conta", logo depois de pedir, abre
   na comanda que acabou de ser lida.
-- Sair da Conta esquece a comanda. A câmera esquecida aberta fecha em 1 minuto.
+- Fechar a Conta esquece a comanda. A câmera esquecida aberta fecha em 1 minuto.
 
 ## Conta: diferenças do design
 
 - "Pedir a conta" só avisa a equipe (`waiter-call`): não fecha a mesa nem muda o pedido.
 - Sem o total por grupo: os itens do pedido não trazem o grupo. No lugar, subtotal, taxa de serviço e desconto.
 - Itens cancelados no caixa não aparecem.
-- O total fica numa barra na borda de baixo, com subtotal, taxa e desconto quando houver, e "Pedir a conta" à direita.
+- Não é uma tela nem uma aba: o botão "Conta", à esquerda do carrinho no Início e no Cardápio, abre o mesmo painel do
+  carrinho. Itens em cartões; no rodapé, o total (com subtotal, taxa e desconto quando houver), "Pedir mais" e
+  "Pedir a conta". Busca de novo a cada abertura.
 
 ## Chamar o garçom
 
-- Botão no menu lateral, com os três motivos do contrato, e "Pedir a conta" também na tela Conta.
+- Botão no menu lateral, com os três motivos do contrato, e "Pedir a conta" também no painel da conta.
 - Cada chamada imprime de novo: o app não reenvia sozinho, e os dois botões ficam desligados enquanto o PDV não responde.
 - O tablet não sabe se o chamado foi atendido, então só diz que a equipe foi avisada.

@@ -9,7 +9,7 @@ import { useWaiterCall } from '@/waiter/call';
 
 import { Icon, type IconName } from './icon';
 import { Logo } from './logo';
-import { SidebarScrim } from './order/drawer';
+import { isDrawerRoute, SidebarScrim } from './order/drawer';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
@@ -17,7 +17,6 @@ import { ThemedText } from './themed-text';
 const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string[] }[] = [
   { href: '/inicio', label: 'Início', icon: 'casa', also: ['/enviado'] },
   { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: ['/produto/'] },
-  { href: '/conta', label: 'Conta', icon: 'recibo' },
 ];
 
 /** Menu lateral do cardápio, com o número da mesa no pé. */
@@ -25,9 +24,9 @@ export function Sidebar() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const current = usePathname();
-  // O carrinho abre por cima: continua marcada a aba que está atrás.
+  // O carrinho e a conta abrem por cima: continua marcada a aba que está atrás.
   const [pathname, setPathname] = useState(current);
-  if (current !== pathname && current !== '/revisar') setPathname(current);
+  if (current !== pathname && !isDrawerRoute(current)) setPathname(current);
   const { tableNumber } = useConnection();
   return (
     <View style={{ width: 96 + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
@@ -43,8 +42,8 @@ export function Sidebar() {
               key={item.href}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              // As abas fecham o que estiver aberto por cima. A Conta abre por cima: Início e Cardápio seguem montados.
-              onPress={() => (item.href === '/conta' ? router.navigate(item.href) : router.dismissTo(item.href))}
+              // As abas fecham o que estiver aberto por cima.
+              onPress={() => router.dismissTo(item.href)}
               style={({ pressed }) => ({
                 height: 72,
                 marginHorizontal: spacing.lg,

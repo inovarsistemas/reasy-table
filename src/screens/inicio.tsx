@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { GroupPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
+import { TOP_ACTIONS_SPACE } from '@/components/order/top-actions';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
@@ -58,7 +59,8 @@ export function Inicio() {
   const cell = { width: `${100 / columns}%`, padding: spacing.sm } as const;
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.x6, gap: spacing.x5 }}>
-      <ThemedText variant="pageTitle" accessibilityRole="header">
+      {/* Os botões da conta e do carrinho flutuam neste canto. */}
+      <ThemedText variant="pageTitle" accessibilityRole="header" style={{ paddingRight: TOP_ACTIONS_SPACE }}>
         {storeName}
       </ThemedText>
       {categories.data ? (

@@ -6,7 +6,7 @@ import { cart } from '@/cart/store';
 import { CartButton } from './cart-button';
 
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn() }, usePathname: () => '/inicio', useFocusEffect: () => undefined }));
 
 const item = { productId: 7, name: 'Burger', groupName: 'Burgers', price: 30, qty: 2, note: '', answers: [], asks: false };
 const hidden = { includeHiddenElements: true };

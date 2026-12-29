@@ -5,7 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
-import { CART_BUTTON_SPACE } from '@/components/order/cart-button';
+import { TOP_ACTIONS_SPACE } from '@/components/order/top-actions';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
@@ -150,8 +150,8 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
           style={{
             paddingTop: spacing.xxl,
             paddingLeft: spacing.x4,
-            // O botão do pedido flutua neste canto, na mesma altura.
-            paddingRight: CART_BUTTON_SPACE,
+            // Os botões da conta e do carrinho flutuam neste canto, na mesma altura.
+            paddingRight: TOP_ACTIONS_SPACE,
           }}
         >
           <TextField

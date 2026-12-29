@@ -239,9 +239,17 @@ it('a Conta abre por cima e o Cardápio continua como estava', async () => {
   await go('/inicio');
   await tab('Cardápio');
   await act(async () => fireEvent.press(screen.getByText('Escolher vinhos')));
-  await tab('Conta');
-  await tab('Conta');
+  const bill = screen.getByRole('button', { name: 'Conta' });
+  const cartButton = screen.getByRole('button', { name: /^Carrinho/ });
+  // Um segundo toque, no carrinho, não abre outro painel por cima.
+  await act(async () => {
+    fireEvent.press(bill);
+    fireEvent.press(cartButton);
+  });
+  await settle();
   expect(app.getPathname()).toBe('/conta');
+  expect(screen.getByRole('tab', { name: 'Cardápio' })).toBeSelected();
+  expect(screen.queryByRole('tab', { name: 'Conta' })).toBeNull();
   await tab('Cardápio');
   expect(app.getPathname()).toBe('/cardapio');
   expect(screen.getByText('grupo:Vinhos')).toBeTruthy();

@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
-import { CartButton } from '@/components/order/cart-button';
+import { TopActions } from '@/components/order/top-actions';
 import { useTheme } from '@/theme';
 
 /** Início e Cardápio ficam montados: trocar de aba não perde a rolagem nem o grupo. Quem troca é o menu lateral. */
@@ -13,7 +13,7 @@ export default function AbasLayout() {
         <Tabs.Screen name="inicio" />
         <Tabs.Screen name="cardapio" />
       </Tabs>
-      <CartButton />
+      <TopActions />
     </View>
   );
 }

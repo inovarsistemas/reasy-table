@@ -13,7 +13,7 @@ const REASONS: { value: WaiterCallReason; label: string; done: string }[] = [
   { value: 'limpar_mesa', label: 'Limpar a mesa', done: 'A limpeza da mesa foi pedida' },
 ];
 
-// Um chamado por vez no app todo: o menu lateral e a tela Conta chamam pela mesma rota, e cada chamada imprime.
+// Um chamado por vez no app todo: o menu lateral e a conta chamam pela mesma rota, e cada chamada imprime.
 let calling = false;
 const listeners = new Set<() => void>();
 const setCalling = (next: boolean) => {

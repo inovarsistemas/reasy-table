@@ -51,7 +51,7 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
 - O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho no
   canto do Início e do Cardápio abre e mostra o número de itens; com um envio a confirmar, mostra "!".
-- Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e "Continuar pedindo"; itens em
+- Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e o X de fechar; itens em
   cartões, com Editar e Remover; no rodapé, o total, "Adicionar mais itens" e "Enviar pedido". O couvert artístico do
   modelo ficou de fora: a API não manda esse valor.
 

@@ -14,7 +14,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { useDeviceModeQuery } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
-import { brl, itemsLabel } from '@/utils/format';
+import { brl } from '@/utils/format';
 
 import { LineCard } from './line-card';
 
@@ -45,8 +45,8 @@ function SendingOverlay() {
 /** O carrinho, no painel que abre pela direita: itens em cartões e, no rodapé, o total e o envio para a cozinha. */
 export function Revisar() {
   const { colors } = useTheme();
-  const { lines, count, total, locked, pendingComanda } = useCart();
-  const { status, tableNumber } = useConnection();
+  const { lines, total, locked } = useCart();
+  const { status } = useConnection();
   const send = useSendOrder();
   const mode = useDeviceModeQuery();
   const [sending, setSending] = useState(false);
@@ -107,7 +107,6 @@ export function Revisar() {
   };
 
   const canClear = lines.length > 0 && !locked;
-  const place = `Mesa ${tableNumber} · ${pendingComanda ? `Comanda ${pendingComanda} · ` : ''}${itemsLabel(count)}`;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgSurface }}>
@@ -122,13 +121,8 @@ export function Revisar() {
           backgroundColor: colors.action,
         }}
       >
-        {/* Título no centro. Com os dois botões, quem cede é o texto da esquerda: com fonte grande no aparelho, eles
-            cobririam o título. Em painel estreito, o título vai para a esquerda. */}
-        {wide ? (
-          <ThemedText variant="body" numberOfLines={1} style={{ flex: 1, color: colors.onAction }}>
-            {place}
-          </ThemedText>
-        ) : null}
+        {/* Do tamanho do lado dos botões: o título fica no centro. Em painel estreito, ele vai para a esquerda. */}
+        {wide ? <View style={{ flex: 1 }} /> : null}
         <ThemedText
           variant="dialogTitle"
           accessibilityRole="header"
@@ -137,9 +131,9 @@ export function Revisar() {
         >
           Carrinho de compras
         </ThemedText>
-        <View style={{ flex: wide && !canClear ? 1 : undefined, flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.md }}>
+        <View style={{ flex: wide ? 1 : undefined, flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.md }}>
           {canClear ? <Button variant="surface" title="Limpar carrinho" onPress={clear} /> : null}
-          <Button variant="surface" icon="fechar" title="Continuar pedindo" onPress={closeOrder} />
+          <Button variant="surface" icon="fechar" iconSize={20} accessibilityLabel="Fechar carrinho" onPress={closeOrder} />
         </View>
       </View>
       <ScrollView

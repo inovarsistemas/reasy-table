@@ -76,5 +76,5 @@ export const cart = {
 
 export function useCart() {
   const c = useSyncExternalStore(subscribe, cart.get, cart.get);
-  return { lines: c.lines, locked: !!c.pending, pendingComanda: c.pending?.body.comandaNumber ?? null, count: cartCount(c.lines), total: cartTotal(c.lines) };
+  return { lines: c.lines, locked: !!c.pending, count: cartCount(c.lines), total: cartTotal(c.lines) };
 }

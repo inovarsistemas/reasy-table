@@ -11,7 +11,7 @@ import { DrawerFrame, DrawerTotal } from '@/components/order/drawer-frame';
 import { ThemedText } from '@/components/themed-text';
 import { useDeviceModeQuery, useDeviceOrderQuery } from '@/data/queries';
 import { spacing } from '@/theme';
-import { brl, itemsLabel } from '@/utils/format';
+import { brl } from '@/utils/format';
 import { useWaiterCall } from '@/waiter/call';
 
 import { ItemCard } from './item-card';
@@ -70,7 +70,6 @@ export function Conta({ initialComanda }: { initialComanda: number | null }) {
 /** "Pedir a conta" só avisa a equipe, que é quem fecha. */
 function Totals({ order, label }: { order: Order; label: string }) {
   const { calling, call } = useWaiterCall();
-  const count = order.items.reduce((n, i) => n + i.quantity, 0);
   // O total do PDV já inclui tudo isto; os valores só explicam a diferença para o subtotal.
   const parts = [
     { label: `Taxa de serviço (${String(order.servicePercent).replace('.', ',')}%)`, value: order.serviceValue },
@@ -84,7 +83,7 @@ function Totals({ order, label }: { order: Order; label: string }) {
           {[{ label: 'Subtotal', value: order.subtotal }, ...parts].map((p) => `${p.label}: ${brl(p.value)}`).join('  ·  ')}
         </ThemedText>
       ) : null}
-      <DrawerTotal label={`${label} · ${itemsLabel(count)}`} value={order.total} />
+      <DrawerTotal label={label} value={order.total} />
       <Button size="lg" title="Pedir mais" onPress={() => closeOrder('/cardapio')} style={{ minWidth: 220 }} />
       {order.status === 'conta' ? (
         <ThemedText variant="bodySecondary">A conta já foi pedida. Aguarde na mesa.</ThemedText>

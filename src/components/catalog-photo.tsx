@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
 import { useCatalogPhoto } from '@/data/catalog-images';
@@ -41,13 +41,17 @@ function PhotoFrame({
       ]}
     >
       {uri ? (
+        // key: o ícone de "sem foto" também é uma Image. Sem a chave, o React reaproveita a view dele e a foto é
+        // aberta no tamanho do ícone e esticada: sai borrada e serrilhada.
+        // absoluteFill: a foto preenche o quadro e nunca muda o tamanho dele.
         // recyclingKey: na lista reciclada o card troca de produto sem remontar; sem a chave, a foto anterior
         // apareceria por um instante. autoplay: GIF fica parado, para não pesar na lista.
         <Image
+          key="foto"
           source={{ uri }}
           recyclingKey={photoKey}
           autoplay={false}
-          style={{ width: '100%', height: '100%' }}
+          style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={150}
         />

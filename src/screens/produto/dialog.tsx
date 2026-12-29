@@ -12,6 +12,9 @@ import { brl } from '@/utils/format';
 import { closeProduct, openProduct, type OpenProduct } from './open';
 import { AddBar, addToOrder, NoteField } from './parts';
 
+/** Igual para todo produto, com ou sem foto. Só encolhe se não couber (teclado aberto); o texto rola. */
+const HEIGHT = 420;
+
 /**
  * Produto sem perguntas, numa janela por cima do cardápio. É uma View, e não um Modal, para o teclado
  * empurrar a janela como nas outras telas.
@@ -71,7 +74,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
           style={{
             width: '100%',
             maxWidth: 760,
-            minHeight: 380,
+            height: HEIGHT,
             flexShrink: 1,
             flexDirection: 'row',
             overflow: 'hidden',

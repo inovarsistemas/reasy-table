@@ -1,15 +1,15 @@
 import { View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { controlHeight, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
-import { CartButton } from './cart-button';
+import { CART_WIDTH, CartButton } from './cart-button';
 import { openDrawer } from './drawer';
 
 const BILL_WIDTH = 116;
 
 /** O que os botões ocupam do canto: quem fica na mesma linha reserva este espaço. */
-export const TOP_ACTIONS_SPACE = spacing.xxl + controlHeight.md + spacing.xl + BILL_WIDTH + spacing.xl;
+export const TOP_ACTIONS_SPACE = spacing.xxl + CART_WIDTH + spacing.xl + BILL_WIDTH + spacing.xl;
 
 /** Conta e carrinho, flutuando no canto do Início e do Cardápio. Os dois abrem um painel por cima da tela. */
 export function TopActions() {

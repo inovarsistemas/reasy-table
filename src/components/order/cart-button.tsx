@@ -8,7 +8,9 @@ import { brl, itemsLabel } from '@/utils/format';
 
 import { openDrawer } from './drawer';
 
-/** Abre o carrinho, com o número de itens no ícone. */
+export const CART_WIDTH = 140;
+
+/** Abre o carrinho, com o número de itens no canto do botão. */
 export function CartButton() {
   const { colors } = useTheme();
   const { count, total, locked } = useCart();
@@ -17,10 +19,12 @@ export function CartButton() {
       <Button
         variant="secondary"
         icon="carrinho"
-        iconSize={22}
+        iconSize={20}
+        title="Carrinho"
         elevated
         accessibilityLabel={`Carrinho, ${itemsLabel(count)}, ${brl(total)}${locked ? ', envio não confirmado' : ''}`}
         onPress={() => openDrawer('/revisar')}
+        style={{ width: CART_WIDTH, paddingHorizontal: spacing.md }}
       />
       {count ? (
         <View

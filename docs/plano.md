@@ -7,7 +7,7 @@ escondido no app, sem dado inventado.
 |---|---|---|
 | 1. Base | Projeto, visual Reasy, pareamento com a mesa, ajustes com a senha da Inovar, descanso | feita |
 | 2. Cardápio | Início, grupos, produtos e detalhe do produto com perguntas | feita |
-| 3. Pedido | "Meu pedido", revisão, envio e confirmação | feita |
+| 3. Pedido | Carrinho, revisão, envio e confirmação | feita |
 | 4. Conta | Consumo da mesa, taxa de serviço e total | feita |
 | 5. Uso na mesa | Travar o tablet no app, voltar sozinho ao descanso, limpar o pedido entre clientes | trava pronta, falta o resto |
 | 6. Extras | Mais, banners e avaliação, conforme a API permitir | |
@@ -33,7 +33,7 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
 - A busca procura no cardápio inteiro (`search` do PDV: nome ou referência, sem acento). Escolher um grupo ou ir ao
   Início limpa a busca.
 - Sem banner, "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
-  catálogo (observação do cadastro): três linhas no Cardápio, duas em "Meu pedido", inteira na
+  catálogo (observação do cadastro): três linhas no Cardápio, duas no carrinho, inteira na
   tela do produto.
 - O Início mostra os mais pedidos (quando o PDV já tem) e os grupos.
 
@@ -49,15 +49,18 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colabora
 - Grupo sem impressora: o item é lançado e o PDV avisa a equipe. O tablet trata como enviado e não mostra o aviso.
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
-- "Meu pedido" abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho no
+- O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho no
   canto do Início e do Cardápio abre e mostra o número de itens; com um envio a confirmar, mostra "!".
+- Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e "Continuar pedindo"; itens em
+  lista com quantidade e subtotal; no rodapé, o total, "Adicionar mais itens" e "Enviar pedido". O couvert artístico do
+  modelo ficou de fora: a API não manda esse valor.
 
 Diferenças do design: sem número do pedido, "Observação do pedido", "Que tal adicionar?" e "Para a sobremesa" (a API
 não tem).
 
 ## Comanda
 
-- Com comandas ligadas no PDV (sozinhas ou junto com mesas), **Pedir** e **Conta** abrem a câmera para ler o QR da
+- Com comandas ligadas no PDV (sozinhas ou junto com mesas), **Enviar pedido** e **Conta** abrem a câmera para ler o QR da
   comanda. O pedido vai para ela, com a mesa do aparelho, e a Conta mostra só o consumo dela.
 - **Depende da API** (`docs/comanda-api.md`). Sem a rota do modo, o app segue só com a mesa.
 - Envio sem resposta: "Tentar de novo" repete a mesma comanda, sem ler outra. "Ver conta", logo depois de pedir, abre

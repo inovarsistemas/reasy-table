@@ -4,7 +4,7 @@ import { Animated, BackHandler, Easing, Pressable, StyleSheet, useWindowDimensio
 
 import { useTheme } from '@/theme';
 
-/** Quanto da tela inteira (com o menu lateral) "Meu pedido" ocupa. */
+/** Quanto da tela inteira (com o menu lateral) o carrinho ocupa. */
 const SHARE = 0.8;
 const MS = 240;
 
@@ -71,7 +71,7 @@ export function OrderDrawer({ children }: { children: ReactNode }) {
 
   const translateX = progress.interpolate({ inputRange: [0, 1], outputRange: [width, 0] });
   return (
-    // Um toque durante a saída (em "Pedir", por exemplo) não vale.
+    // Um toque durante a saída (em "Enviar pedido", por exemplo) não vale.
     <View style={{ flex: 1 }} onStartShouldSetResponderCapture={() => closing}>
       <Scrim />
       <Animated.View

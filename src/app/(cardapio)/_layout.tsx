@@ -21,7 +21,7 @@ export default function CardapioLayout() {
         <View style={{ flex: 1 }}>
           <OfflineBanner />
           <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgPage } }}>
-            {/* "Meu pedido" abre por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
+            {/* O carrinho abre por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
             <Stack.Screen
               name="revisar"
               options={{

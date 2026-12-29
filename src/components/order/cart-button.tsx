@@ -10,7 +10,7 @@ import { brl, itemsLabel } from '@/utils/format';
 /** O que o botão ocupa do canto: quem fica na mesma linha reserva este espaço. */
 export const CART_BUTTON_SPACE = spacing.xxl + controlHeight.md + spacing.xl;
 
-/** Flutua no canto do Início e do Cardápio e abre "Meu pedido", com o número de itens no ícone. */
+/** Flutua no canto do Início e do Cardápio e abre o carrinho, com o número de itens no ícone. */
 export function CartButton() {
   const { colors } = useTheme();
   const { count, total, locked } = useCart();
@@ -21,7 +21,7 @@ export function CartButton() {
         icon="carrinho"
         iconSize={22}
         elevated
-        accessibilityLabel={`Meu pedido, ${itemsLabel(count)}, ${brl(total)}${locked ? ', envio não confirmado' : ''}`}
+        accessibilityLabel={`Carrinho, ${itemsLabel(count)}, ${brl(total)}${locked ? ', envio não confirmado' : ''}`}
         onPress={() => router.navigate('/revisar')}
       />
       {count ? (

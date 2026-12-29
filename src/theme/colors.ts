@@ -42,6 +42,7 @@ export const colors = {
   info50: '#DDF3F0',
 
   success700: '#1E6B45',
+  successPressed: '#144A30',
   success500: '#2E9E63',
   success50: '#E2F3E8',
 

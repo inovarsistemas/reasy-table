@@ -59,7 +59,7 @@ export function AddBar({
   return (
     <View style={{ gap: spacing.md }}>
       {locked ? (
-        <ThemedText variant="caption">Antes de mudar o pedido, confirme o envio que ficou pendente em Meu pedido.</ThemedText>
+        <ThemedText variant="caption">Antes de mudar o pedido, confirme o envio que ficou pendente no carrinho.</ThemedText>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.x3 }}>
         <QuantityStepper value={qty} onChange={onChange} max={LIMITS.quantityMax} />

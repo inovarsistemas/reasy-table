@@ -25,7 +25,7 @@ export function Sidebar() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const current = usePathname();
-  // "Meu pedido" abre por cima: continua marcada a aba que está atrás.
+  // O carrinho abre por cima: continua marcada a aba que está atrás.
   const [pathname, setPathname] = useState(current);
   if (current !== pathname && current !== '/revisar') setPathname(current);
   const { tableNumber } = useConnection();

@@ -1,4 +1,4 @@
-/** Limite de tentativas da senha da Inovar: o tablet fica na mão do cliente. */
+/** Limite de tentativas de senha dos ajustes: o tablet fica na mão do cliente. */
 export const MAX_TRIES = 5;
 export const LOCK_MS = 60_000;
 

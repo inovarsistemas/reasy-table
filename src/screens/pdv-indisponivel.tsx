@@ -21,7 +21,7 @@ function useRetry() {
   };
 }
 
-/** Quem está na frente é o cliente: mexer no pareamento passa pelos ajustes, que pedem a senha da Inovar. */
+/** Quem está na frente é o cliente: mexer no pareamento passa pelos ajustes, que pedem a senha de um colaborador. */
 function SettingsButton() {
   return <Button variant="secondary" title="Ajustes do tablet" onPress={() => router.push('/ajustes')} />;
 }

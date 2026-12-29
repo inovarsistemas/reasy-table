@@ -42,7 +42,7 @@ export function Pareamento() {
       <SetupLayout
         key="mesa"
         title="Em qual mesa este tablet fica?"
-        description="Os pedidos feitos aqui vão para essa mesa. Para trocar depois, é preciso a senha da Inovar."
+        description="Os pedidos feitos aqui vão para essa mesa. Para trocar depois, é preciso a senha de um colaborador."
         footer={<Button variant="secondary" icon="qrcode" title="Ler outro QR" onPress={scanAgain} />}
       >
         {/* Pareou: as rotas protegidas trocam esta tela pelo descanso. */}

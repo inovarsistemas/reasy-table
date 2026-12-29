@@ -16,7 +16,7 @@ export function baseUrl({ host, port }: PdvAddress) {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PUT';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   /** Bearer: o deviceToken. Ausente nas rotas "sem auth". */
   token?: string | null;
   query?: Record<string, string | number | undefined>;

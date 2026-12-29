@@ -43,7 +43,7 @@ type ConnectionContextValue = {
   pairWithQr: (qr: PairingQr, tableNumber: number) => Promise<void>;
   /** Só em desenvolvimento: pareia com host, porta e código digitados, sem o centralId do QR. */
   pairManually: (address: PdvAddress, code: string, tableNumber: number) => Promise<void>;
-  /** Muda a mesa do aparelho no PDV. Quem chama já pediu a senha da Inovar. */
+  /** Muda a mesa do aparelho no PDV. Quem chama já passou pela senha dos ajustes. */
   changeTable: (tableNumber: number) => Promise<void>;
   /** O PDV disse em qual mesa o aparelho está: vale a dele. */
   syncTable: (tableNumber: number) => void;

@@ -14,10 +14,12 @@ escondido no app, sem dado inventado.
 
 ## Acesso do tablet
 
-Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas, sem colaborador, e a mesa cadastrada no aparelho.
+Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cadastrada no aparelho.
 
-- **Ajustes** (trocar de mesa, apagar o pedido em montagem, desconectar) pedem a senha da Inovar, conferida no aparelho
-  com o hash do pareamento (`modules/argon2`, biblioteca argon2kt). Cinco erros travam por 1 minuto.
+- **Ajustes** (trocar de mesa, apagar o pedido em montagem, desconectar, sair do app) pedem o colaborador e a senha dele, como
+  o app do garçom. O PDV confere (`POST /v1/session`) e o tablet encerra a sessão em seguida. Cinco erros travam por 1 minuto.
+- **Reserva:** se o PDV não puder conferir (fora do ar, sem lista, sem liberar a rota), a tela oferece a senha da Inovar,
+  conferida no aparelho com o hash do pareamento (`modules/argon2`, biblioteca argon2kt). Sem pareamento, só ela existe.
 - **Sem tempo real:** o app confere o PDV a cada 30 s e a versão do catálogo a cada 60 s.
 - Pareamento de versão anterior (canal do garçom) é apagado ao abrir: o tablet precisa parear de novo.
 

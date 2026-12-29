@@ -20,7 +20,8 @@ Antes de dar algo por pronto: `npm run lint`, `npm run typecheck` e `npm test`.
 3. **Digitar o número da mesa.**
 
 Depois disso o tablet abre sempre no descanso. Para abrir os ajustes (trocar de mesa ou
-de PDV), segure o número da mesa por 2 segundos e digite a senha da Inovar.
+de PDV), segure o número da mesa por 2 segundos e escolha seu nome e digite a sua senha de colaborador.
+Se o Reasy não puder conferir, a tela oferece a senha da Inovar.
 
 ### Travar o tablet no app
 
@@ -39,7 +40,7 @@ computador:
 3. Desligue a depuração USB, para ninguém mexer no tablet por um cabo.
 4. Abra o app e pareie. A trava entra depois do primeiro pareamento.
 
-Para sair: ajustes, senha da Inovar, **Sair do app**. Trava de novo ao voltar para o app. **Remover**, em "Bloqueio do
+Para sair: ajustes, senha de colaborador, **Sair do app**. Trava de novo ao voltar para o app. **Remover**, em "Bloqueio do
 tablet", desfaz o passo 2, e é necessário antes de desinstalar.
 
 ## Estrutura
@@ -54,7 +55,7 @@ src/
   connection/   pareamento, conferência assinada (Ed25519) e estado da conexão com o PDV
   kiosk/        trava do tablet no app
   comanda/      leitura do QR da comanda
-  support/      senha da Inovar e o limite de tentativas
+  support/      senhas dos ajustes e o limite de tentativas
   cart/         o pedido em montagem, salvo no aparelho, e o envio para a cozinha
   data/         consultas ao PDV com React Query
 ```

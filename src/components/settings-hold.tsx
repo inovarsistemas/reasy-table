@@ -6,7 +6,7 @@ import { useConnection } from '@/connection/connection-provider';
 
 const HOLD_MS = 2_000;
 
-/** O número da mesa: segurar por 2 segundos abre os ajustes (que pedem a senha da Inovar). Um toque não faz nada. */
+/** O número da mesa: segurar por 2 segundos abre os ajustes (que pedem a senha de um colaborador). Um toque não faz nada. */
 export function SettingsHold({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { tableNumber } = useConnection();
   return (

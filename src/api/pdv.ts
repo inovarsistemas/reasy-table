@@ -91,7 +91,7 @@ export async function getDeviceOrder({ address, token }: Auth, comanda: number |
   return res;
 }
 
-/** PUT /v1/device/table. O PDV não pede senha aqui: o app pede a da Inovar antes. */
+/** PUT /v1/device/table. O PDV não pede senha aqui: os ajustes do app pedem antes. */
 export function putDeviceTable({ address, token }: Auth, tableNumber: number) {
   return request<{ tableNumber: number }>(address, '/device/table', { method: 'PUT', token, body: { tableNumber } });
 }

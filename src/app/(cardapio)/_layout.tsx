@@ -20,7 +20,17 @@ export default function CardapioLayout() {
         <Sidebar />
         <View style={{ flex: 1 }}>
           <OfflineBanner />
-          <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgPage } }} />
+          <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgPage } }}>
+            {/* "Meu pedido" abre por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
+            <Stack.Screen
+              name="revisar"
+              options={{
+                presentation: 'transparentModal',
+                animation: 'none',
+                contentStyle: { backgroundColor: 'transparent' },
+              }}
+            />
+          </Stack>
         </View>
       </View>
       {open ? <ProductDialog key={`${open.product.id}:${open.line?.id ?? ''}`} {...open} /> : null}

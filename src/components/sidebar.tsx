@@ -1,4 +1,5 @@
 import { router, usePathname, type Href } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,13 +9,14 @@ import { useWaiterCall } from '@/waiter/call';
 
 import { Icon, type IconName } from './icon';
 import { Logo } from './logo';
+import { SidebarScrim } from './order/drawer';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
 // Mais entra aqui junto com a tela dele.
 const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string[] }[] = [
   { href: '/inicio', label: 'Início', icon: 'casa', also: ['/enviado'] },
-  { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: ['/produto/', '/revisar'] },
+  { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: ['/produto/'] },
   { href: '/conta', label: 'Conta', icon: 'recibo' },
 ];
 
@@ -22,7 +24,10 @@ const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string
 export function Sidebar() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const pathname = usePathname();
+  const current = usePathname();
+  // "Meu pedido" abre por cima: continua marcada a aba que está atrás.
+  const [pathname, setPathname] = useState(current);
+  if (current !== pathname && current !== '/revisar') setPathname(current);
   const { tableNumber } = useConnection();
   return (
     <View style={{ width: 96 + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
@@ -77,6 +82,7 @@ export function Sidebar() {
           {tableNumber}
         </ThemedText>
       </SettingsHold>
+      <SidebarScrim />
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, View } from 'react-native';
 
 import { useSendOrder } from '@/cart/send';
 import { useCart } from '@/cart/store';
@@ -10,6 +10,7 @@ import { Card } from '@/components/card';
 import { dialog } from '@/components/dialog';
 import { Icon } from '@/components/icon';
 import { IconTile } from '@/components/icon-tile';
+import { closeOrder, useOrderDrawerWidth } from '@/components/order/drawer';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { useDeviceModeQuery } from '@/data/queries';
@@ -42,7 +43,7 @@ function SendingOverlay() {
   );
 }
 
-/** "Meu pedido", o carrinho em tela inteira: itens, total e o envio para a cozinha. */
+/** "Meu pedido", o carrinho, no painel que abre pela direita: itens, total e o envio para a cozinha. */
 export function Revisar() {
   const { colors } = useTheme();
   const { lines, count, total, locked, pendingComanda } = useCart();
@@ -51,7 +52,7 @@ export function Revisar() {
   const mode = useDeviceModeQuery();
   const [sending, setSending] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const wide = useWindowDimensions().width >= 1000;
+  const wide = useOrderDrawerWidth() >= 800;
 
   const alertOffline = () =>
     void dialog.alert({
@@ -99,34 +100,24 @@ export function Revisar() {
     <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
       <View
         style={{
-          height: 64,
           flexDirection: 'row',
           alignItems: 'center',
-          paddingLeft: spacing.xl,
-          backgroundColor: colors.bgSurface,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.borderDefault,
-        }}
-      >
-        <Button variant="ghost" icon="chevron-left" title="Continuar pedindo" onPress={() => router.dismissTo('/cardapio')} />
-      </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'baseline',
           gap: spacing.xl,
-          paddingHorizontal: spacing.x5,
-          paddingTop: spacing.x4,
-          paddingBottom: spacing.xxl,
+          paddingLeft: spacing.x5,
+          paddingRight: spacing.xl,
+          paddingVertical: spacing.x3,
         }}
       >
-        <ThemedText variant="pageTitle" accessibilityRole="header">
-          Meu pedido
-        </ThemedText>
-        <ThemedText variant="body" style={{ color: colors.ink700 }}>
-          Mesa {tableNumber} · {pendingComanda ? `Comanda ${pendingComanda} · ` : ''}
-          {itemsLabel(count)}
-        </ThemedText>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: spacing.xl }}>
+          <ThemedText variant="pageTitle" accessibilityRole="header">
+            Meu pedido
+          </ThemedText>
+          <ThemedText variant="body" numberOfLines={1} style={{ flexShrink: 1, color: colors.ink700 }}>
+            Mesa {tableNumber} · {pendingComanda ? `Comanda ${pendingComanda} · ` : ''}
+            {itemsLabel(count)}
+          </ThemedText>
+        </View>
+        <Button variant="ghost" icon="fechar" title="Continuar pedindo" onPress={closeOrder} />
       </View>
       <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column', gap: wide ? spacing.x5 : 0 }}>
         <ScrollView

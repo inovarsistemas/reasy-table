@@ -56,8 +56,8 @@ export type CatalogProduct = {
   name: string;
   price: number;
   groupName: string;
-  /** Pedido ao time do PDV (docs/pedidos-api-pdv.md); o contrato de hoje não tem. */
-  description?: string | null;
+  /** Observação do cadastro do produto, usada como descrição. Reasy antigo não manda. */
+  observation?: string | null;
   /** Já na ordem de exibição; [] = nada a perguntar. Reasy antigo não manda. */
   questions?: CatalogQuestion[];
 };

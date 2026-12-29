@@ -47,6 +47,12 @@ beforeEach(() => {
   };
 });
 
+it('mostra a observação do cadastro', async () => {
+  mockCatalog.data = { ...mockCatalog.data!, observation: 'Pão brioche e queijo' };
+  await render(<Produto product={product} />);
+  expect(screen.getByText('Pão brioche e queijo')).toBeTruthy();
+});
+
 it('soma os adicionais e a quantidade no total', async () => {
   await render(<Produto product={product} />);
   await press('button', 'Aumentar Bacon');

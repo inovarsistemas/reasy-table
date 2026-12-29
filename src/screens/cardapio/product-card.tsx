@@ -10,13 +10,13 @@ import { brl } from '@/utils/format';
 
 const label = (p: CatalogProduct) => `${p.name}, ${brl(p.price)}`;
 
-/** Linha do Cardápio, na largura toda: foto, nome com a descrição embaixo e o preço à direita, na linha do nome. */
+/** Linha do Cardápio, na largura toda: foto, nome com a observação do cadastro embaixo e o preço à direita, na linha do nome. */
 export function ProductCard({ product }: { product: CatalogProduct }) {
-  const description = product.description?.trim();
+  const observation = product.observation?.trim();
   return (
     <Card
       onPress={() => openProduct(product)}
-      accessibilityLabel={description ? `${label(product)}, ${description}` : label(product)}
+      accessibilityLabel={observation ? `${label(product)}, ${observation}` : label(product)}
       style={{ minHeight: 120, flexDirection: 'row' }}
     >
       <ProductPhoto productId={product.id} iconSize={32} style={{ width: 160, borderRadius: 0, borderWidth: 0 }} />
@@ -27,9 +27,9 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
           </ThemedText>
           <ThemedText variant="total">{brl(product.price)}</ThemedText>
         </View>
-        {description ? (
+        {observation ? (
           <ThemedText variant="bodySecondary" numberOfLines={3}>
-            {description}
+            {observation}
           </ThemedText>
         ) : null}
       </View>

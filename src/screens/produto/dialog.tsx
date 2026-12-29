@@ -25,6 +25,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
   const [note, setNote] = useState(line?.note ?? '');
   const { data: fresh } = useProductQuery(product);
   const { price, groupName } = fresh ?? product;
+  const observation = fresh?.observation?.trim();
 
   // O produto ganhou perguntas no PDV depois que o cardápio carregou: segue na tela que sabe perguntar.
   useEffect(() => {
@@ -85,26 +86,30 @@ export function ProductDialog({ product, line }: OpenProduct) {
           }}
         >
           <ProductPhoto productId={product.id} iconSize={64} style={{ width: '44%', borderRadius: 0, borderWidth: 0 }} />
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            style={{ flex: 1 }}
-            contentContainerStyle={{ flexGrow: 1, padding: spacing.x5, gap: spacing.x3 }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl }}>
-              <View style={{ flex: 1, gap: spacing.xs }}>
-                <ThemedText variant="bodySecondary">{groupName}</ThemedText>
-                <ThemedText variant="dialogTitle" accessibilityRole="header">
-                  {product.name}
-                </ThemedText>
+          <View style={{ flex: 1 }}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              style={{ flex: 1 }}
+              contentContainerStyle={{ padding: spacing.x5, gap: spacing.x3 }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl }}>
+                <View style={{ flex: 1, gap: spacing.xs }}>
+                  <ThemedText variant="bodySecondary">{groupName}</ThemedText>
+                  <ThemedText variant="dialogTitle" accessibilityRole="header">
+                    {product.name}
+                  </ThemedText>
+                </View>
+                <Button variant="ghost" icon="fechar" accessibilityLabel="Fechar" onPress={closeProduct} />
               </View>
-              <Button variant="ghost" icon="fechar" accessibilityLabel="Fechar" onPress={closeProduct} />
-            </View>
-            <ThemedText variant="productPrice">{brl(price)}</ThemedText>
-            <NoteField value={note} onChange={setNote} />
-            <View style={{ marginTop: 'auto' }}>
+              <ThemedText variant="productPrice">{brl(price)}</ThemedText>
+              {observation ? <ThemedText variant="bodySecondary">{observation}</ThemedText> : null}
+              <NoteField value={note} onChange={setNote} />
+            </ScrollView>
+            {/* Fora da rolagem: uma observação longa não esconde o botão. */}
+            <View style={{ paddingHorizontal: spacing.x5, paddingBottom: spacing.x5 }}>
               <AddBar qty={qty} onChange={setQty} unit={price} title={line ? 'Salvar' : 'Adicionar'} onAdd={add} />
             </View>
-          </ScrollView>
+          </View>
         </View>
       </KeyboardAvoidingView>
     </View>

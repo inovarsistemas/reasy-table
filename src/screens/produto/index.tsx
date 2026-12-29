@@ -38,6 +38,7 @@ export function Produto({
   const questionY = useRef<Record<number, number>>({});
   // Nome, preço e perguntas de agora: se o cardápio mudar com a tela aberta, ela acompanha.
   const { name, price, groupName, questions = [] } = { ...product, ...catalog.data };
+  const observation = catalog.data?.observation?.trim();
   const answers = normalizeAnswers(questions, picked);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/cardapio'));
@@ -95,6 +96,7 @@ export function Produto({
             </ThemedText>
             <ThemedText variant="productPrice">{brl(price)}</ThemedText>
           </View>
+          {observation ? <ThemedText variant="bodySecondary">{observation}</ThemedText> : null}
         </ScrollView>
         <View style={{ flex: 1, borderLeftWidth: 1, borderLeftColor: colors.borderDefault }}>
           <KeyboardAwareScrollView

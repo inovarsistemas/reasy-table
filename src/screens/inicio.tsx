@@ -59,7 +59,7 @@ export function Inicio() {
   const cell = { width: `${100 / columns}%`, padding: spacing.sm } as const;
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.x6, gap: spacing.x5 }}>
-      {/* Os botões da conta e do carrinho flutuam neste canto. */}
+      {/* Os botões do garçom, da conta e do carrinho flutuam neste canto. */}
       <ThemedText variant="pageTitle" accessibilityRole="header" style={{ paddingRight: TOP_ACTIONS_SPACE }}>
         {storeName}
       </ThemedText>

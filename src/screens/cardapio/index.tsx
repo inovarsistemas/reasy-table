@@ -150,7 +150,7 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
           style={{
             paddingTop: spacing.xxl,
             paddingLeft: spacing.x4,
-            // Os botões da conta e do carrinho flutuam neste canto, na mesma altura.
+            // Os botões do garçom, da conta e do carrinho flutuam neste canto, na mesma altura.
             paddingRight: TOP_ACTIONS_SPACE,
           }}
         >

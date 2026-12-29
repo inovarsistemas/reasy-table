@@ -78,6 +78,6 @@ não tem).
 
 ## Chamar o garçom
 
-- Botão no menu lateral, com os três motivos do contrato, e "Pedir a conta" também no painel da conta.
+- Botão à esquerda da Conta, no Início e no Cardápio, com os três motivos do contrato, e "Pedir a conta" também no painel da conta.
 - Cada chamada imprime de novo: o app não reenvia sozinho, e os dois botões ficam desligados enquanto o PDV não responde.
 - O tablet não sabe se o chamado foi atendido, então só diz que a equipe foi avisada.

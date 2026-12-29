@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 
-import { LineRow } from './line-row';
+import { LineCard } from './line-card';
 
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
@@ -11,7 +11,7 @@ jest.mock('@/data/queries', () => ({
 
 it('mostra a observação do cadastro e a que o cliente escreveu', async () => {
   const line = { id: 'a', productId: 7, name: 'Burger', groupName: 'Burgers', price: 30, qty: 1, note: 'sem gelo', answers: [], asks: false };
-  await render(<LineRow line={line} locked={false} />);
+  await render(<LineCard line={line} locked={false} />);
   expect(screen.getByText('Pão e carne')).toBeTruthy();
   expect(screen.getByText(/sem gelo/)).toBeTruthy();
 });

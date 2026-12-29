@@ -16,7 +16,7 @@ import { useDeviceModeQuery } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
 import { brl, itemsLabel } from '@/utils/format';
 
-import { COLUMNS, LineRow } from './line-row';
+import { LineCard } from './line-card';
 
 /** Cobre a tela inteira durante o envio: ninguém muda o pedido nem sai no meio. */
 function SendingOverlay() {
@@ -42,7 +42,7 @@ function SendingOverlay() {
   );
 }
 
-/** O carrinho, no painel que abre pela direita: itens em lista e, no rodapé, o total e o envio para a cozinha. */
+/** O carrinho, no painel que abre pela direita: itens em cartões e, no rodapé, o total e o envio para a cozinha. */
 export function Revisar() {
   const { colors } = useTheme();
   const { lines, count, total, locked, pendingComanda } = useCart();
@@ -142,31 +142,12 @@ export function Revisar() {
           <Button variant="surface" icon="fechar" title="Continuar pedindo" onPress={closeOrder} />
         </View>
       </View>
-      {lines.length ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: spacing.xl,
-            paddingHorizontal: spacing.x5,
-            paddingVertical: spacing.md,
-            borderBottomWidth: 1,
-            borderBottomColor: colors.borderDefault,
-          }}
-        >
-          <ThemedText variant="captionStrong" style={{ flex: 1 }}>
-            Itens
-          </ThemedText>
-          <ThemedText variant="captionStrong" style={{ width: COLUMNS.qty, textAlign: 'center' }}>
-            Qtd.
-          </ThemedText>
-          <ThemedText variant="captionStrong" style={{ width: COLUMNS.subtotal, textAlign: 'right' }}>
-            Subtotal
-          </ThemedText>
-        </View>
-      ) : null}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: spacing.x5 }}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.bgPage }}
+        contentContainerStyle={{ gap: spacing.xl, paddingHorizontal: spacing.x5, paddingVertical: spacing.x3 }}
+      >
         {lines.length ? (
-          lines.map((line) => <LineRow key={line.id} line={line} locked={locked} />)
+          lines.map((line) => <LineCard key={line.id} line={line} locked={locked} />)
         ) : (
           <View style={{ alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.x7 }}>
             <IconTile icon="carrinho" tone="brand" size={56} iconSize={26} />

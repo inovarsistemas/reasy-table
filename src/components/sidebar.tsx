@@ -28,7 +28,7 @@ export function Sidebar() {
   if (current !== pathname && !isDrawerRoute(current)) setPathname(current);
   const { tableNumber } = useConnection();
   return (
-    <View style={{ width: 96 + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
+    <View style={{ width: 108 + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
       <View style={{ height: 96, alignItems: 'center', justifyContent: 'center' }}>
         <Logo height={24} />
       </View>
@@ -44,7 +44,7 @@ export function Sidebar() {
               // As abas fecham o que estiver aberto por cima.
               onPress={() => router.dismissTo(item.href)}
               style={({ pressed }) => ({
-                height: 72,
+                height: 76,
                 marginHorizontal: spacing.lg,
                 borderRadius: radius.lg,
                 borderCurve: 'continuous',

@@ -7,8 +7,8 @@ import { useWaiterCall } from '@/waiter/call';
 import { CartButton } from './cart-button';
 import { openDrawer } from './drawer';
 
-const WAITER_WIDTH = 128;
-const BILL_WIDTH = 116;
+const WAITER_WIDTH = 146;
+const BILL_WIDTH = 130;
 
 /**
  * Garçom, conta e carrinho, no canto de todas as telas do cardápio. Os dois últimos abrem um painel por cima da tela;

@@ -8,7 +8,7 @@ import { brl, itemsLabel } from '@/utils/format';
 
 import { openDrawer } from './drawer';
 
-const CART_WIDTH = 140;
+const CART_WIDTH = 158;
 
 /** Abre o carrinho, com o número de itens no canto do botão. */
 export function CartButton({ onPress = () => openDrawer('/revisar') }: { onPress?: () => void }) {
@@ -34,8 +34,8 @@ export function CartButton({ onPress = () => openDrawer('/revisar') }: { onPress
             position: 'absolute',
             top: -spacing.md,
             right: -spacing.md,
-            minWidth: 22,
-            height: 22,
+            minWidth: 24,
+            height: 24,
             paddingHorizontal: spacing.sm,
             borderRadius: radius.full,
             alignItems: 'center',

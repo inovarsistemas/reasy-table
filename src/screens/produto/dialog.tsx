@@ -13,7 +13,7 @@ import { closeProduct, openProduct, type OpenProduct } from './open';
 import { AddBar, addToOrder, NoteField } from './parts';
 
 /** Igual para todo produto, com ou sem foto. Só encolhe se não couber (teclado aberto); o texto rola. */
-const HEIGHT = 420;
+const HEIGHT = 460;
 
 /**
  * Produto sem perguntas, numa janela por cima do cardápio. É uma View, e não um Modal, para o teclado
@@ -74,7 +74,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
         <View
           style={{
             width: '100%',
-            maxWidth: 760,
+            maxWidth: 880,
             height: HEIGHT,
             flexShrink: 1,
             flexDirection: 'row',
@@ -85,7 +85,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
             boxShadow: shadows.raised,
           }}
         >
-          <ProductPhoto productId={product.id} iconSize={64} style={{ width: '44%', borderRadius: 0, borderWidth: 0 }} />
+          <ProductPhoto productId={product.id} iconSize={64} style={{ width: '40%', borderRadius: 0, borderWidth: 0 }} />
           <View style={{ flex: 1 }}>
             <ScrollView
               keyboardShouldPersistTaps="handled"

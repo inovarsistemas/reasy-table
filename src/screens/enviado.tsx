@@ -52,7 +52,7 @@ export function Enviado() {
     <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
       <TopBar onBill={seeBill}>
         {complete ? (
-          <View style={{ width: 220, gap: spacing.sm, marginLeft: spacing.x4 }}>
+          <View style={{ width: 250, gap: spacing.sm, marginLeft: spacing.x4 }}>
             <ThemedText variant="caption">Voltando ao início em {Math.max(left, 0)} s</ThemedText>
             <View style={{ height: 6, borderRadius: radius.full, overflow: 'hidden', backgroundColor: colors.bgMuted }}>
               <View style={{ height: '100%', width: `${(Math.max(left, 0) / SECONDS) * 100}%`, backgroundColor: tone.line }} />

@@ -17,7 +17,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
     <Card
       onPress={() => openProduct(product)}
       accessibilityLabel={observation ? `${label(product)}, ${observation}` : label(product)}
-      style={{ minHeight: 120, flexDirection: 'row' }}
+      style={{ minHeight: 132, flexDirection: 'row' }}
     >
       <ProductPhoto productId={product.id} iconSize={32} style={{ width: 160, borderRadius: 0, borderWidth: 0 }} />
       <View style={{ flex: 1, padding: spacing.x3, gap: spacing.sm }}>
@@ -43,7 +43,7 @@ export function ProductRowCard({ product }: { product: CatalogProduct }) {
     <Card
       onPress={() => openProduct(product)}
       accessibilityLabel={label(product)}
-      style={{ height: 108, flexDirection: 'row' }}
+      style={{ height: 128, flexDirection: 'row' }}
     >
       {/* Margem menor do lado da foto: com a fonte do aparelho aumentada, uma palavra longa ainda cabe inteira. */}
       <View

@@ -77,9 +77,6 @@ export function Produto({
       {/* Editando, o carrinho está logo atrás: voltar, em vez de abrir outro por cima. */}
       <TopBar onCart={line ? back : undefined}>
         <Button variant="ghostDark" icon="chevron-left" title="Voltar" onPress={back} />
-        <ThemedText variant="bodySecondary" numberOfLines={1} style={{ flexShrink: 1, color: colors.onDarkSecondary }}>
-          {groupName}
-        </ThemedText>
       </TopBar>
       <View style={{ flex: 1, flexDirection: 'row' }}>
         <ScrollView

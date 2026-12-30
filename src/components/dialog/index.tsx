@@ -24,12 +24,14 @@ export function DialogHost() {
   };
   const actions = o?.actions ?? [];
   const row = actions.length === 2;
+  const large = !!o?.cover;
   const button = (a: DialogAction, style?: ViewStyle) => {
     const value = a.value ?? a.label;
     return (
       <Button
         key={value}
         title={a.label}
+        size={large ? 'lg' : 'md'}
         variant={a.variant ?? 'secondary'}
         onPress={() => entry && settle(entry.id, value)}
         style={style}
@@ -58,34 +60,41 @@ export function DialogHost() {
             onStartShouldSetResponder={() => true}
             style={{
               width: '100%',
-              maxWidth: 460,
+              maxWidth: large ? 860 : 460,
               maxHeight: '100%',
               backgroundColor: colors.bgSurface,
               borderRadius: radius.md,
               borderCurve: 'continuous',
               boxShadow: shadows.sheet,
-              padding: spacing.x4,
-              gap: spacing.x3,
+              overflow: 'hidden',
             }}
           >
-            <View style={{ gap: spacing.xl, alignItems: 'flex-start' }}>
-              {o.icon ? <IconTile icon={o.icon} tone={o.tone ?? 'brand'} size={44} iconSize={20} /> : null}
-              <ThemedText variant="alertTitle" accessibilityRole="header">
-                {o.title}
-              </ThemedText>
-              {o.message ? <ThemedText variant="alertText">{o.message}</ThemedText> : null}
+            {/* Numa tela baixa, quem encolhe é a imagem. */}
+            {large ? <View style={{ height: 340, flexShrink: 1 }}>{o.cover}</View> : null}
+            <View style={{ flexShrink: large ? 0 : 1, padding: large ? spacing.x5 : spacing.x4, gap: large ? spacing.x4 : spacing.x3 }}>
+              <View style={{ gap: spacing.xl, alignItems: large ? 'center' : 'flex-start' }}>
+                {o.icon ? <IconTile icon={o.icon} tone={o.tone ?? 'brand'} size={44} iconSize={20} /> : null}
+                <ThemedText variant={large ? 'dialogTitle' : 'alertTitle'} accessibilityRole="header" style={large && { textAlign: 'center' }}>
+                  {o.title}
+                </ThemedText>
+                {o.message ? (
+                  <ThemedText variant={large ? 'body' : 'alertText'} numberOfLines={large ? 4 : undefined} style={large && { textAlign: 'center' }}>
+                    {o.message}
+                  </ThemedText>
+                ) : null}
+              </View>
+              {large ? <View style={{ alignItems: 'center' }}>{o.content}</View> : o.content}
+              {row ? (
+                <View style={{ flexDirection: 'row', gap: large ? spacing.x3 : spacing.md }}>{actions.map((a) => button(a, { flex: 1 }))}</View>
+              ) : (
+                <>
+                  <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: spacing.md }}>
+                    {actions.filter((a) => a.variant !== 'ghost').map((a) => button(a))}
+                  </ScrollView>
+                  {actions.filter((a) => a.variant === 'ghost').map((a) => button(a))}
+                </>
+              )}
             </View>
-            {o.content}
-            {row ? (
-              <View style={{ flexDirection: 'row', gap: spacing.md }}>{actions.map((a) => button(a, { flex: 1 }))}</View>
-            ) : (
-              <>
-                <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: spacing.md }}>
-                  {actions.filter((a) => a.variant !== 'ghost').map((a) => button(a))}
-                </ScrollView>
-                {actions.filter((a) => a.variant === 'ghost').map((a) => button(a))}
-              </>
-            )}
           </View>
         ) : null}
       </Pressable>

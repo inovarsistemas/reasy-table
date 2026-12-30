@@ -171,7 +171,7 @@ describe('sugestão', () => {
 
   it('aceita, entra como item comum; recusada, não entra nada', async () => {
     await add();
-    expect(current()?.options.title).toBe('Que tal adicionar também?');
+    expect(current()?.options.title).toBe('Você gostaria de Batata para acompanhar?');
     await act(async () => settle(current()!.id, 'confirm'));
     expect(cart.get().lines).toMatchObject([{ productId: 7 }, { productId: 9, qty: 1, price: 12 }]);
     cart.clear();

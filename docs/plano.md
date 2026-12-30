@@ -58,7 +58,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
 - **Sugestão** (`suggestedProductId`): oferecida depois que o item entra no pedido, só se o sugerido estiver no cardápio. Aceita, entra com
-  uma unidade; com perguntas, abre a janela dela. O item sugerido não oferece outro, e editar um item também não.
+  uma unidade; com perguntas, abre a janela dela. Aparece numa
+  janela grande, com a foto no topo, a descrição, o preço e os botões Não e Sim. O item sugerido não oferece outro, e editar um item também não.
 - O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho, o
   primeiro dos três do topo, abre e mostra o número de itens; com um envio a confirmar, mostra "!".
 - Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e o X de fechar; itens em

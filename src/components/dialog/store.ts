@@ -16,6 +16,8 @@ export type DialogOptions = {
   message?: string;
   /** Entre o texto e os botões. */
   content?: ReactNode;
+  /** Imagem no topo, de ponta a ponta. Com ela, o diálogo fica grande e com o texto no centro. */
+  cover?: ReactNode;
   icon?: IconName;
   tone?: Tone;
   /** Uma ação ocupa a largura toda; duas ficam lado a lado (a primeira à esquerda); três ou mais, empilhadas; se não couberem, rolam, e as `ghost` ficam sempre à vista. */
@@ -86,6 +88,7 @@ export const dialog = {
     title: string;
     message?: string;
     content?: ReactNode;
+    cover?: ReactNode;
     confirmLabel: string;
     cancelLabel?: string;
     icon?: IconName;
@@ -96,6 +99,7 @@ export const dialog = {
       title: o.title,
       message: o.message,
       content: o.content,
+      cover: o.cover,
       icon: o.icon,
       tone: o.destructive ? 'danger' : 'brand',
       actions: [

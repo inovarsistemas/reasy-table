@@ -27,23 +27,27 @@ const ADVANCE_MS = 250;
 const NOTE_TITLE = 'Alguma observação?';
 
 /**
- * Produto com perguntas, numa janela por cima do cardápio: o produto à esquerda e, à direita, uma pergunta por passo. O
- * último passo é a observação; a quantidade muda no carrinho. No modo só cardápio não há o que responder: as perguntas aparecem todas.
+ * O produto numa janela por cima do cardápio: ele à esquerda e, à direita, uma pergunta por passo. O último passo é a
+ * observação; a quantidade muda no carrinho. Sem perguntas, fica só a observação, com a quantidade. No modo só cardápio
+ * não há o que responder: as perguntas aparecem todas. É uma View, e não um Modal, para o teclado empurrar a janela.
  */
-export function Produto({ product, line, suggested: fromSuggestion }: OpenProduct) {
+export function Produto({ product, line, suggested: fromSuggestion, asks }: OpenProduct) {
   const { colors, shadows } = useTheme();
   usePhotoPan(true);
   const menuOnly = useMenuOnly();
   const catalog = useProductQuery(product);
   const [picked, setPicked] = useState<ItemAnswer[]>(line?.answers ?? []);
-  const qty = line?.qty ?? 1;
+  const [qty, setQty] = useState(line?.qty ?? 1);
   const [note, setNote] = useState(line?.note ?? '');
   const [showErrors, setShowErrors] = useState(false);
   const [openStep, setStep] = useState(0);
   // Nome, preço e perguntas de agora: se o cardápio mudar com a janela aberta, ela acompanha.
-  const { name, price, originalPrice, groupName, questions = [] } = { ...product, ...catalog.data };
-  const suggested = useSuggestedProduct(line || fromSuggestion ? null : catalog.data?.suggestedProductId);
-  const observation = catalog.data?.observation?.trim();
+  const now = { ...product, ...catalog.data };
+  const { name, price, originalPrice, groupName, questions = [] } = now;
+  // Tem perguntas e elas ainda não chegaram: não dá para saber se falta responder algo.
+  const waiting = !!asks && catalog.data === undefined;
+  const suggested = useSuggestedProduct(line || fromSuggestion ? null : now.suggestedProductId);
+  const observation = now.observation?.trim();
   const answers = normalizeAnswers(questions, picked);
   const unit = price + answersPrice(answers);
 
@@ -126,7 +130,7 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
             >
               <View>
                 <ProductPhoto productId={product.id} iconSize={64} pan style={{ width: '100%', aspectRatio: 1.3 }} />
-                <NewBadge isNew={catalog.data?.isNew} />
+                <NewBadge isNew={now.isNew} />
               </View>
               <View style={{ gap: spacing.sm }}>
                 <ThemedText variant="dialogTitle" accessibilityRole="header">
@@ -137,7 +141,7 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
               {observation ? <ThemedText variant="bodySecondary">{observation}</ThemedText> : null}
             </ScrollView>
             <View style={{ flex: 1, borderLeftWidth: 1, borderLeftColor: colors.borderDefault }}>
-              {catalog.data === undefined ? (
+              {waiting ? (
                 <View style={{ flex: 1, padding: spacing.x4 }}>
                   <LoadState
                     label="Carregando opções…"
@@ -209,10 +213,10 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
                   <AddBar
                     leading={previous}
                     qty={qty}
+                    onChange={questions.length || waiting ? undefined : setQty}
                     unit={unit}
                     title={line ? 'Salvar' : 'Adicionar'}
-                    // Sem as perguntas não dá para saber se falta responder algo.
-                    disabled={catalog.data === undefined}
+                    disabled={waiting}
                     onAdd={add}
                   />
                 )}

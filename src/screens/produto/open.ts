@@ -24,7 +24,7 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 
-/** Abre a janela do produto por cima da tela da vez. Com perguntas, ela pergunta uma por passo. */
+/** Abre a janela do produto por cima da tela da vez. */
 export function openProduct(product: CatalogProduct, line?: Line, suggested?: boolean) {
   set({ product, line, suggested, asks: !!product.questions?.length });
 }

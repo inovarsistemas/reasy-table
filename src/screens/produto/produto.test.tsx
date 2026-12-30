@@ -105,11 +105,22 @@ it('respeita o limite da resposta e o da pergunta', async () => {
 
 it('usa o preço atual do cardápio e avisa enquanto as opções carregam', async () => {
   mockCatalog = {};
-  const view = await render(<Produto product={product} />);
+  const view = await render(<Produto product={product} asks />);
   expect(screen.getByText('Carregando opções…')).toBeTruthy();
   mockCatalog = { data: { ...product, price: 32, questions: [] } };
-  await view.rerender(<Produto product={product} />);
+  await view.rerender(<Produto product={product} asks />);
   expect(screen.getAllByText('R$ 32,00')).toHaveLength(2);
+});
+
+it('sem perguntas: a mesma janela, sem passos e com a quantidade', async () => {
+  mockCatalog = {};
+  await open();
+  expect(screen.queryByText(/^Passo/)).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText(/^Observação/), 'sem gelo');
+  await press('button', 'Aumentar quantidade');
+  await press('button', /^Adicionar/);
+  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2, note: 'sem gelo', asks: false, answers: [] }]);
+  expect(closed()).toBe(true);
 });
 
 it('uma pergunta por passo: não avança sem a obrigatória; no fim, vai para o pedido com os adicionais e a observação', async () => {

@@ -102,6 +102,7 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
           <TextField
             label="Busca"
             hideLabel
+            minimal
             value={query}
             onChangeText={setQuery}
             icon="pesquisar"

@@ -46,5 +46,5 @@ export function openUntil(hours: OpeningHour[], now: Date) {
   return open ? short(open.endTime) : null;
 }
 
-/** Se há o que mostrar em "Mais"; sem nada cadastrado, a opção não aparece no menu. */
+/** Se há o que mostrar em "Sobre"; sem nada cadastrado, a opção não aparece no menu. */
 export const hasInfo = (s: DeviceSettings | null | undefined) => !!s && (!!s.wifi || s.openingHours.length > 0);

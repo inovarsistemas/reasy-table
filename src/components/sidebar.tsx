@@ -13,16 +13,14 @@ import { Brand } from './brand';
 import { Icon } from './icon';
 import { LucideIcon } from './lucide';
 import { NavItem, type NavItemProps } from './nav-item';
-import { isDrawerRoute, SidebarScrim } from './order/drawer';
+import { isDrawerRoute, SIDEBAR_WIDTH, SidebarScrim } from './order/drawer';
 import { Logo } from './logo';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
-const SIDEBAR_WIDTH = 136;
-
 type Item = NavItemProps & { key: string };
 
-/** Menu lateral: Início e as categorias do restaurante (sem elas, só Cardápio) e Mais, com o número da mesa no pé. */
+/** Menu lateral: Início e as categorias do restaurante (sem elas, só Cardápio) e Sobre, com o número da mesa no pé. */
 export function Sidebar() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -77,7 +75,7 @@ export function Sidebar() {
       {/* Fora da rolagem: fica sempre à vista, logo acima da mesa. */}
       {more ? (
         <NavItem
-          label="Mais"
+          label="Sobre"
           icon={(color) => <LucideIcon name="ellipsis" size={24} color={color} />}
           on={place.pathname === '/mais'}
           open={() => router.dismissTo('/mais')}

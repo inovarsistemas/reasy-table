@@ -4,6 +4,7 @@ import { Animated, Text } from 'react-native';
 
 import { OrderDrawer } from './drawer';
 
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
   usePathname: () => '/revisar',

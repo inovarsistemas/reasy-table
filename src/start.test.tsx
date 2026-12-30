@@ -214,9 +214,9 @@ it('o Cardápio guarda o grupo ao trocar de aba, e o atalho do Início manda nel
 it('Mais abre pelo menu lateral', async () => {
   await open(READY);
   await go('/inicio');
-  await tab('Mais');
+  await tab('Sobre');
   expect(app.getPathname()).toBe('/mais');
-  expect(screen.getByRole('tab', { name: 'Mais' })).toBeSelected();
+  expect(screen.getByRole('tab', { name: 'Sobre' })).toBeSelected();
   await tab('Início');
   expect(app.getPathname()).toBe('/inicio');
 });

@@ -45,6 +45,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - No Cardápio a foto cobre o quadro e passeia pela parte cortada, para aparecer inteira: a mais alta, de baixo para cima e
   de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela. A foto
   das janelas de produto e da sugestão também.
+- No Cardápio os grupos da coluna vêm em sequência: rolar até o fim de um entra no próximo, e a marca na coluna acompanha.
+  Tocar num grupo pula para ele. Só o grupo da vez e os vizinhos carregam. Não passa de uma categoria para outra (Bebidas).
 - O Início é só dos banners do restaurante. Sem nenhum, mostra um convite com "Ver cardápio".
 
 ## Pedido: como o envio funciona
@@ -65,7 +67,7 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - **Sugestão** (`suggestedProductId`): oferecida depois que o item entra no pedido, só se o sugerido estiver no cardápio. Aceita, entra com
   uma unidade; com perguntas, abre a janela dela. Aparece numa
   janela grande, com a foto no topo (em movimento, como no Cardápio), a descrição, o preço e os botões Não e Sim. O item sugerido não oferece outro, e editar um item também não.
-- O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho, o
+- O carrinho abre pela direita, por cima da tela da vez, da borda até o menu lateral; tocar no menu lateral fecha. O botão de carrinho, o
   primeiro dos três do topo, abre e mostra o número de itens; com um envio a confirmar, mostra "!".
 - Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e o X de fechar; itens em
   cartões, com Editar e Remover; no rodapé, o total, "Adicionar mais itens" (vai para o Cardápio) e "Enviar pedido". O couvert artístico do
@@ -77,8 +79,8 @@ não tem).
 ## Comanda
 
 - O Reasy diz o modo do tablet (`docs/comanda-api.md`): mesa, comanda ou só cardápio. Sem a rota, o app segue só com a mesa.
-- No modo comanda, **Enviar pedido** e o botão **Conta** abrem a câmera para ler o QR da comanda. O envio mostra o número e pede
-  confirmação; o Reasy grava nela a mesa do tablet. A Conta mostra só o consumo dela.
+- No modo comanda, **Enviar pedido** e o botão **Conta** abrem a câmera para ler o QR da comanda. O envio sai assim que
+  a comanda é lida, sem confirmar o número; o Reasy grava nela a mesa do tablet. A Conta mostra só o consumo dela.
 - No modo só cardápio somem adicionar, carrinho, conta e garçom.
 - Os Ajustes do tablet mostram o modo que o Reasy informou.
 - Envio sem resposta: "Tentar de novo" repete a mesma comanda, sem ler outra.
@@ -111,7 +113,7 @@ não tem).
 - **Banners:** um por vez, em todo o espaço do Início abaixo do cabeçalho. Passam sozinhos a cada 8 segundos, ou arrastando. A imagem é
   cortada para preencher, sempre pela esquerda: num tablet 1920 × 1200 o espaço é de 1716 × 1092. A descrição do cadastro aparece
   por cima, no canto inferior esquerdo, e só com a imagem na tela: sem imagem, com erro ou indisponível, não. O toque abre o produto ou o grupo. O PDV só manda o id do produto e não tem rota para ele, então o app procura no cardápio. `available: false` mostra "Produto indisponível".
-- **Mais:** no pé do menu lateral, acima da mesa, com o horário de atendimento e o Wi-Fi; sem nenhum dos dois cadastrado, não aparece. O horário só
+- **Sobre:** no pé do menu lateral, acima da mesa, com o horário de atendimento e o Wi-Fi; sem nenhum dos dois cadastrado, não aparece. O horário só
   informa: o tablet funciona fora dele. O design tem também endereço e avaliação, que a API não manda.
 - **Categorias:** ficam no menu lateral, no lugar de "Cardápio", com nome inteiro e ícone (todos os do Lucide estão no app; desconhecido
   vira `utensils`). Tocar abre o primeiro grupo da categoria; a padrão tem também "Mais pedidos" e "Promoções", no começo, e abre no primeiro da lista. Não há "Todos": a busca é que vale para o cardápio inteiro. Grupo sem

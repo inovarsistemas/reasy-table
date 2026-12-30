@@ -1,6 +1,7 @@
 import { router, useFocusEffect, usePathname, type Href } from 'expo-router';
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { Animated, BackHandler, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
 
@@ -8,11 +9,12 @@ import { useTheme } from '@/theme';
 const ROUTES = ['/revisar', '/conta', '/garcom'];
 export const isDrawerRoute = (pathname: string) => ROUTES.includes(pathname);
 
-/** Quanto da tela inteira (com o menu lateral) o painel ocupa. */
-const SHARE = 0.8;
+/** Largura do menu lateral, sem a área segura. */
+export const SIDEBAR_WIDTH = 136;
 const MS = 240;
 
-export const useOrderDrawerWidth = () => Math.round(useWindowDimensions().width * SHARE);
+/** O painel vai da borda direita da tela até o menu lateral. */
+export const useOrderDrawerWidth = () => useWindowDimensions().width - SIDEBAR_WIDTH - useSafeAreaInsets().left;
 
 // 0 = fora da tela, 1 = aberto. Fica fora do componente porque o fundo escuro também cobre o menu lateral,
 // que é de outra parte da tela e precisa acompanhar.

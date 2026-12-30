@@ -10,19 +10,20 @@ import { usePhotoPan } from '@/components/photo-pan';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { categoryOf, useMenu } from '@/data/menu';
-import { useCategoriesQuery, useProductsQuery } from '@/data/queries';
+import { useCategoriesQuery, useSearchQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
 import { useDebounced } from '@/utils/use-debounced';
 
 import { GroupList, groupItems } from './group-list';
+import { GroupProducts } from './group-products';
 import { ProductCard } from './product-card';
 
 const GROUPS_WIDTH = 200;
 
-/** Lista de produtos de um grupo ou de uma busca. A próxima página de 100 carrega sozinha perto do fim. */
-function ProductList({ group, search }: { group: string; search: string }) {
+/** O que a busca achou. A próxima página de 100 carrega sozinha perto do fim. */
+function SearchResults({ search }: { search: string }) {
   const { colors } = useTheme();
-  const products = useProductsQuery(group || undefined, search);
+  const products = useSearchQuery(search);
   const items = products.data?.pages.flatMap((p) => p.data) ?? [];
 
   if (!products.data) {
@@ -57,7 +58,7 @@ function ProductList({ group, search }: { group: string; search: string }) {
       contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.x5 }}
       ListEmptyComponent={
         <ThemedText variant="bodySecondary" style={{ padding: spacing.md }}>
-          {search ? 'Nada encontrado. Confira o nome ou escolha um grupo ao lado.' : 'Nenhum produto neste grupo.'}
+          Nada encontrado. Confira o nome ou escolha um grupo ao lado.
         </ThemedText>
       }
       ListFooterComponent={
@@ -76,13 +77,14 @@ function ProductList({ group, search }: { group: string; search: string }) {
   );
 }
 
-/** Cardápio: grupos à esquerda e os produtos do grupo escolhido, um por linha. '' = o primeiro grupo. */
+/** Cardápio: grupos à esquerda e os produtos deles em sequência, um por linha. '' = o primeiro grupo. */
 export function Cardapio({ group, onPick }: { group: string; onPick: (group: string) => void }) {
   const { colors } = useTheme();
   const categories = useCategoriesQuery();
   const menu = useMenu();
   const data = categories.data;
-  const items = data ? groupItems(data, categoryOf(menu, group)) : [];
+  const category = categoryOf(menu, group);
+  const items = data ? groupItems(data, category) : [];
   // O grupo pode ter saído do cardápio (ou a promoção ter acabado) depois de escolhido: vai para o primeiro.
   const known = !data || items.some((i) => i.value === group) ? group : (items[0]?.value ?? '');
 
@@ -140,9 +142,10 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
         <View style={{ flex: 1 }}>
           {/* A busca vale para o cardápio inteiro, não só para o grupo aberto. */}
           {search ? (
-            <ProductList key="busca" group="" search={search} />
-          ) : known ? (
-            <ProductList key={known} group={known} search="" />
+            <SearchResults search={search} />
+          ) : items.length ? (
+            // Outra categoria é outra lista.
+            <GroupProducts key={category?.key} groups={items} selected={known} onReach={onPick} />
           ) : data ? (
             <ThemedText variant="bodySecondary" style={{ padding: spacing.x4 }}>
               Nenhum produto no cardápio.

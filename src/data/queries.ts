@@ -1,5 +1,5 @@
 /** Consultas ao PDV com React Query. */
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQueries, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { ApiError, NetworkError } from '@/api/errors';
@@ -130,13 +130,35 @@ export const TOP = 'top';
 /** `category` que traz os produtos em promoção hoje. */
 export const PROMO = 'promo';
 
-/** Produtos paginados (100 por página). A busca vai ao PDV, que ignora acento e maiúsculas. */
-export function useProductsQuery(category: string | undefined, search: string) {
+/**
+ * Os produtos de cada grupo, na ordem pedida. Só o grupo `at` e os vizinhos carregam; o que já chegou fica. Um grupo vem
+ * inteiro (100 por página), no mesmo formato das buscas, para `cachedProduct` achar o produto nos dois.
+ */
+export function useGroupsProducts(categories: string[], at: number) {
+  const { ready, run } = useAuthed();
+  return useQueries({
+    queries: categories.map((category, i) => ({
+      queryKey: queryKeys.products(category, ''),
+      queryFn: () =>
+        run(async (auth): Promise<InfiniteData<CatalogProducts, number>> => {
+          const pages: CatalogProducts[] = [];
+          do pages.push(await getProducts(auth, { category, page: pages.length + 1 }));
+          while (pages.length < pages[0].totalPages);
+          return { pages, pageParams: pages.map((_, n) => n + 1) };
+        }),
+      enabled: ready && i >= at - 1 && i <= at + 2,
+      staleTime: 5 * 60_000,
+    })),
+  });
+}
+
+/** Produtos achados na busca, paginados (100 por página). Quem busca é o PDV, que ignora acento e maiúsculas. */
+export function useSearchQuery(search: string) {
   const { ready, run } = useAuthed();
   return useInfiniteQuery({
-    queryKey: queryKeys.products(category, search),
+    queryKey: queryKeys.products(undefined, search),
     queryFn: ({ pageParam }) =>
-      run((auth) => getProducts(auth, { category, search: search || undefined, page: pageParam })),
+      run((auth) => getProducts(auth, { search, page: pageParam })),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
     enabled: ready,

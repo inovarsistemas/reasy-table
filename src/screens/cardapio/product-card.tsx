@@ -8,6 +8,9 @@ import { ThemedText } from '@/components/themed-text';
 import { openProduct } from '@/screens/produto/open';
 import { spacing } from '@/theme';
 
+/** Altura mínima, e a mais comum: só uma descrição de três linhas passa dela. */
+export const CARD_HEIGHT = 132;
+
 const label = (p: CatalogProduct) => `${p.name}, ${p.isNew ? 'novidade, ' : ''}${priceLabel(p)}`;
 
 /** Linha do Cardápio, na largura toda: foto, nome com a observação do cadastro embaixo e o preço à direita, na linha do nome. */
@@ -17,7 +20,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
     <Card
       onPress={() => openProduct(product)}
       accessibilityLabel={observation ? `${label(product)}, ${observation}` : label(product)}
-      style={{ minHeight: 132, flexDirection: 'row' }}
+      style={{ minHeight: CARD_HEIGHT, flexDirection: 'row' }}
     >
       <View style={{ width: 160 }}>
         <ProductPhoto productId={product.id} iconSize={32} pan style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />

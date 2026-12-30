@@ -8,6 +8,8 @@ import { Icon, type IconName } from './icon';
 const makeVariants = (colors: Colors) => ({
   primary: { bg: colors.action, pressed: colors.actionPressed, fg: colors.onAction, border: 'transparent' },
   secondary: { bg: colors.bgSurface, pressed: colors.brand50, fg: colors.brand700, border: colors.brand700 },
+  /** Cinza, para apoiar um destaque em laranja ao lado. */
+  neutral: { bg: colors.borderDefault, pressed: colors.ink300, fg: colors.ink900, border: 'transparent' },
   ghost: { bg: 'transparent', pressed: colors.bgMuted, fg: colors.ink900, border: 'transparent' },
   /** O ghost sobre fundo escuro. */
   ghostDark: { bg: 'transparent', pressed: colors.darkHover, fg: colors.onDark, border: 'transparent' },

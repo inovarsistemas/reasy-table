@@ -15,7 +15,7 @@ import { answersPrice, normalizeAnswers, questionError } from '@/utils/answers';
 import { brl } from '@/utils/format';
 
 import { closeProduct, type OpenProduct } from './open';
-import { AddBar, addToOrder, NoteField } from './parts';
+import { AddBar, addToOrder, NoteField, QuantityPicker } from './parts';
 import { QuestionOptions, QuestionTitle } from './question';
 import { Steps } from './steps';
 import { confirmAdded } from './suggestion';
@@ -24,12 +24,12 @@ import { confirmAdded } from './suggestion';
 const HEIGHT = 680;
 /** Tempo para ver a resposta marcada antes de ir para o próximo passo. */
 const ADVANCE_MS = 250;
-const NOTE_TITLE = 'Alguma observação?';
+const LAST_TITLE = 'Quantidade';
 
 /**
  * O produto numa janela por cima do cardápio: ele à esquerda e, à direita, uma pergunta por passo. O último passo é a
- * observação; sem perguntas, fica só ela. A quantidade muda no carrinho. No modo só cardápio não há o que responder: as
- * perguntas aparecem todas. É uma View, e não um Modal, para o teclado empurrar a janela.
+ * quantidade com a observação; sem perguntas, fica só ele. No modo só cardápio não há o que responder: as perguntas
+ * aparecem todas. É uma View, e não um Modal, para o teclado empurrar a janela.
  */
 export function Produto({ product, line, suggested: fromSuggestion, asks }: OpenProduct) {
   const { colors, shadows } = useTheme();
@@ -37,7 +37,7 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
   const menuOnly = useMenuOnly();
   const catalog = useProductQuery(product);
   const [picked, setPicked] = useState<ItemAnswer[]>(line?.answers ?? []);
-  const qty = line?.qty ?? 1;
+  const [qty, setQty] = useState(line?.qty ?? 1);
   const [note, setNote] = useState(line?.note ?? '');
   const [showErrors, setShowErrors] = useState(false);
   const [openStep, setStep] = useState(0);
@@ -158,7 +158,7 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
                     <View style={{ paddingHorizontal: spacing.x4, paddingTop: spacing.x4, paddingBottom: spacing.xl }}>
                       {questions.length ? (
                         <Steps
-                          titles={[...questions.map((q) => q.description), NOTE_TITLE]}
+                          titles={[...questions.map((q) => q.description), 'Quantidade e observação']}
                           step={step}
                           reach={missing < 0 ? questions.length : missing}
                           onStep={goTo}
@@ -168,7 +168,7 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
                         <QuestionTitle question={question} error={showErrors ? questionError(question, answers) : null} />
                       ) : (
                         <ThemedText variant="dialogTitle" accessibilityRole="header">
-                          {NOTE_TITLE}
+                          {LAST_TITLE}
                         </ThemedText>
                       )}
                     </View>
@@ -190,7 +190,10 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
                     ) : question ? (
                       <QuestionOptions question={question} answers={answers} onChange={setPicked} onChosen={advance} />
                     ) : (
-                      <NoteField value={note} onChange={setNote} />
+                      <View style={{ gap: spacing.x4 }}>
+                        <QuantityPicker value={qty} onChange={setQty} />
+                        <NoteField value={note} onChange={setNote} />
+                      </View>
                     )}
                   </ScrollView>
                 </>

@@ -74,15 +74,17 @@ it('mostra a observação do cadastro', async () => {
   expect(screen.getByText('Pão brioche e queijo')).toBeTruthy();
 });
 
-it('soma os adicionais no total, e a quantidade fica para o carrinho', async () => {
+it('soma os adicionais e multiplica pela quantidade, que fica no último passo', async () => {
   await render(<Produto product={product} />);
   await answerFirst();
   await press('button', 'Aumentar Bacon');
   await press('checkbox', /^Ovo/);
   expect(screen.getByText('R$ 38,00')).toBeTruthy();
-  await press('button', 'Avançar');
-  expect(screen.getByRole('button', { name: /^Adicionar/ })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Aumentar quantidade' })).toBeNull();
+  await press('button', 'Avançar');
+  expect(screen.getByRole('button', { name: 'Diminuir quantidade' })).toBeDisabled();
+  await press('button', 'Aumentar quantidade');
+  expect(screen.getByText('R$ 76,00')).toBeTruthy();
 });
 
 it('escolha única obrigatória troca de resposta e não fica vazia', async () => {
@@ -117,8 +119,9 @@ it('sem perguntas: a mesma janela, sem passos', async () => {
   await open();
   expect(screen.queryByText(/^Passo/)).toBeNull();
   await fireEvent.changeText(screen.getByLabelText(/^Observação/), 'sem gelo');
+  await press('button', 'Aumentar quantidade');
   await press('button', /^Adicionar/);
-  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 1, note: 'sem gelo', asks: false, answers: [] }]);
+  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2, note: 'sem gelo', asks: false, answers: [] }]);
   expect(closed()).toBe(true);
 });
 
@@ -157,8 +160,9 @@ it('editar abre com as escolhas do item e salva nele', async () => {
   await press('radio', 'Bem passada');
   await screen.findByText('Passo 2 de 3');
   await press('button', 'Avançar');
+  await press('button', 'Aumentar quantidade');
   await press('button', /^Salvar/);
-  expect(cart.get().lines).toMatchObject([{ qty: 2, note: 'sem sal', answers: [{ answerId: 11 }] }]);
+  expect(cart.get().lines).toMatchObject([{ qty: 3, note: 'sem sal', answers: [{ answerId: 11 }] }]);
   expect(toasted).not.toHaveBeenCalled();
 });
 

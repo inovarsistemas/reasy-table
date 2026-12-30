@@ -9,8 +9,51 @@ import { dialog } from '@/components/dialog';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { useMenuOnly } from '@/data/queries';
-import { spacing } from '@/theme';
+import { controlHeight, radius, spacing, useTheme } from '@/theme';
 import { brl } from '@/utils/format';
+
+const round = { width: controlHeight.lg, borderRadius: radius.full };
+
+/** Quantas unidades, em círculos: a quantidade em destaque entre o − e o +. */
+export function QuantityPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.x5 }}>
+      <Button
+        variant="neutral"
+        size="lg"
+        icon="menos"
+        accessibilityLabel="Diminuir quantidade"
+        disabled={value <= 1}
+        onPress={() => onChange(value - 1)}
+        style={round}
+      />
+      <View
+        style={{
+          width: 76,
+          height: 76,
+          borderRadius: radius.full,
+          backgroundColor: colors.action,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <ThemedText variant="tileNumber" accessibilityLiveRegion="polite" style={{ color: colors.onAction }}>
+          {value}
+        </ThemedText>
+      </View>
+      <Button
+        variant="neutral"
+        size="lg"
+        icon="adicionar"
+        accessibilityLabel="Aumentar quantidade"
+        disabled={value >= LIMITS.quantityMax}
+        onPress={() => onChange(value + 1)}
+        style={round}
+      />
+    </View>
+  );
+}
 
 export function NoteField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -40,7 +83,7 @@ export function addToOrder(line: LineInput) {
   return false;
 }
 
-/** O botão que põe no pedido, com o total do item. A quantidade muda no carrinho. */
+/** O botão que põe no pedido, com o total do item. */
 export function AddBar({
   leading,
   total,

@@ -6,6 +6,7 @@ import type { ItemAnswer } from '@/api/types';
 import { Button } from '@/components/button';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
+import { usePhotoPan } from '@/components/photo-pan';
 import { NewBadge, Price } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { useMenuOnly, useProductQuery, useSuggestedProduct } from '@/data/queries';
@@ -31,6 +32,7 @@ const NOTE_TITLE = 'Alguma observação?';
  */
 export function Produto({ product, line, suggested: fromSuggestion }: OpenProduct) {
   const { colors, shadows } = useTheme();
+  usePhotoPan(true);
   const menuOnly = useMenuOnly();
   const catalog = useProductQuery(product);
   const [picked, setPicked] = useState<ItemAnswer[]>(line?.answers ?? []);
@@ -123,7 +125,7 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
               contentContainerStyle={{ padding: spacing.x4, gap: spacing.x3 }}
             >
               <View>
-                <ProductPhoto productId={product.id} iconSize={64} style={{ width: '100%', aspectRatio: 1.3 }} />
+                <ProductPhoto productId={product.id} iconSize={64} pan style={{ width: '100%', aspectRatio: 1.3 }} />
                 <NewBadge isNew={catalog.data?.isNew} />
               </View>
               <View style={{ gap: spacing.sm }}>

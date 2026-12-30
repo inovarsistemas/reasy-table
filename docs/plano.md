@@ -42,7 +42,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
   responder já vai para o próximo. O último passo é a observação; a quantidade muda no carrinho. Só fecha no X,
   para um toque fora não perder as respostas. No modo só cardápio as perguntas aparecem todas.
 - No Cardápio a foto cobre o quadro e passeia pela parte cortada, para aparecer inteira: a mais alta, de baixo para cima e
-  de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela.
+  de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela. A foto
+  das janelas de produto e da sugestão também.
 - O Início é só dos banners do restaurante. Sem nenhum, mostra um convite com "Ver cardápio".
 
 ## Pedido: como o envio funciona

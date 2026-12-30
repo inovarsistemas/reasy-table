@@ -4,6 +4,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/button';
 import { ProductPhoto } from '@/components/catalog-photo';
+import { usePhotoPan } from '@/components/photo-pan';
 import { NewBadge, Price } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { useMenuOnly, useProductQuery, useSuggestedProduct } from '@/data/queries';
@@ -22,6 +23,7 @@ const HEIGHT = 460;
  */
 export function ProductDialog({ product, line }: OpenProduct) {
   const { colors, shadows } = useTheme();
+  usePhotoPan(true);
   const [qty, setQty] = useState(line?.qty ?? 1);
   const [note, setNote] = useState(line?.note ?? '');
   const menuOnly = useMenuOnly();
@@ -87,7 +89,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
           }}
         >
           <View style={{ width: '40%' }}>
-            <ProductPhoto productId={product.id} iconSize={64} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
+            <ProductPhoto productId={product.id} iconSize={64} pan style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
             <NewBadge isNew={(fresh ?? product).isNew} />
           </View>
           <View style={{ flex: 1 }}>

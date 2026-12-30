@@ -100,7 +100,6 @@ const open = async (state: State) => {
     },
     '(cardapio)/(abas)/cardapio': CardapioRoute,
     '(cardapio)/(abas)/mais': page('mais'),
-    '(cardapio)/produto/[codigo]': page('produto'),
     '(cardapio)/revisar': page('revisar'),
     '(cardapio)/conta': page('conta'),
     '(cardapio)/garcom': page('garcom'),
@@ -161,29 +160,18 @@ const tab = async (name: string) => {
   await act(async () => fireEvent.press(screen.getByRole('tab', { name })));
   await settle();
 };
-const back = async () => {
-  await act(async () => router.back());
-  await settle();
-};
 const burger = { id: 7, name: 'Burger', price: 30, groupName: 'Burgers' };
 const question = { id: 1, description: 'Ponto', required: true, min: 1, max: 1, answers: [] };
 
-it('o produto com perguntas abre por cima do cardápio; voltar e o menu lateral fecham sem empilhar', async () => {
+it('o produto com perguntas abre numa janela por cima do cardápio, sem trocar de tela', async () => {
   await open(READY);
   await go('/inicio');
   await tab('Cardápio');
-  expect(app.getPathname()).toBe('/cardapio');
   await act(async () => openProduct({ ...burger, questions: [question] }));
-  await settle();
-  expect(app.getPathname()).toBe('/produto/7');
-  await back();
   expect(app.getPathname()).toBe('/cardapio');
-  await act(async () => openProduct({ ...burger, questions: [question] }));
-  await settle();
-  await tab('Início');
-  expect(app.getPathname()).toBe('/inicio');
-  await tab('Cardápio');
-  expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByText('Burger')).toBeTruthy();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fechar' })));
+  expect(screen.queryByText('Burger')).toBeNull();
 });
 
 it('o produto sem perguntas abre numa janela, que fecha sozinha se o aparelho é revogado', async () => {

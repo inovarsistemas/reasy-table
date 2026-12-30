@@ -30,7 +30,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
   const suggested = useSuggestedProduct(line ? null : (fresh ?? product).suggestedProductId);
   const observation = fresh?.observation?.trim();
 
-  // O produto ganhou perguntas no PDV depois que o cardápio carregou: segue na tela que sabe perguntar.
+  // O produto ganhou perguntas no PDV depois que o cardápio carregou: segue na janela que sabe perguntar.
   useEffect(() => {
     if (fresh?.questions?.length) openProduct(fresh, line);
   }, [fresh, line]);
@@ -57,11 +57,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
       closeProduct();
       return true;
     });
-    return () => {
-      back.remove();
-      // Saiu do cardápio com a janela aberta (a sessão caiu, a mesa mudou): não reabre na volta.
-      closeProduct();
-    };
+    return () => back.remove();
   }, []);
 
   return (

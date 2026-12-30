@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { HEADER_HEIGHT } from '@/components/brand';
@@ -8,7 +8,7 @@ import { spacing, useTheme } from '@/theme';
 import { TopActions } from './top-actions';
 
 /** O topo de todas as telas do cardápio, escuro e emendado no menu lateral, que leva a logo no canto: `children` à esquerda e os botões, sempre no mesmo lugar. */
-export function TopBar({ children, ...actions }: { children?: ReactNode } & ComponentProps<typeof TopActions>) {
+export function TopBar({ children }: { children?: ReactNode }) {
   const { colors } = useTheme();
   const menuOnly = useMenuOnly();
   return (
@@ -27,7 +27,7 @@ export function TopBar({ children, ...actions }: { children?: ReactNode } & Comp
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xl }}>
         {children}
       </View>
-      <TopActions {...actions} />
+      <TopActions />
     </View>
   );
 }

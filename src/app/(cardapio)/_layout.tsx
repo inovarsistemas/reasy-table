@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { OfflineBanner } from '@/components/offline-banner';
 import { Sidebar } from '@/components/sidebar';
+import { Produto } from '@/screens/produto';
 import { ProductDialog } from '@/screens/produto/dialog';
-import { useProductDialog } from '@/screens/produto/open';
+import { closeProduct, useProductDialog } from '@/screens/produto/open';
 import { useTheme } from '@/theme';
 
 const drawer = {
@@ -17,6 +19,9 @@ const drawer = {
 export default function CardapioLayout() {
   const { colors } = useTheme();
   const open = useProductDialog();
+  const Window = open?.asks ? Produto : ProductDialog;
+  // Saiu do cardápio com a janela aberta (a sessão caiu, a mesa mudou): não reabre na volta.
+  useEffect(() => closeProduct, []);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
       <View
@@ -37,7 +42,7 @@ export default function CardapioLayout() {
           </View>
         </View>
       </View>
-      {open ? <ProductDialog key={`${open.product.id}:${open.line?.id ?? ''}`} {...open} /> : null}
+      {open ? <Window key={`${open.product.id}:${open.line?.id ?? ''}`} {...open} /> : null}
     </View>
   );
 }

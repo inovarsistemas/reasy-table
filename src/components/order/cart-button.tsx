@@ -9,7 +9,7 @@ import { openDrawer } from './drawer';
 import { HeaderAction } from './header-action';
 
 /** Abre o carrinho, com o número de itens no canto do ícone. */
-export function CartButton({ onPress = () => openDrawer('/revisar') }: { onPress?: () => void }) {
+export function CartButton() {
   const { colors } = useTheme();
   const { count, total, locked } = useCart();
   return (
@@ -17,7 +17,7 @@ export function CartButton({ onPress = () => openDrawer('/revisar') }: { onPress
       icon="shopping-cart"
       lines={['Carrinho', 'de compras']}
       accessibilityLabel={`Carrinho de compras, ${itemsLabel(count)}, ${brl(total)}${locked ? ', envio não confirmado' : ''}`}
-      onPress={onPress}
+      onPress={() => openDrawer('/revisar')}
       badge={
         count ? (
           <View

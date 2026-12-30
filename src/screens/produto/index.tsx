@@ -1,44 +1,33 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useEffect, useState } from 'react';
+import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import type { ItemAnswer } from '@/api/types';
-import { cart } from '@/cart/store';
+import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
-import { TopBar } from '@/components/order/top-bar';
 import { NewBadge, Price } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { useMenuOnly, useProductQuery, useSuggestedProduct } from '@/data/queries';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 import { answersPrice, normalizeAnswers, questionError } from '@/utils/answers';
 import { brl } from '@/utils/format';
 
+import { closeProduct, type OpenProduct } from './open';
 import { AddBar, addToOrder, NoteField } from './parts';
-import { QuestionCard } from './question-card';
-import { Steps } from './steps';
+import { QuestionOptions, QuestionTitle } from './question';
 import { offerSuggestion } from './suggestion';
 
+/** Igual em todos os passos, para a janela não mudar de tamanho. Só encolhe se não couber (teclado aberto). */
+const HEIGHT = 680;
+
 /**
- * Produto com perguntas: foto e preço à esquerda; à direita, uma pergunta por passo. A observação e a quantidade ficam no
- * último. No modo só cardápio não há o que responder: as perguntas aparecem todas.
+ * Produto com perguntas, numa janela por cima do cardápio: o produto à esquerda e, à direita, uma pergunta por passo. O
+ * último passo é a observação, com a quantidade. No modo só cardápio não há o que responder: as perguntas aparecem todas.
  */
-export function Produto({
-  product,
-  lineId,
-  fromSuggestion,
-}: {
-  product: { id: number; name: string; price: number; originalPrice?: number | null; groupName: string };
-  /** Item do pedido em edição. */
-  lineId?: string;
-  /** Veio de uma sugestão: não oferece outra em seguida. */
-  fromSuggestion?: boolean;
-}) {
-  const { colors } = useTheme();
-  const [line] = useState(() => cart.get().lines.find((l) => l.id === lineId));
+export function Produto({ product, line, suggested: fromSuggestion }: OpenProduct) {
+  const { colors, shadows } = useTheme();
   const menuOnly = useMenuOnly();
   const catalog = useProductQuery(product);
   const [picked, setPicked] = useState<ItemAnswer[]>(line?.answers ?? []);
@@ -46,24 +35,25 @@ export function Produto({
   const [note, setNote] = useState(line?.note ?? '');
   const [showErrors, setShowErrors] = useState(false);
   const [openStep, setStep] = useState(0);
-  // Nome, preço e perguntas de agora: se o cardápio mudar com a tela aberta, ela acompanha.
+  // Nome, preço e perguntas de agora: se o cardápio mudar com a janela aberta, ela acompanha.
   const { name, price, originalPrice, groupName, questions = [] } = { ...product, ...catalog.data };
   const suggested = useSuggestedProduct(line || fromSuggestion ? null : catalog.data?.suggestedProductId);
   const observation = catalog.data?.observation?.trim();
   const answers = normalizeAnswers(questions, picked);
-  // O cardápio pode mudar com a tela aberta e ficar com menos perguntas.
-  const step = Math.min(openStep, Math.max(0, questions.length - 1));
-  const steps = !menuOnly && questions.length > 1;
-  const last = !steps || step === questions.length - 1;
-  const missing = questions.findIndex((q) => questionError(q, answers));
+  const unit = price + answersPrice(answers);
+
+  // O cardápio pode mudar com a janela aberta e ficar com menos perguntas.
+  const step = Math.min(openStep, questions.length);
+  const question = menuOnly ? undefined : questions[step];
   const goTo = (i: number) => {
     setShowErrors(false);
     setStep(i);
   };
-  const next = () => (questionError(questions[step], answers) ? setShowErrors(true) : goTo(step + 1));
+  const next = () => (question && questionError(question, answers) ? setShowErrors(true) : goTo(step + 1));
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/cardapio'));
   const add = () => {
+    // Só acontece se o cardápio mudou no caminho: os passos já conferem cada pergunta.
+    const missing = questions.findIndex((q) => questionError(q, answers));
     if (missing >= 0) {
       setStep(missing);
       setShowErrors(true);
@@ -81,105 +71,148 @@ export function Produto({
       asks: questions.length > 0,
     });
     if (!ok) return;
-    back();
+    closeProduct();
     if (!line) void offerSuggestion(suggested);
   };
 
-  const unit = price + answersPrice(answers);
+  // O voltar do Android desfaz um passo; no primeiro, fecha.
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (step > 0) {
+        setShowErrors(false);
+        setStep(step - 1);
+      } else closeProduct();
+      return true;
+    });
+    return () => back.remove();
+  }, [step]);
+
   const previous =
-    steps && step > 0 ? (
-      <Button size="lg" variant="secondary" icon="chevron-left" title="Anterior" onPress={() => goTo(step - 1)} />
-    ) : null;
+    step > 0 ? <Button size="lg" variant="secondary" icon="chevron-left" title="Anterior" onPress={() => goTo(step - 1)} /> : null;
+  const count = questions.length ? <Badge tone="neutral" label={`${step + 1} de ${questions.length + 1}`} /> : null;
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
-      {/* Editando, o carrinho está logo atrás: voltar, em vez de abrir outro por cima. */}
-      <TopBar onCart={line ? back : undefined}>
-        <Button variant="ghostDark" icon="chevron-left" title="Voltar" onPress={back} />
-      </TopBar>
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-        <ScrollView
-          style={{ flexGrow: 0, flexShrink: 0, width: '40%', backgroundColor: colors.bgSurface }}
-          contentContainerStyle={{ padding: spacing.x5, gap: spacing.x3 }}
-        >
-          <View>
-            <ProductPhoto productId={product.id} iconSize={72} style={{ width: '100%', aspectRatio: 1.44 }} />
-            <NewBadge isNew={catalog.data?.isNew} />
-          </View>
-          <View style={{ gap: spacing.sm }}>
-            <ThemedText variant="pageTitle" accessibilityRole="header">
-              {name}
-            </ThemedText>
-            <Price variant="productPrice" oldVariant="body" value={price} old={originalPrice} />
-          </View>
-          {observation ? <ThemedText variant="bodySecondary">{observation}</ThemedText> : null}
-        </ScrollView>
-        <View style={{ flex: 1, borderLeftWidth: 1, borderLeftColor: colors.borderDefault }}>
-          <KeyboardAwareScrollView
-            // Cada passo começa do topo.
-            key={step}
-            bottomOffset={spacing.x5}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ paddingHorizontal: spacing.x5, paddingVertical: spacing.x4, gap: spacing.xxl }}
-          >
-            {catalog.data === undefined ? (
-              <LoadState
-                label="Carregando opções…"
-                message="As opções não carregaram."
-                error={catalog.error}
-                retrying={catalog.isFetching}
-                onRetry={() => void catalog.refetch()}
-              />
-            ) : (
-              <>
-                {steps ? (
-                  <Steps questions={questions} step={step} reach={missing < 0 ? questions.length - 1 : missing} onStep={goTo} />
-                ) : null}
-                {(steps ? [questions[step]] : questions).map((q) => (
-                  <QuestionCard
-                    key={q.id}
-                    question={q}
-                    answers={answers}
-                    onChange={setPicked}
-                    error={showErrors ? questionError(q, answers) : null}
-                  />
-                ))}
-              </>
-            )}
-            {menuOnly || !last ? null : (
-              <Card style={{ paddingHorizontal: spacing.x4, paddingVertical: spacing.x3 }}>
-                <NoteField value={note} onChange={setNote} />
-              </Card>
-            )}
-          </KeyboardAwareScrollView>
+    // Tocar fora não fecha: um toque sem querer perderia as respostas.
+    <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}>
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.x3 }}
+      >
+        <View style={{ width: '100%', maxWidth: 1140, height: HEIGHT, flexShrink: 1, flexDirection: 'row', gap: spacing.xl }}>
           <View
             style={{
-              paddingHorizontal: spacing.x5,
-              paddingVertical: spacing.xxl,
-              backgroundColor: colors.bgSurface,
-              borderTopWidth: 1,
-              borderTopColor: colors.borderDefault,
+              flex: 1,
+              flexDirection: 'row',
+              overflow: 'hidden',
+              backgroundColor: colors.bgPage,
+              borderRadius: radius.lg,
+              borderCurve: 'continuous',
+              boxShadow: shadows.raised,
             }}
           >
-            {last ? (
-              <AddBar
-                leading={previous}
-                qty={qty}
-                onChange={setQty}
-                unit={unit}
-                title={line ? 'Salvar' : 'Adicionar'}
-                // Sem as perguntas não dá para saber se falta responder algo.
-                disabled={catalog.data === undefined}
-                onAdd={add}
-              />
-            ) : (
-              <View style={{ flexDirection: 'row', gap: spacing.x3 }}>
-                {previous}
-                <Button size="lg" title="Continuar" trailing={brl(unit * qty)} onPress={next} style={{ flex: 1 }} />
+            <ScrollView
+              style={{ flexGrow: 0, flexShrink: 0, width: '32%', backgroundColor: colors.bgSurface }}
+              contentContainerStyle={{ padding: spacing.x4, gap: spacing.x3 }}
+            >
+              <View>
+                <ProductPhoto productId={product.id} iconSize={64} style={{ width: '100%', aspectRatio: 1.3 }} />
+                <NewBadge isNew={catalog.data?.isNew} />
               </View>
-            )}
+              <View style={{ gap: spacing.sm }}>
+                <ThemedText variant="dialogTitle" accessibilityRole="header">
+                  {name}
+                </ThemedText>
+                <Price variant="productPrice" oldVariant="body" value={price} old={originalPrice} />
+              </View>
+              {observation ? <ThemedText variant="bodySecondary">{observation}</ThemedText> : null}
+            </ScrollView>
+            <View style={{ flex: 1, borderLeftWidth: 1, borderLeftColor: colors.borderDefault }}>
+              {catalog.data === undefined ? (
+                <View style={{ flex: 1, padding: spacing.x4 }}>
+                  <LoadState
+                    label="Carregando opções…"
+                    message="As opções não carregaram."
+                    error={catalog.error}
+                    retrying={catalog.isFetching}
+                    onRetry={() => void catalog.refetch()}
+                  />
+                </View>
+              ) : (
+                <>
+                  {/* Fora da rolagem: a pergunta continua à vista com muitas opções. */}
+                  {menuOnly ? null : (
+                    <View style={{ paddingHorizontal: spacing.x4, paddingTop: spacing.x4, paddingBottom: spacing.xl }}>
+                      {question ? (
+                        <QuestionTitle question={question} error={showErrors ? questionError(question, answers) : null} trailing={count} />
+                      ) : (
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl }}>
+                          <ThemedText variant="dialogTitle" accessibilityRole="header" style={{ flex: 1 }}>
+                            Alguma observação?
+                          </ThemedText>
+                          {count}
+                        </View>
+                      )}
+                    </View>
+                  )}
+                  <ScrollView
+                    // Cada passo começa do topo.
+                    key={step}
+                    keyboardShouldPersistTaps="handled"
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{ paddingHorizontal: spacing.x4, paddingBottom: spacing.x4, gap: spacing.x3 }}
+                  >
+                    {menuOnly ? (
+                      questions.map((q) => (
+                        <View key={q.id} style={{ paddingTop: spacing.x4, gap: spacing.xl }}>
+                          <QuestionTitle question={q} />
+                          <QuestionOptions question={q} answers={answers} onChange={setPicked} />
+                        </View>
+                      ))
+                    ) : question ? (
+                      <QuestionOptions question={question} answers={answers} onChange={setPicked} />
+                    ) : (
+                      <NoteField value={note} onChange={setNote} />
+                    )}
+                  </ScrollView>
+                </>
+              )}
+              <View
+                style={{
+                  paddingHorizontal: spacing.x4,
+                  paddingVertical: spacing.xxl,
+                  backgroundColor: colors.bgSurface,
+                  borderTopWidth: 1,
+                  borderTopColor: colors.borderDefault,
+                }}
+              >
+                {question ? (
+                  <View style={{ flexDirection: 'row', gap: spacing.x3 }}>
+                    {previous}
+                    <Button size="lg" title="Avançar" trailing={brl(unit * qty)} onPress={next} style={{ flex: 1 }} />
+                  </View>
+                ) : (
+                  <AddBar
+                    leading={previous}
+                    qty={qty}
+                    onChange={setQty}
+                    unit={unit}
+                    title={line ? 'Salvar' : 'Adicionar'}
+                    // Sem as perguntas não dá para saber se falta responder algo.
+                    disabled={catalog.data === undefined}
+                    onAdd={add}
+                  />
+                )}
+              </View>
+            </View>
           </View>
+          <Button
+            variant="surface"
+            icon="fechar"
+            accessibilityLabel="Fechar"
+            onPress={closeProduct}
+            style={{ borderRadius: radius.full }}
+          />
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </View>
   );
 }

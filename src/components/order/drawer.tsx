@@ -18,7 +18,7 @@ export const useOrderDrawerWidth = () => Math.round(useWindowDimensions().width 
 // que é de outra parte da tela e precisa acompanhar.
 const progress = new Animated.Value(0);
 let closing = false;
-// Do carrinho dá para editar um item e, na tela do produto, abrir a conta: o painel de baixo continua montado.
+// Com um painel aberto por cima de outro, o de baixo continua montado.
 let mounted = 0;
 let openedAt = 0;
 
@@ -78,7 +78,7 @@ export function OrderDrawer({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Só com o painel na frente: editando um item, o voltar é da tela do produto.
+  // Só com o painel na frente: editando um item, o voltar é da janela do produto.
   useFocusEffect(
     useCallback(() => {
       const back = BackHandler.addEventListener('hardwareBackPress', () => {

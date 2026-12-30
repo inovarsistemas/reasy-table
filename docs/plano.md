@@ -36,9 +36,10 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
   Início limpa a busca.
 - Sem "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
   catálogo (observação do cadastro): três linhas no Cardápio, duas no carrinho, inteira na
-  tela do produto.
-- Produto com perguntas: uma por passo, cada uma num cartão, com o progresso em cima. Sem a obrigatória não continua. A
-  observação e a quantidade ficam no último passo. Com uma pergunta só, ou no modo só cardápio, não há passos.
+  janela do produto.
+- Produto com perguntas: numa janela por cima do cardápio, com o produto à esquerda e uma pergunta por passo à direita ("1 de 3"),
+  cada resposta num cartão. Sem a obrigatória não avança. O último passo é a observação, com a quantidade. Só fecha no X,
+  para um toque fora não perder as respostas. No modo só cardápio as perguntas aparecem todas.
 - No Cardápio a foto cobre o quadro e passeia pela parte cortada, para aparecer inteira: a mais alta, de baixo para cima e
   de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela.
 - O Início é só dos banners do restaurante. Sem nenhum, mostra um convite com "Ver cardápio".
@@ -57,7 +58,7 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
 - **Sugestão** (`suggestedProductId`): oferecida depois que o item entra no pedido, só se o sugerido estiver no cardápio. Aceita, entra com
-  uma unidade; com perguntas, abre a tela dela. O item sugerido não oferece outro, e editar um item também não.
+  uma unidade; com perguntas, abre a janela dela. O item sugerido não oferece outro, e editar um item também não.
 - O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho, o
   primeiro dos três do topo, abre e mostra o número de itens; com um envio a confirmar, mostra "!".
 - Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e o X de fechar; itens em

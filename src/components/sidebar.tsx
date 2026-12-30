@@ -33,8 +33,7 @@ export function Sidebar() {
   if ((pathname !== place.pathname || grupo !== place.grupo) && !isDrawerRoute(pathname)) setPlace({ pathname, grupo });
   const menu = useMenu();
   const more = hasInfo(useDeviceSettingsQuery().data);
-  const inMenu = place.pathname === '/cardapio' || place.pathname.startsWith('/produto/');
-  // O produto aberto leva o grupo dele, então marca a categoria certa também.
+  const inMenu = place.pathname === '/cardapio';
   const current = categoryOf(menu, place.grupo);
   // As abas fecham o que estiver aberto por cima.
   const items: Item[] = [

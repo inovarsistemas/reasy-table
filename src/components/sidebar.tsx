@@ -26,7 +26,7 @@ type Item = { key: string; label: string; icon: (color: string) => ReactNode; on
 
 function NavItem({ label, icon, on, open }: Omit<Item, 'key'>) {
   const { colors, textStyles } = useTheme();
-  const color = on ? colors.bgDark : colors.onDarkSecondary;
+  const color = colors.onAction;
   return (
     <Pressable
       accessibilityRole="tab"

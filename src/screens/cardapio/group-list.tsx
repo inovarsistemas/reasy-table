@@ -36,7 +36,7 @@ export function GroupList({
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.lg }}>
       {items.map(({ value, label }) => (
-        <NavItem key={value} label={label} on={value === selected} open={() => onPick(value)} wordMax={13} />
+        <NavItem key={value} label={label} on={value === selected} open={() => onPick(value)} wordMax={16} />
       ))}
     </ScrollView>
   );

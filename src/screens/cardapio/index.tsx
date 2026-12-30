@@ -16,7 +16,7 @@ import { useDebounced } from '@/utils/use-debounced';
 import { GroupList, groupItems } from './group-list';
 import { ProductCard } from './product-card';
 
-const GROUPS_WIDTH = 168;
+const GROUPS_WIDTH = 200;
 
 /** Lista de produtos de um grupo ou de uma busca. A próxima página de 100 carrega sozinha perto do fim. */
 function ProductList({ group, search }: { group: string; search: string }) {

@@ -27,7 +27,7 @@ export function NavItem({ label, icon, on, open, wordMax = 10 }: NavItemProps) {
       onPress={open}
       style={({ pressed }) => ({
         minHeight: icon ? 76 : 56,
-        paddingVertical: spacing.sm,
+        padding: spacing.sm,
         // A mesma distância da borda que o quadro da mesa.
         marginHorizontal: spacing.lg,
         borderRadius: radius.lg,

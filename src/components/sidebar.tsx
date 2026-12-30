@@ -14,6 +14,7 @@ import { Brand } from './brand';
 import { Icon } from './icon';
 import { LucideIcon } from './lucide';
 import { isDrawerRoute, SidebarScrim } from './order/drawer';
+import { Logo } from './logo';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
@@ -129,6 +130,9 @@ export function Sidebar() {
           {tableNumber}
         </ThemedText>
       </SettingsHold>
+      <View style={{ alignItems: 'center', paddingTop: spacing.xs, paddingBottom: spacing.x3 }}>
+        <Logo height={20} />
+      </View>
       <SidebarScrim />
     </View>
   );

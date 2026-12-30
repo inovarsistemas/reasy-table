@@ -14,9 +14,15 @@ function Cover({ productId }: { productId: number }) {
   return <ProductPhoto productId={productId} iconSize={72} pan style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />;
 }
 
-/** Oferece o produto sugerido depois que outro entrou no pedido. Aceito, entra como item comum; com perguntas, abre a janela dele. */
-export async function offerSuggestion(product: CatalogProduct | null | undefined) {
-  if (!product) return;
+const added = (...names: string[]) =>
+  toast.success(`${names.length > 1 ? 'Adicionados' : 'Adicionado'} ao carrinho: ${names.join(' e ')}`);
+
+/**
+ * Depois que um produto entrou no pedido: avisa e, antes, oferece o sugerido, se houver. O aviso espera a resposta, porque
+ * ficaria atrás da janela. Aceito, o sugerido entra como item comum; com perguntas, abre a janela dele.
+ */
+export async function confirmAdded(name: string, product: CatalogProduct | null | undefined) {
+  if (!product) return added(name);
   const yes = await dialog.confirm({
     title: `Você gostaria de ${product.name} para acompanhar?`,
     message: product.observation?.trim() || undefined,
@@ -25,10 +31,12 @@ export async function offerSuggestion(product: CatalogProduct | null | undefined
     cancelLabel: 'Não',
     confirmLabel: 'Sim',
   });
-  if (!yes) return;
-  if (product.questions?.length) return openProduct(product, undefined, true);
-  const { id: productId, name, groupName, price } = product;
-  if (addToOrder({ productId, name, groupName, price, qty: 1, note: '', answers: [], asks: false })) {
-    toast.success(`${name} no carrinho`);
+  if (yes && product.questions?.length) openProduct(product, undefined, true);
+  else if (yes) {
+    const { id: productId, groupName, price } = product;
+    if (addToOrder({ productId, name: product.name, groupName, price, qty: 1, note: '', answers: [], asks: false })) {
+      return added(name, product.name);
+    }
   }
+  added(name);
 }

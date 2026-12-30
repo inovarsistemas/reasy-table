@@ -3,6 +3,7 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import type { CatalogProduct } from '@/api/types';
 import { cart } from '@/cart/store';
 import { current, settle } from '@/components/dialog/store';
+import { toast } from '@/components/toast';
 
 import { Produto } from '.';
 import { closeProduct, openProduct, useProductDialog, type OpenProduct } from './open';
@@ -32,13 +33,15 @@ const open = async (props: Partial<OpenProduct> = {}) => {
 };
 let shown: { current: OpenProduct | null };
 const closed = () => shown.current === null;
-/** Responde o primeiro passo e vai para o segundo. */
+/** Responde o primeiro passo, de escolha única, que vai sozinho para o segundo. */
 const answerFirst = async () => {
   await press('radio', 'Ao ponto');
-  await press('button', 'Avançar');
+  await screen.findByText('Passo 2 de 3');
 };
 
+let toasted: jest.SpyInstance;
 beforeEach(async () => {
+  toasted = jest.spyOn(toast, 'success').mockClear();
   cart.clear();
   closeProduct();
   shown = (await renderHook(useProductDialog)).result;
@@ -131,6 +134,7 @@ it('uma pergunta por passo: não avança sem a obrigatória; no fim, vai para o 
     { productId: 7, price: 30, qty: 1, note: 'sem sal', asks: true, answers: [{ answerId: 10 }, { answerId: 20 }] },
   ]);
   expect(closed()).toBe(true);
+  expect(toasted).toHaveBeenCalledWith('Adicionado ao carrinho: Burger');
 });
 
 it('editar abre com as escolhas do item e salva nele', async () => {
@@ -141,10 +145,11 @@ it('editar abre com as escolhas do item e salva nele', async () => {
   await open({ line: cart.get().lines[0] });
   expect(screen.getByRole('radio', { name: 'Ao ponto' })).toBeChecked();
   await press('radio', 'Bem passada');
-  await press('button', 'Avançar');
+  await screen.findByText('Passo 2 de 3');
   await press('button', 'Avançar');
   await press('button', /^Salvar/);
   expect(cart.get().lines).toMatchObject([{ qty: 2, note: 'sem sal', answers: [{ answerId: 11 }] }]);
+  expect(toasted).not.toHaveBeenCalled();
 });
 
 it('loja que não aceita pedido pelo tablet: só o cardápio', async () => {
@@ -173,13 +178,16 @@ describe('sugestão', () => {
   it('aceita, entra como item comum; recusada, não entra nada', async () => {
     await add();
     expect(current()?.options.title).toBe('Você gostaria de Batata para acompanhar?');
+    expect(toasted).not.toHaveBeenCalled();
     await act(async () => settle(current()!.id, 'confirm'));
     expect(cart.get().lines).toMatchObject([{ productId: 7 }, { productId: 9, qty: 1, price: 12 }]);
+    expect(toasted).toHaveBeenLastCalledWith('Adicionados ao carrinho: Burger e Batata');
     cart.clear();
     await screen.unmount();
     await add();
     await act(async () => settle(current()!.id, 'cancel'));
     expect(cart.get().lines).toMatchObject([{ productId: 7 }]);
+    expect(toasted).toHaveBeenLastCalledWith('Adicionado ao carrinho: Burger');
   });
 
   it('com perguntas, abre a janela dela, que não oferece outra', async () => {

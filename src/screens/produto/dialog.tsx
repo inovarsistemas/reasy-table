@@ -11,7 +11,7 @@ import { radius, spacing, useTheme } from '@/theme';
 
 import { closeProduct, openProduct, type OpenProduct } from './open';
 import { AddBar, addToOrder, NoteField } from './parts';
-import { offerSuggestion } from './suggestion';
+import { confirmAdded } from './suggestion';
 
 /** Igual para todo produto, com ou sem foto. Só encolhe se não couber (teclado aberto); o texto rola. */
 const HEIGHT = 460;
@@ -49,7 +49,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
     });
     if (!ok) return;
     closeProduct();
-    if (!line) void offerSuggestion(suggested);
+    if (!line) void confirmAdded(product.name, suggested);
   };
 
   useEffect(() => {

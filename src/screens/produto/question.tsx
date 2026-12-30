@@ -51,10 +51,13 @@ export function QuestionOptions({
   question,
   answers,
   onChange,
+  onChosen,
 }: {
   question: CatalogQuestion;
   answers: ItemAnswer[];
   onChange: (answers: ItemAnswer[]) => void;
+  /** Marcou a resposta de uma escolha única, mesmo que já fosse ela. Desmarcar não conta. */
+  onChosen?: () => void;
 }) {
   const { colors, shadows } = useTheme();
   const single = isSingleChoice(question);
@@ -105,7 +108,11 @@ export function QuestionOptions({
             accessibilityState={{ checked, disabled }}
             disabled={disabled}
             // A obrigatória de escolha única só troca de resposta; a opcional pode voltar a ficar vazia.
-            onPress={() => set(checked && !(single && question.required) ? 0 : 1)}
+            onPress={() => {
+              const on = !checked || (single && question.required);
+              set(on ? 1 : 0);
+              if (on && single) onChosen?.();
+            }}
             style={({ pressed }) => [card, { opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}
           >
             {text}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
@@ -17,10 +17,12 @@ import { closeProduct, type OpenProduct } from './open';
 import { AddBar, addToOrder, NoteField } from './parts';
 import { QuestionOptions, QuestionTitle } from './question';
 import { Steps } from './steps';
-import { offerSuggestion } from './suggestion';
+import { confirmAdded } from './suggestion';
 
 /** Igual em todos os passos, para a janela não mudar de tamanho. Só encolhe se não couber (teclado aberto). */
 const HEIGHT = 680;
+/** Tempo para ver a resposta marcada antes de ir para o próximo passo. */
+const ADVANCE_MS = 250;
 const NOTE_TITLE = 'Alguma observação?';
 
 /**
@@ -50,6 +52,13 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
     setShowErrors(false);
     setStep(i);
   };
+  // Escolha única: responder já leva ao próximo passo. Mudar de passo ou fechar antes disso cancela.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), [step]);
+  const advance = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => goTo(step + 1), ADVANCE_MS);
+  };
   const next = () => (question && questionError(question, answers) ? setShowErrors(true) : goTo(step + 1));
 
   const missing = questions.findIndex((q) => questionError(q, answers));
@@ -73,7 +82,7 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
     });
     if (!ok) return;
     closeProduct();
-    if (!line) void offerSuggestion(suggested);
+    if (!line) void confirmAdded(name, suggested);
   };
 
   // O voltar do Android desfaz um passo; no primeiro, fecha.
@@ -173,7 +182,7 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
                         </View>
                       ))
                     ) : question ? (
-                      <QuestionOptions question={question} answers={answers} onChange={setPicked} />
+                      <QuestionOptions question={question} answers={answers} onChange={setPicked} onChosen={advance} />
                     ) : (
                       <NoteField value={note} onChange={setNote} />
                     )}

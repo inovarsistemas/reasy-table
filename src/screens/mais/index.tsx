@@ -68,7 +68,6 @@ function StoreLogo() {
 
 /** Informações do restaurante que não são do pedido: horário de atendimento e Wi-Fi. */
 export function Mais() {
-  const { colors } = useTheme();
   const { storeName } = useConnection();
   const settings = useDeviceSettingsQuery().data;
   const now = useNow();
@@ -77,11 +76,7 @@ export function Mais() {
   const wifi = settings?.wifi;
   return (
     <View style={{ flex: 1 }}>
-      <TopBar>
-        <ThemedText variant="pageTitle" accessibilityRole="header" style={{ marginLeft: spacing.x4, color: colors.onDark }}>
-          Mais
-        </ThemedText>
-      </TopBar>
+      <TopBar />
       <ScrollView contentContainerStyle={{ padding: spacing.x5 }}>
         <View style={{ flexDirection: 'row', gap: spacing.x3 }}>
           <InfoCard

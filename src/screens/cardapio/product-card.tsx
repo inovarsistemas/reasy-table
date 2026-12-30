@@ -39,34 +39,3 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
     </Card>
   );
 }
-
-/** Cartão deitado do Início: nome e preço à esquerda, foto à direita. */
-export function ProductRowCard({ product }: { product: CatalogProduct }) {
-  return (
-    <Card
-      onPress={() => openProduct(product)}
-      accessibilityLabel={label(product)}
-      style={{ height: 128, flexDirection: 'row' }}
-    >
-      {/* Margem menor do lado da foto: com a fonte do aparelho aumentada, uma palavra longa ainda cabe inteira. */}
-      <View
-        style={{
-          flex: 1,
-          paddingLeft: spacing.xxl,
-          paddingRight: spacing.md,
-          paddingVertical: spacing.xl,
-          justifyContent: 'space-between',
-        }}
-      >
-        <ThemedText variant="productName" numberOfLines={3}>
-          {product.name}
-        </ThemedText>
-        <Price variant="total" value={product.price} old={product.originalPrice} />
-      </View>
-      <View style={{ width: 84 }}>
-        <ProductPhoto productId={product.id} iconSize={28} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
-        <ProductBadges product={product} ribbon />
-      </View>
-    </Card>
-  );
-}

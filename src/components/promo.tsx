@@ -4,8 +4,8 @@ import { ThemedText } from '@/components/themed-text';
 import { radius, spacing, type TypeVariant, useTheme } from '@/theme';
 import { brl } from '@/utils/format';
 
-/** Selos de promoção e novidade por cima da foto. `ribbon`: faixas na largura toda, para foto pequena. Vai dentro da View que tem a foto. */
-export function ProductBadges({ product, ribbon }: { product: { originalPrice?: number | null; isNew?: boolean }; ribbon?: boolean }) {
+/** Selos de promoção e novidade por cima da foto. Vai dentro da View que tem a foto. */
+export function ProductBadges({ product }: { product: { originalPrice?: number | null; isNew?: boolean } }) {
   const { colors, textStyles } = useTheme();
   const badges = [
     ...(product.originalPrice != null ? [{ label: 'Promoção', bg: colors.promo, fg: colors.onPromo }] : []),
@@ -14,27 +14,19 @@ export function ProductBadges({ product, ribbon }: { product: { originalPrice?: 
   return (
     <View
       pointerEvents="none"
-      style={{
-        position: 'absolute',
-        top: ribbon ? 0 : spacing.lg,
-        left: ribbon ? 0 : spacing.lg,
-        right: ribbon ? 0 : undefined,
-        alignItems: ribbon ? 'stretch' : 'flex-start',
-        gap: ribbon ? 0 : spacing.xs,
-      }}
+      style={{ position: 'absolute', top: spacing.lg, left: spacing.lg, alignItems: 'flex-start', gap: spacing.xs }}
     >
       {badges.map(({ label, bg, fg }) => (
         <View
           key={label}
           style={{
-            alignItems: 'center',
             paddingVertical: spacing.xxs,
-            paddingHorizontal: ribbon ? spacing.xxs : spacing.lg,
-            borderRadius: ribbon ? 0 : radius.full,
+            paddingHorizontal: spacing.lg,
+            borderRadius: radius.full,
             backgroundColor: bg,
           }}
         >
-          <Text numberOfLines={1} adjustsFontSizeToFit={ribbon} style={[textStyles.badge, { fontWeight: '700', color: fg }]}>
+          <Text numberOfLines={1} style={[textStyles.badge, { fontWeight: '700', color: fg }]}>
             {label}
           </Text>
         </View>

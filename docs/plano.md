@@ -37,7 +37,7 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Sem "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
   catálogo (observação do cadastro): três linhas no Cardápio, duas no carrinho, inteira na
   tela do produto.
-- O Início mostra os banners do restaurante, os mais pedidos (quando o PDV já tem) e os grupos.
+- O Início é só dos banners do restaurante. Sem nenhum, mostra um convite com "Ver cardápio".
 
 ## Pedido: como o envio funciona
 
@@ -93,10 +93,10 @@ não tem).
 ## Configurações do restaurante
 
 - `GET /v1/device/settings` traz o que o restaurante cadastra no ERP (Gestor > Tablet mesas, IST-462). O app busca ao abrir, ao tocar em
-  "Toque para começar" e depois de um 422 no chamado. Sem a rota (404), fica como antes.
+  "Toque para começar", depois de um 422 no chamado e a cada minuto. Sem a rota (404), fica como antes.
 - **Logo:** no topo do menu lateral, no lugar da logo da Reasy.
-- **Banners:** acima de "Mais pedidos", na proporção 3:1 (a imagem é cortada para caber). O toque abre o produto ou o grupo. O PDV só manda
-  o id do produto e não tem rota para ele, então o app procura no cardápio. `available: false` mostra "Produto indisponível".
+- **Banners:** um por vez, em todo o espaço do Início abaixo do cabeçalho. Passam sozinhos a cada 8 segundos, ou arrastando. A imagem é
+  cortada para preencher: num tablet 1920 × 1200 o espaço é de 1716 × 1092. O toque abre o produto ou o grupo. O PDV só manda o id do produto e não tem rota para ele, então o app procura no cardápio. `available: false` mostra "Produto indisponível".
 - **Wi-Fi e horário:** botão no cabeçalho do Início. O horário só informa: o tablet funciona fora dele (diferente do comentário da IST-462).
 - **Categorias:** ficam no menu lateral, no lugar de "Cardápio", com nome inteiro e ícone (todos os do Lucide estão no app; desconhecido
   vira `utensils`). Tocar abre o primeiro grupo da categoria; a padrão abre em "Todos" e tem "Mais pedidos" e "Promoções". Grupo sem
@@ -106,7 +106,7 @@ não tem).
 
 ## Promoções
 
-- "Promoções" (`category=promo`) aparece entre "Mais pedidos" e "Todos", e como primeiro cartão dos grupos no Início, só com
+- "Promoções" (`category=promo`) aparece entre "Mais pedidos" e "Todos", só com
   `promoCount` maior que zero.
 - Produto com `originalPrice` mostra o selo amarelo, o preço antigo riscado e o novo em destaque, em qualquer lista e na tela dele.
 - `isNew` mostra o selo verde "Novidade", que pode aparecer junto com o de promoção.

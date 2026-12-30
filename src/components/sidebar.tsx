@@ -17,7 +17,7 @@ import { isDrawerRoute, SidebarScrim } from './order/drawer';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
-export const SIDEBAR_WIDTH = 136;
+const SIDEBAR_WIDTH = 136;
 
 /** Letras de uma palavra que cabem na largura do item. */
 const WORD_MAX = 11;

@@ -2,7 +2,6 @@ import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Icon, type IconName } from '@/components/icon';
 import { useCatalogPhoto } from '@/data/catalog-images';
 import { radius, useTheme } from '@/theme';
 
@@ -81,25 +80,6 @@ export function ProductPhoto({
   return (
     <PhotoFrame uri={data?.status === 'ready' ? data.uri : null} photoKey={String(productId)} style={style}>
       <Image source={PLACEHOLDER} tintColor={colors.ink700} style={{ width: iconSize, height: iconSize }} />
-    </PhotoFrame>
-  );
-}
-
-/** Foto do grupo do cardápio. `imageGroupId` null (grupo sem foto) não chama o PDV: fica o ícone. */
-export function GroupPhoto({
-  imageGroupId,
-  icon,
-  style,
-}: {
-  imageGroupId: number | null;
-  icon: IconName;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const { colors } = useTheme();
-  const { data } = useCatalogPhoto('grupos', imageGroupId);
-  return (
-    <PhotoFrame uri={data?.status === 'ready' ? data.uri : null} photoKey={String(imageGroupId)} style={style}>
-      <Icon name={icon} size={24} color={colors.ink700} />
     </PhotoFrame>
   );
 }

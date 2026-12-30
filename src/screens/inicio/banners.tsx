@@ -1,68 +1,70 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
 import type { Banner } from '@/api/types';
-import { Card } from '@/components/card';
 import { dialog } from '@/components/dialog';
 import { Icon } from '@/components/icon';
-import { SIDEBAR_WIDTH } from '@/components/sidebar';
 import { ThemedText } from '@/components/themed-text';
 import { useFindProduct } from '@/data/queries';
 import { useDeviceImage } from '@/data/settings';
 import { openProduct } from '@/screens/produto/open';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
-const RATIO = 3;
-/** Com mais de um, o próximo aparece cortado na borda: é o que mostra que dá para arrastar. */
-const PEEK = 0.72;
+/** Tempo de cada banner na tela antes de passar sozinho para o próximo. */
+export const ROTATE_MS = 8_000;
 
-function BannerCard({ banner, width, onPress }: { banner: Banner; width: number; onPress?: () => void }) {
+type Size = { width: number; height: number };
+
+function BannerPage({ banner, size, onPress }: { banner: Banner; size: Size; onPress?: () => void }) {
   const { colors } = useTheme();
   const unavailable = banner.target?.available === false;
   const { data } = useDeviceImage(unavailable ? null : banner.imageId);
   return (
-    <Card
-      onPress={onPress}
+    <Pressable
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : 'image'}
       accessibilityLabel={banner.description}
-      style={{ width, height: width / RATIO, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bgSubtle }}
+      onPress={onPress}
+      style={[size, { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.bgSubtle }]}
     >
       {unavailable ? (
-        <View style={{ alignItems: 'center', gap: spacing.md, padding: spacing.x4 }}>
-          <Icon name="talheres" size={36} color={colors.ink700} />
-          <ThemedText variant="total">Produto indisponível</ThemedText>
-          <ThemedText variant="bodySecondary" numberOfLines={1}>
+        <View style={{ alignItems: 'center', gap: spacing.md, padding: spacing.x6 }}>
+          <Icon name="talheres" size={48} color={colors.ink700} />
+          <ThemedText variant="pageTitle">Produto indisponível</ThemedText>
+          <ThemedText variant="body" numberOfLines={2} style={{ textAlign: 'center' }}>
             {banner.description}
           </ThemedText>
         </View>
       ) : data?.status === 'ready' ? (
-        <Image
-          source={{ uri: data.uri }}
-          accessibilityLabel={banner.description}
-          autoplay={false}
-          contentFit="cover"
-          transition={150}
-          style={StyleSheet.absoluteFill}
-        />
+        <Image source={{ uri: data.uri }} autoplay={false} contentFit="cover" transition={150} style={StyleSheet.absoluteFill} />
       ) : (
-        <ThemedText variant="groupTitle" numberOfLines={2} style={{ padding: spacing.x4, textAlign: 'center' }}>
+        <ThemedText variant="pageTitle" numberOfLines={3} style={{ padding: spacing.x6, textAlign: 'center' }}>
           {banner.description}
         </ThemedText>
       )}
-    </Card>
+    </Pressable>
   );
 }
 
-/** Banners do restaurante, na ordem do cadastro. */
+/** Banners do restaurante, na ordem do cadastro: um por vez, no espaço todo. Passam sozinhos ou arrastando. */
 export function Banners({ banners, onGroup }: { banners: Banner[]; onGroup: (name: string) => void }) {
-  const window = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const findProduct = useFindProduct();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const [size, setSize] = useState<Size | null>(null);
+  const [page, setPage] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const [opening, setOpening] = useState(false);
-  if (!banners.length) return null;
-  const full = window.width - insets.left - SIDEBAR_WIDTH - 2 * spacing.x6;
-  const width = Math.round(banners.length > 1 ? full * PEEK : full);
+  const count = banners.length;
+  const current = Math.min(page, count - 1);
+  const width = size?.width ?? 0;
+
+  useEffect(() => {
+    if (count < 2 || !width || dragging) return;
+    const id = setTimeout(() => scroll.current?.scrollTo({ x: ((current + 1) % count) * width, animated: true }), ROTATE_MS);
+    return () => clearTimeout(id);
+  }, [count, current, dragging, width]);
 
   const openById = async (id: number) => {
     if (opening) return;
@@ -79,18 +81,56 @@ export function Banners({ banners, onGroup }: { banners: Banner[]; onGroup: (nam
     return undefined;
   };
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      snapToInterval={width + spacing.xl}
-      decelerationRate="fast"
-      // Encosta na borda da tela ao arrastar, sem perder a margem do conteúdo.
-      style={{ marginHorizontal: -spacing.x6 }}
-      contentContainerStyle={{ gap: spacing.xl, paddingHorizontal: spacing.x6 }}
+    <View
+      testID="banners"
+      style={{ flex: 1 }}
+      onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}
     >
-      {banners.map((b) => (
-        <BannerCard key={b.id} banner={b} width={width} onPress={action(b)} />
-      ))}
-    </ScrollView>
+      {size ? (
+        <ScrollView
+          ref={scroll}
+          testID="banners-paginas"
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onScroll={(e) => setPage(Math.max(0, Math.round(e.nativeEvent.contentOffset.x / size.width)))}
+          onScrollBeginDrag={() => setDragging(true)}
+          onScrollEndDrag={() => setDragging(false)}
+        >
+          {banners.map((b) => (
+            <BannerPage key={b.id} banner={b} size={size} onPress={action(b)} />
+          ))}
+        </ScrollView>
+      ) : null}
+      {count > 1 ? (
+        // Sobre uma faixa escura, para aparecer em qualquer imagem.
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            bottom: spacing.x4,
+            alignSelf: 'center',
+            flexDirection: 'row',
+            gap: spacing.md,
+            padding: spacing.md,
+            borderRadius: radius.full,
+            backgroundColor: colors.overlay,
+          }}
+        >
+          {banners.map((b, i) => (
+            <View
+              key={b.id}
+              style={{
+                width: i === current ? 24 : 8,
+                height: 8,
+                borderRadius: radius.full,
+                backgroundColor: i === current ? colors.onAction : colors.onDarkMuted,
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
+    </View>
   );
 }

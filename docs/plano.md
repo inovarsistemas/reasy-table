@@ -94,7 +94,7 @@ não tem).
 
 - `GET /v1/device/settings` traz o que o restaurante cadastra no ERP (Gestor > Tablet mesas, IST-462). O app busca ao abrir, ao tocar em
   "Toque para começar", depois de um 422 no chamado e a cada minuto. Sem a rota (404), fica como antes.
-- **Logo:** no topo do menu lateral, no lugar da logo da Reasy.
+- **Logo:** na borda esquerda do cabeçalho, no lugar da logo da Reasy.
 - **Banners:** um por vez, em todo o espaço do Início abaixo do cabeçalho. Passam sozinhos a cada 8 segundos, ou arrastando. A imagem é
   cortada para preencher: num tablet 1920 × 1200 o espaço é de 1716 × 1092. O toque abre o produto ou o grupo. O PDV só manda o id do produto e não tem rota para ele, então o app procura no cardápio. `available: false` mostra "Produto indisponível".
 - **Wi-Fi e horário:** botão no cabeçalho do Início. O horário só informa: o tablet funciona fora dele (diferente do comentário da IST-462).

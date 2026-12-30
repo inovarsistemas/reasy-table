@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
+import { BRAND_WIDTH } from '@/components/brand';
 import { TopBar } from '@/components/order/top-bar';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -119,13 +120,13 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
   return (
     <View style={{ flex: 1 }}>
       <TopBar>
-        {/* A busca começa alinhada com os produtos. */}
+        {/* A busca começa alinhada com os produtos; só um nome comprido a empurra. */}
         <ThemedText
           variant="dialogTitle"
           accessibilityRole="header"
           style={{
-            width: GROUPS_WIDTH - spacing.xl * 2 + spacing.x4,
-            paddingLeft: spacing.xs,
+            minWidth: GROUPS_WIDTH + spacing.x4 - spacing.xl * 3 - BRAND_WIDTH,
+            maxWidth: 240,
             color: colors.onDark,
             fontSize: fitWord(title, textStyles.dialogTitle.fontSize, 12),
           }}

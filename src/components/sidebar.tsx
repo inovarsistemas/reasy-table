@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -6,12 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnection } from '@/connection/connection-provider';
 import { categoryOf, useMenu } from '@/data/menu';
-import { useDeviceImage, useDeviceSettingsQuery } from '@/data/settings';
 import { radius, spacing, useTheme } from '@/theme';
 import { fitWord } from '@/utils/fit';
 
 import { Icon } from './icon';
-import { Logo } from './logo';
 import { LucideIcon } from './lucide';
 import { isDrawerRoute, SidebarScrim } from './order/drawer';
 import { SettingsHold } from './settings-hold';
@@ -23,13 +20,6 @@ const SIDEBAR_WIDTH = 136;
 const WORD_MAX = 11;
 
 type Item = { key: string; label: string; icon: (color: string) => ReactNode; on: boolean; open: () => void };
-
-/** A logo do restaurante; sem ela, a da Reasy. */
-function Brand() {
-  const { data } = useDeviceImage(useDeviceSettingsQuery().data?.logoImageId ?? null);
-  if (data?.status !== 'ready') return <Logo height={24} />;
-  return <Image source={{ uri: data.uri }} autoplay={false} contentFit="contain" style={{ width: 84, height: 72 }} aria-hidden />;
-}
 
 /** Menu lateral: Início e as categorias do restaurante (sem elas, só Cardápio), com o número da mesa no pé. */
 export function Sidebar() {
@@ -74,10 +64,7 @@ export function Sidebar() {
   const { tableNumber } = useConnection();
   return (
     <View style={{ width: SIDEBAR_WIDTH + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
-      <View style={{ height: 96, alignItems: 'center', justifyContent: 'center' }}>
-        <Brand />
-      </View>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingTop: spacing.sm }}>
         {items.map((item) => {
           const color = item.on ? colors.bgDark : colors.onDarkSecondary;
           const fontSize = fitWord(item.label, textStyles.nav.fontSize, WORD_MAX);

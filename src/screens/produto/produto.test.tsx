@@ -17,6 +17,7 @@ jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 let mockMenuOnly = false;
 let mockSuggested: CatalogProduct;
 let mockCatalog: { data?: CatalogProduct | null; error?: unknown };
+jest.mock('@/data/settings', () => ({ useDeviceSettingsQuery: () => ({}), useDeviceImage: () => ({}) }));
 jest.mock('@/data/queries', () => ({
   useMenuOnly: () => mockMenuOnly,
   useSuggestedProduct: (id: number | null | undefined) => (id === 9 ? mockSuggested : undefined),

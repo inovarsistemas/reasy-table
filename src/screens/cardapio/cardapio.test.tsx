@@ -18,7 +18,7 @@ let mockPromoCount: number | undefined;
 let mockItems: CatalogProduct[] = [];
 const mockProducts = jest.fn();
 let mockMenu: object[] = [];
-jest.mock('@/data/settings', () => ({ useDeviceSettingsQuery: () => ({ data: { categories: mockMenu } }) }));
+jest.mock('@/data/settings', () => ({ useDeviceSettingsQuery: () => ({ data: { categories: mockMenu } }), useDeviceImage: () => ({}) }));
 jest.mock('@/data/queries', () => ({
   useMenuOnly: () => false,
   TOP: 'top',

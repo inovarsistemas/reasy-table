@@ -1,11 +1,18 @@
 import type { CatalogProduct } from '@/api/types';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { dialog } from '@/components/dialog';
+import { usePhotoPan } from '@/components/photo-pan';
 import { Price } from '@/components/promo';
 import { toast } from '@/components/toast';
 
 import { openProduct } from './open';
 import { addToOrder } from './parts';
+
+/** A foto passeia pelo quadro, como no cardápio: a faixa é larga e cortaria boa parte dela. */
+function Cover({ productId }: { productId: number }) {
+  usePhotoPan(true);
+  return <ProductPhoto productId={productId} iconSize={72} pan style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />;
+}
 
 /** Oferece o produto sugerido depois que outro entrou no pedido. Aceito, entra como item comum; com perguntas, abre a janela dele. */
 export async function offerSuggestion(product: CatalogProduct | null | undefined) {
@@ -13,7 +20,7 @@ export async function offerSuggestion(product: CatalogProduct | null | undefined
   const yes = await dialog.confirm({
     title: `Você gostaria de ${product.name} para acompanhar?`,
     message: product.observation?.trim() || undefined,
-    cover: <ProductPhoto productId={product.id} iconSize={72} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />,
+    cover: <Cover productId={product.id} />,
     content: <Price variant="productPrice" oldVariant="body" value={product.price} old={product.originalPrice} />,
     cancelLabel: 'Não',
     confirmLabel: 'Sim',

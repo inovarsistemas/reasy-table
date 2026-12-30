@@ -37,6 +37,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Sem "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
   catálogo (observação do cadastro): três linhas no Cardápio, duas no carrinho, inteira na
   tela do produto.
+- Produto com perguntas: uma por passo, cada uma num cartão, com o progresso em cima. Sem a obrigatória não continua. A
+  observação e a quantidade ficam no último passo. Com uma pergunta só, ou no modo só cardápio, não há passos.
 - No Cardápio a foto cobre o quadro e passeia pela parte cortada, para aparecer inteira: a mais alta, de baixo para cima e
   de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela.
 - O Início é só dos banners do restaurante. Sem nenhum, mostra um convite com "Ver cardápio".

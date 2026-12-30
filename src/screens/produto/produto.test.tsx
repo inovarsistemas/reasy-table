@@ -27,6 +27,11 @@ jest.mock('@/data/queries', () => ({
 const product = { id: 7, name: 'Burger', price: 30, groupName: 'Burgers' };
 const press = (role: 'button' | 'radio' | 'checkbox', name: RegExp | string) =>
   fireEvent.press(screen.getByRole(role, { name }));
+/** Responde o primeiro passo e vai para o segundo, que é o último. */
+const answerFirst = async () => {
+  await press('radio', 'Ao ponto');
+  await press('button', 'Continuar');
+};
 
 beforeEach(() => {
   cart.clear();
@@ -62,6 +67,7 @@ it('mostra a observação do cadastro', async () => {
 
 it('soma os adicionais e a quantidade no total', async () => {
   await render(<Produto product={product} />);
+  await answerFirst();
   await press('button', 'Aumentar Bacon');
   await press('checkbox', /^Ovo/);
   expect(screen.getByText('R$ 38,00')).toBeTruthy();
@@ -80,6 +86,7 @@ it('escolha única obrigatória troca de resposta e não fica vazia', async () =
 
 it('respeita o limite da resposta e o da pergunta', async () => {
   await render(<Produto product={product} />);
+  await answerFirst();
   await press('button', 'Aumentar Bacon');
   await press('button', 'Aumentar Bacon');
   expect(screen.getByRole('button', { name: 'Aumentar Bacon' })).toBeDisabled();
@@ -95,12 +102,20 @@ it('usa o preço atual do cardápio e avisa enquanto as opções carregam', asyn
   expect(screen.getAllByText('R$ 32,00')).toHaveLength(2);
 });
 
-it('não adiciona sem a obrigatória; respondida, vai para o pedido com os adicionais', async () => {
+it('uma pergunta por passo: não continua sem a obrigatória; respondidas, vai para o pedido com os adicionais', async () => {
   await render(<Produto product={product} />);
-  await press('button', /^Adicionar/);
-  expect(cart.get().lines).toEqual([]);
+  expect(screen.getByText('Pergunta 1 de 2')).toBeTruthy();
+  expect(screen.queryByText('Adicionais')).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Adicionar/ })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Pergunta 2: Adicionais' })).toBeDisabled();
+  await press('button', 'Continuar');
   expect(screen.getByText('Escolha uma opção')).toBeTruthy();
-  await press('radio', 'Ao ponto');
+  await answerFirst();
+  expect(screen.getByText('Pergunta 2 de 2')).toBeTruthy();
+  expect(screen.queryByText('Ponto da carne')).toBeNull();
+  await press('button', 'Anterior');
+  expect(screen.getByRole('radio', { name: 'Ao ponto' })).toBeChecked();
+  await press('button', 'Pergunta 2: Adicionais');
   await press('button', 'Aumentar Bacon');
   await press('button', /^Adicionar/);
   expect(cart.get().lines).toMatchObject([{ productId: 7, price: 30, qty: 1, asks: true, answers: [{ answerId: 10 }, { answerId: 20 }] }]);
@@ -115,6 +130,7 @@ it('editar abre com as escolhas do item e salva nele', async () => {
   await render(<Produto product={product} lineId={cart.get().lines[0].id} />);
   expect(screen.getByRole('radio', { name: 'Ao ponto' })).toBeChecked();
   await press('radio', 'Bem passada');
+  await press('button', 'Continuar');
   await press('button', /^Salvar/);
   expect(cart.get().lines).toMatchObject([{ qty: 2, note: 'sem sal', answers: [{ answerId: 11 }] }]);
 });
@@ -138,6 +154,7 @@ it('loja que não aceita pedido pelo tablet: só o cardápio', async () => {
   mockMenuOnly = false;
   expect(screen.getByText('Burger')).toBeTruthy();
   expect(screen.getByText('Para pedir, chame o garçom.')).toBeTruthy();
+  for (const question of ['Ponto da carne', 'Adicionais']) expect(screen.getByText(question)).toBeTruthy();
   for (const name of [/^Adicionar/, /^Carrinho/, 'Minha conta', 'Chamar garçom']) expect(screen.queryByRole('button', { name })).toBeNull();
 });
 
@@ -145,7 +162,7 @@ describe('sugestão', () => {
   const fries = { id: 9, name: 'Batata', price: 12, groupName: 'Porções', questions: [] };
   const add = async (props = {}) => {
     await render(<Produto product={product} {...props} />);
-    await press('radio', 'Ao ponto');
+    await answerFirst();
     await press('button', /^Adicionar/);
   };
   beforeEach(() => {

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { LIMITS } from '@/api/types';
@@ -42,6 +43,7 @@ export function addToOrder(line: LineInput) {
 
 /** Quantidade e o botão que põe no pedido, com o total do item. */
 export function AddBar({
+  leading,
   qty,
   onChange,
   unit,
@@ -49,6 +51,8 @@ export function AddBar({
   disabled,
   onAdd,
 }: {
+  /** Botão antes da quantidade, como o de voltar um passo. */
+  leading?: ReactNode;
   qty: number;
   onChange: (v: number) => void;
   unit: number;
@@ -64,6 +68,7 @@ export function AddBar({
         <ThemedText variant="caption">Antes de mudar o pedido, confirme o envio que ficou pendente no carrinho.</ThemedText>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.x3 }}>
+        {leading}
         <QuantityStepper value={qty} onChange={onChange} max={LIMITS.quantityMax} />
         <Button
           size="lg"

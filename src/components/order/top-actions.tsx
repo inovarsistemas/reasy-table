@@ -19,9 +19,9 @@ export function TopActions() {
     <View style={{ alignSelf: 'stretch', flexDirection: 'row', backgroundColor: colors.action }}>
       <CartButton />
       {divider}
-      <HeaderAction icon="concierge-bell" lines={['Chamar', 'garçom']} onPress={() => openDrawer('/garcom')} />
+      <HeaderAction icon="concierge-bell" title="Garçom" onPress={() => openDrawer('/garcom')} />
       {divider}
-      <HeaderAction icon="wallet" lines={['Minha', 'conta']} onPress={() => openDrawer('/conta')} />
+      <HeaderAction icon="wallet" title="Conta" onPress={() => openDrawer('/conta')} />
     </View>
   );
 }

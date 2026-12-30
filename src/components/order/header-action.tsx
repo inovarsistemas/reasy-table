@@ -5,16 +5,16 @@ import { LucideIcon } from '@/components/lucide';
 import { ThemedText } from '@/components/themed-text';
 import { spacing, useTheme } from '@/theme';
 
-/** Uma parte da barra de botões do cabeçalho: ícone à esquerda e o texto em duas linhas. `badge` fica no canto do ícone. */
+/** Uma parte da barra de botões do cabeçalho: ícone à esquerda e o texto ao lado. `badge` fica no canto do ícone. */
 export function HeaderAction({
   icon,
-  lines,
-  accessibilityLabel = lines.join(' '),
+  title,
+  accessibilityLabel = title,
   badge,
   onPress,
 }: {
   icon: string;
-  lines: [string, string];
+  title: string;
   accessibilityLabel?: string;
   badge?: ReactNode;
   onPress: () => void;
@@ -38,7 +38,7 @@ export function HeaderAction({
         {badge}
       </View>
       <ThemedText variant="nav" style={{ color: colors.onAction }}>
-        {lines.join('\n')}
+        {title}
       </ThemedText>
     </Pressable>
   );

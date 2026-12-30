@@ -88,7 +88,7 @@ não tem).
 - "Pedir a conta" só avisa a equipe (`waiter-call`): não fecha a mesa nem muda o pedido.
 - Sem o total por grupo: os itens do pedido não trazem o grupo. No lugar, subtotal, taxa de serviço e desconto.
 - Itens cancelados no caixa não aparecem.
-- Não é uma tela nem uma aba: o botão "Minha conta", o último dos três do topo de todas as telas do cardápio, abre o mesmo painel do
+- Não é uma tela nem uma aba: o botão "Conta", o último dos três do topo de todas as telas do cardápio, abre o mesmo painel do
   carrinho. Itens em cartões; no rodapé, o total (com subtotal, taxa e desconto quando houver), "Pedir mais" e
   "Pedir a conta". Busca ao abrir e a cada 15 segundos enquanto está aberto (o tablet não tem tempo real).
 

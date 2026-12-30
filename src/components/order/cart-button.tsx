@@ -15,8 +15,8 @@ export function CartButton() {
   return (
     <HeaderAction
       icon="shopping-cart"
-      lines={['Carrinho', 'de compras']}
-      accessibilityLabel={`Carrinho de compras, ${itemsLabel(count)}, ${brl(total)}${locked ? ', envio não confirmado' : ''}`}
+      title="Carrinho"
+      accessibilityLabel={`Carrinho, ${itemsLabel(count)}, ${brl(total)}${locked ? ', envio não confirmado' : ''}`}
       onPress={() => openDrawer('/revisar')}
       badge={
         count ? (

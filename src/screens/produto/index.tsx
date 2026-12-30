@@ -24,14 +24,14 @@ const HEIGHT = 680;
 
 /**
  * Produto com perguntas, numa janela por cima do cardápio: o produto à esquerda e, à direita, uma pergunta por passo. O
- * último passo é a observação, com a quantidade. No modo só cardápio não há o que responder: as perguntas aparecem todas.
+ * último passo é a observação; a quantidade muda no carrinho. No modo só cardápio não há o que responder: as perguntas aparecem todas.
  */
 export function Produto({ product, line, suggested: fromSuggestion }: OpenProduct) {
   const { colors, shadows } = useTheme();
   const menuOnly = useMenuOnly();
   const catalog = useProductQuery(product);
   const [picked, setPicked] = useState<ItemAnswer[]>(line?.answers ?? []);
-  const [qty, setQty] = useState(line?.qty ?? 1);
+  const qty = line?.qty ?? 1;
   const [note, setNote] = useState(line?.note ?? '');
   const [showErrors, setShowErrors] = useState(false);
   const [openStep, setStep] = useState(0);
@@ -193,7 +193,6 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
                   <AddBar
                     leading={previous}
                     qty={qty}
-                    onChange={setQty}
                     unit={unit}
                     title={line ? 'Salvar' : 'Adicionar'}
                     // Sem as perguntas não dá para saber se falta responder algo.

@@ -71,15 +71,15 @@ it('mostra a observação do cadastro', async () => {
   expect(screen.getByText('Pão brioche e queijo')).toBeTruthy();
 });
 
-it('soma os adicionais e a quantidade no total', async () => {
+it('soma os adicionais no total, e a quantidade fica para o carrinho', async () => {
   await render(<Produto product={product} />);
   await answerFirst();
   await press('button', 'Aumentar Bacon');
   await press('checkbox', /^Ovo/);
   expect(screen.getByText('R$ 38,00')).toBeTruthy();
   await press('button', 'Avançar');
-  await press('button', 'Aumentar quantidade');
-  expect(screen.getByText('R$ 76,00')).toBeTruthy();
+  expect(screen.getByRole('button', { name: /^Adicionar/ })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Aumentar quantidade' })).toBeNull();
 });
 
 it('escolha única obrigatória troca de resposta e não fica vazia', async () => {

@@ -38,7 +38,7 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
   catálogo (observação do cadastro): três linhas no Cardápio, duas no carrinho, inteira na
   janela do produto.
 - Produto com perguntas: numa janela por cima do cardápio, com o produto à esquerda e uma pergunta por passo à direita ("1 de 3"),
-  cada resposta num cartão. Sem a obrigatória não avança. O último passo é a observação, com a quantidade. Só fecha no X,
+  cada resposta num cartão. Sem a obrigatória não avança. O último passo é a observação; a quantidade muda no carrinho. Só fecha no X,
   para um toque fora não perder as respostas. No modo só cardápio as perguntas aparecem todas.
 - No Cardápio a foto cobre o quadro e passeia pela parte cortada, para aparecer inteira: a mais alta, de baixo para cima e
   de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela.

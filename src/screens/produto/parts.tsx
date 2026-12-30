@@ -41,7 +41,7 @@ export function addToOrder(line: LineInput) {
   return false;
 }
 
-/** Quantidade e o botão que põe no pedido, com o total do item. */
+/** O botão que põe no pedido, com o total do item, e a quantidade antes dele. Sem `onChange`, não mostra a quantidade. */
 export function AddBar({
   leading,
   qty,
@@ -54,7 +54,7 @@ export function AddBar({
   /** Botão antes da quantidade, como o de voltar um passo. */
   leading?: ReactNode;
   qty: number;
-  onChange: (v: number) => void;
+  onChange?: (v: number) => void;
   unit: number;
   title: string;
   disabled?: boolean;
@@ -69,7 +69,7 @@ export function AddBar({
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.x3 }}>
         {leading}
-        <QuantityStepper value={qty} onChange={onChange} max={LIMITS.quantityMax} />
+        {onChange ? <QuantityStepper value={qty} onChange={onChange} max={LIMITS.quantityMax} /> : null}
         <Button
           size="lg"
           title={title}

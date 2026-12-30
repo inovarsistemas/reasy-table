@@ -97,7 +97,7 @@ não tem).
 - **Logo:** no canto esquerdo do cabeçalho, que ocupa a largura toda, com o menu lateral embaixo, no lugar da logo da Reasy.
 - **Banners:** um por vez, em todo o espaço do Início abaixo do cabeçalho. Passam sozinhos a cada 8 segundos, ou arrastando. A imagem é
   cortada para preencher: num tablet 1920 × 1200 o espaço é de 1716 × 1092. O toque abre o produto ou o grupo. O PDV só manda o id do produto e não tem rota para ele, então o app procura no cardápio. `available: false` mostra "Produto indisponível".
-- **Mais:** última opção do menu lateral, com o horário de atendimento e o Wi-Fi; sem nenhum dos dois cadastrado, não aparece. O horário só
+- **Mais:** no pé do menu lateral, acima da mesa, com o horário de atendimento e o Wi-Fi; sem nenhum dos dois cadastrado, não aparece. O horário só
   informa: o tablet funciona fora dele. O design tem também endereço e avaliação, que a API não manda.
 - **Categorias:** ficam no menu lateral, no lugar de "Cardápio", com nome inteiro e ícone (todos os do Lucide estão no app; desconhecido
   vira `utensils`). Tocar abre o primeiro grupo da categoria; a padrão abre em "Todos" e tem "Mais pedidos" e "Promoções". Grupo sem

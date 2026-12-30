@@ -24,9 +24,37 @@ const WORD_MAX = 11;
 
 type Item = { key: string; label: string; icon: (color: string) => ReactNode; on: boolean; open: () => void };
 
+function NavItem({ label, icon, on, open }: Omit<Item, 'key'>) {
+  const { colors, textStyles } = useTheme();
+  const color = on ? colors.bgDark : colors.onDarkSecondary;
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: on }}
+      onPress={open}
+      style={({ pressed }) => ({
+        minHeight: 76,
+        paddingVertical: spacing.sm,
+        marginHorizontal: spacing.sm,
+        borderRadius: radius.lg,
+        borderCurve: 'continuous',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: spacing.sm,
+        backgroundColor: on ? colors.brand500 : pressed ? colors.darkHover : 'transparent',
+      })}
+    >
+      {icon(color)}
+      <ThemedText variant="nav" style={{ color, fontSize: fitWord(label, textStyles.nav.fontSize, WORD_MAX), textAlign: 'center' }}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 /** Menu lateral: Início e as categorias do restaurante (sem elas, só Cardápio) e Mais, com o número da mesa no pé. */
 export function Sidebar() {
-  const { colors, textStyles } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const { grupo = '' } = useGlobalSearchParams<{ grupo?: string }>();
@@ -64,53 +92,26 @@ export function Sidebar() {
             open: () => router.dismissTo('/cardapio'),
           },
         ]),
-    ...(more
-      ? [
-          {
-            key: 'mais',
-            label: 'Mais',
-            icon: (color: string) => <LucideIcon name="ellipsis" size={24} color={color} />,
-            on: place.pathname === '/mais',
-            open: () => router.dismissTo('/mais'),
-          },
-        ]
-      : []),
   ];
   const { tableNumber } = useConnection();
   return (
     <View style={{ width: SIDEBAR_WIDTH + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
       {/* Continuação do cabeçalho: mesma altura e cor, para os dois parecerem uma peça só, com o menu embaixo. */}
       <Brand />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingTop: spacing.sm }}>
-        {items.map((item) => {
-          const color = item.on ? colors.bgDark : colors.onDarkSecondary;
-          const fontSize = fitWord(item.label, textStyles.nav.fontSize, WORD_MAX);
-          return (
-            <Pressable
-              key={item.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: item.on }}
-              onPress={item.open}
-              style={({ pressed }) => ({
-                minHeight: 76,
-                paddingVertical: spacing.sm,
-                marginHorizontal: spacing.sm,
-                borderRadius: radius.lg,
-                borderCurve: 'continuous',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: spacing.sm,
-                backgroundColor: item.on ? colors.brand500 : pressed ? colors.darkHover : 'transparent',
-              })}
-            >
-              {item.icon(color)}
-              <ThemedText variant="nav" style={{ color, fontSize, textAlign: 'center' }}>
-                {item.label}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
+      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingTop: spacing.sm }}>
+        {items.map(({ key, ...item }) => (
+          <NavItem key={key} {...item} />
+        ))}
       </ScrollView>
+      {/* Fora da rolagem: fica sempre à vista, logo acima da mesa. */}
+      {more ? (
+        <NavItem
+          label="Mais"
+          icon={(color) => <LucideIcon name="ellipsis" size={24} color={color} />}
+          on={place.pathname === '/mais'}
+          open={() => router.dismissTo('/mais')}
+        />
+      ) : null}
       <SettingsHold
         style={{
           margin: spacing.lg,

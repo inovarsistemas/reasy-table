@@ -13,7 +13,7 @@ jest.mock('@/components/order/top-bar', () => ({ TopBar: () => null }));
 jest.mock('@/screens/produto/open', () => ({ openProduct: jest.fn() }));
 const mockFind = jest.fn(async (id: number) => ({ id, name: 'Burger' }));
 jest.mock('@/data/queries', () => ({ useFindProduct: () => mockFind, useMenuOnly: () => false }));
-const mockImage = jest.fn((_id: unknown) => ({ data: { status: 'none' } }));
+const mockImage = jest.fn((_id: unknown): object => ({ data: { status: 'none' } }));
 let mockSettings: object = {};
 jest.mock('@/data/settings', () => ({ useDeviceImage: (id: unknown) => mockImage(id), useDeviceSettingsQuery: () => mockSettings }));
 
@@ -41,6 +41,17 @@ it('banner abre o produto ou o grupo; sem destino ou indisponível não abre nad
   expect(onGroup).toHaveBeenCalledWith('Vinhos');
   expect(screen.getByText('Produto indisponível')).toBeTruthy();
   expect(mockImage).not.toHaveBeenCalledWith('d');
+});
+
+it('o texto do banner só aparece com a imagem na tela', async () => {
+  mockImage.mockImplementation((id) => ({ data: id === 1 ? { status: 'ready', uri: 'file:///b.png' } : { status: 'none' } }));
+  const gone = { ...plain(3), target: { type: 'product' as const, productId: 9, available: false } };
+  await render(<Banners banners={[plain(1), plain(2), gone]} onGroup={jest.fn()} />);
+  await layout();
+  expect(screen.queryByText(/^Banner/)).toBeNull();
+  await fireEvent(screen.getByTestId('banner-imagem-1'), 'load', { nativeEvent: {} });
+  expect(screen.getAllByText(/^Banner/)).toHaveLength(1);
+  expect(screen.getByText('Banner 1')).toBeTruthy();
 });
 
 it('os banners ocupam o espaço todo e passam sozinhos, voltando ao primeiro', async () => {

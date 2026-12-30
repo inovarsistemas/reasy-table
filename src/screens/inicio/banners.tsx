@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { Banner } from '@/api/types';
 import { dialog } from '@/components/dialog';
@@ -16,10 +17,29 @@ export const ROTATE_MS = 8_000;
 
 type Size = { width: number; height: number };
 
+/** Escurece o canto inferior esquerdo, para o texto aparecer em qualquer imagem. */
+function Shade() {
+  const { colors } = useTheme();
+  return (
+    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id="sombra" x1="0" y1="1" x2="0.6" y2="0.2">
+          <Stop offset="0" stopColor={colors.bgDark} stopOpacity={0.85} />
+          <Stop offset="0.45" stopColor={colors.bgDark} stopOpacity={0.6} />
+          <Stop offset="1" stopColor={colors.bgDark} stopOpacity={0} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#sombra)" />
+    </Svg>
+  );
+}
+
 function BannerPage({ banner, size, onPress }: { banner: Banner; size: Size; onPress?: () => void }) {
   const { colors } = useTheme();
   const unavailable = banner.target?.available === false;
   const { data } = useDeviceImage(unavailable ? null : banner.imageId);
+  // O texto só entra com a imagem na tela: sem ela, ou se o arquivo não abrir, não aparece.
+  const [loaded, setLoaded] = useState<string | null>(null);
   return (
     <Pressable
       disabled={!onPress}
@@ -32,17 +52,34 @@ function BannerPage({ banner, size, onPress }: { banner: Banner; size: Size; onP
         <View style={{ alignItems: 'center', gap: spacing.md, padding: spacing.x6 }}>
           <Icon name="talheres" size={48} color={colors.ink700} />
           <ThemedText variant="pageTitle">Produto indisponível</ThemedText>
-          <ThemedText variant="body" numberOfLines={2} style={{ textAlign: 'center' }}>
-            {banner.description}
-          </ThemedText>
         </View>
       ) : data?.status === 'ready' ? (
-        <Image source={{ uri: data.uri }} autoplay={false} contentFit="cover" transition={150} style={StyleSheet.absoluteFill} />
-      ) : (
-        <ThemedText variant="pageTitle" numberOfLines={3} style={{ padding: spacing.x6, textAlign: 'center' }}>
-          {banner.description}
-        </ThemedText>
-      )}
+        <>
+          {/* Pela direita: é onde fica a foto. O que sobra da largura é cortado do lado do texto. */}
+          <Image
+            testID={`banner-imagem-${banner.id}`}
+            source={{ uri: data.uri }}
+            onLoad={() => setLoaded(data.uri)}
+            autoplay={false}
+            contentFit="cover"
+            contentPosition="right"
+            transition={150}
+            style={StyleSheet.absoluteFill}
+          />
+          {loaded === data.uri ? (
+            <>
+              <Shade />
+              <ThemedText
+                variant="hero"
+                numberOfLines={4}
+                style={{ position: 'absolute', left: spacing.x5, bottom: spacing.x5, width: '42%', color: colors.onDark }}
+              >
+                {banner.description}
+              </ThemedText>
+            </>
+          ) : null}
+        </>
+      ) : null}
     </Pressable>
   );
 }

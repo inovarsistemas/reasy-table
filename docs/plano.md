@@ -70,7 +70,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - O carrinho abre pela direita, por cima da tela da vez, da borda até o menu lateral; tocar no menu lateral fecha. O botão de carrinho, o
   primeiro dos três do topo, abre e mostra o número de itens; com um envio a confirmar, mostra "!".
 - Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e o X de fechar; itens em
-  cartões, com Editar e Remover; no rodapé, o total, "Adicionar mais itens" (vai para o Cardápio) e "Enviar pedido". O couvert artístico do
+  cartões, com Editar e Remover; no rodapé, o total, "Adicionar mais itens" (vai para o Cardápio) e "Enviar pedido". No
+  rodapé dos painéis a ação principal é o laranja cheio e a outra é só contorno; verde fica para avisos de sucesso. O couvert artístico do
   modelo ficou de fora: a API não manda esse valor.
 
 Diferenças do design: sem número do pedido, "Observação do pedido", "Para a sobremesa" (a API

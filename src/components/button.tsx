@@ -13,8 +13,6 @@ const makeVariants = (colors: Colors) => ({
   ghost: { bg: 'transparent', pressed: colors.bgMuted, fg: colors.ink900, border: 'transparent' },
   /** O ghost sobre fundo escuro. */
   ghostDark: { bg: 'transparent', pressed: colors.darkHover, fg: colors.onDark, border: 'transparent' },
-  /** Conclui: enviar o pedido. */
-  success: { bg: colors.success700, pressed: colors.successPressed, fg: colors.onAction, border: 'transparent' },
   /** O ghost sobre uma faixa colorida. */
   surface: { bg: colors.bgSurface, pressed: colors.bgMuted, fg: colors.ink900, border: 'transparent' },
   danger: { bg: 'transparent', pressed: colors.danger50, fg: colors.danger700, border: 'transparent' },

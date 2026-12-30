@@ -160,9 +160,8 @@ export function Revisar() {
         footer={
           <>
             <DrawerTotal label="Total do pedido" value={total} />
-            <Button size="lg" title="Adicionar mais itens" onPress={() => closeOrder('/cardapio')} style={{ minWidth: 220 }} />
+            <Button variant="secondary" size="lg" title="Adicionar mais itens" onPress={() => closeOrder('/cardapio')} style={{ minWidth: 220 }} />
             <Button
-              variant="success"
               size="lg"
               title={locked && !sending ? 'Tentar de novo' : 'Enviar pedido'}
               disabled={!lines.length}

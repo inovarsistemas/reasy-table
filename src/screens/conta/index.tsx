@@ -95,12 +95,11 @@ function Totals({ order, label }: { order: Order; label: string }) {
         </ThemedText>
       ) : null}
       <DrawerTotal label={label} value={order.total} />
-      <Button size="lg" title="Pedir mais" onPress={() => closeOrder('/cardapio')} style={{ minWidth: 220 }} />
+      <Button variant="secondary" size="lg" title="Pedir mais" onPress={() => closeOrder('/cardapio')} style={{ minWidth: 220 }} />
       {order.status === 'conta' ? (
         <ThemedText variant="bodySecondary">A conta já foi pedida. Aguarde na mesa.</ThemedText>
       ) : (
         <Button
-          variant="success"
           size="lg"
           title="Pedir a conta"
           loading={calling}

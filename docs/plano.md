@@ -34,10 +34,10 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 
 - A busca procura no cardápio inteiro (`search` do PDV: nome ou referência, sem acento). Escolher um grupo ou ir ao
   Início limpa a busca.
-- Sem banner, "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
+- Sem "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
   catálogo (observação do cadastro): três linhas no Cardápio, duas no carrinho, inteira na
   tela do produto.
-- O Início mostra os mais pedidos (quando o PDV já tem) e os grupos.
+- O Início mostra os banners do restaurante, os mais pedidos (quando o PDV já tem) e os grupos.
 
 ## Pedido: como o envio funciona
 
@@ -82,9 +82,22 @@ não tem).
 
 ## Chamar o garçom
 
-- Botão à esquerda da Conta, em todas as telas do cardápio, com os três motivos do contrato, e "Pedir a conta" também no painel da conta.
+- Botão à esquerda da Conta, em todas as telas do cardápio, com "Chamar o garçom", "Pedir a conta" e as opções que o
+  restaurante cadastra; a opção com quantidade pergunta quantos, até o máximo dela. "Limpar a mesa" só aparece com um Reasy sem as
+  configurações. Um 422 recarrega as opções. E "Pedir a conta" também no painel da conta.
 - Cada chamada imprime de novo: o app não reenvia sozinho, e os dois botões ficam desligados enquanto o PDV não responde.
 - O tablet não sabe se o chamado foi atendido, então só diz que a equipe foi avisada.
+
+## Configurações do restaurante
+
+- `GET /v1/device/settings` traz o que o restaurante cadastra no ERP (Gestor > Tablet mesas, IST-462). O app busca ao abrir, ao tocar em
+  "Toque para começar" e depois de um 422 no chamado. Sem a rota (404), fica como antes.
+- **Logo:** no topo do menu lateral, no lugar da logo da Reasy.
+- **Banners:** acima de "Mais pedidos", na proporção 3:1 (a imagem é cortada para caber). O toque abre o produto ou o grupo. O PDV só manda
+  o id do produto e não tem rota para ele, então o app procura no cardápio. `available: false` mostra "Produto indisponível".
+- **Wi-Fi e horário:** botão no cabeçalho do Início. O horário só informa: o tablet funciona fora dele (diferente do comentário da IST-462).
+- Imagens (`GET /v1/device/images/{id}`) ficam no aparelho pelo id. Pendente pergunta de novo em 4 segundos; sem imagem, em 1 minuto, e
+  o banner mostra a descrição.
 
 ## Promoções
 

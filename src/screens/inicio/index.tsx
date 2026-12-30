@@ -5,16 +5,20 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { GroupPhoto } from '@/components/catalog-photo';
+import { dialog } from '@/components/dialog';
 import { Icon } from '@/components/icon';
 import { LoadState } from '@/components/load-state';
 import { TopBar } from '@/components/order/top-bar';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { PROMO, TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
+import { useDeviceSettingsQuery } from '@/data/settings';
 import { spacing, useTheme } from '@/theme';
 import { itemsLabel } from '@/utils/format';
 
-import { ProductRowCard } from './cardapio/product-card';
+import { ProductRowCard } from '../cardapio/product-card';
+import { Banners } from './banners';
+import { restaurantInfo } from './info';
 
 /** Quantos dos mais pedidos aparecem no Início; "Ver todos" abre o resto no Cardápio. */
 const TOP_SHOWN = 6;
@@ -84,11 +88,13 @@ function GroupCard({
   );
 }
 
-/** Começo do cardápio: os mais pedidos e os grupos. */
+/** Começo do cardápio: os banners do restaurante, os mais pedidos e os grupos. */
 export function Inicio() {
   const { colors } = useTheme();
   const { storeName } = useConnection();
   const categories = useCategoriesQuery();
+  const settings = useDeviceSettingsQuery().data;
+  const info = settings ? restaurantInfo(settings) : null;
   const columns = useWindowDimensions().width >= 900 ? 3 : 2;
   const cell = { width: `${100 / columns}%`, padding: spacing.sm } as const;
   return (
@@ -102,8 +108,18 @@ export function Inicio() {
         >
           {storeName}
         </ThemedText>
+        {info ? (
+          <Button
+            variant="ghost"
+            icon={info.icon}
+            iconSize={20}
+            title={info.title}
+            onPress={() => void dialog.alert({ title: info.title, message: info.message, icon: info.icon, okLabel: 'Fechar' })}
+          />
+        ) : null}
       </TopBar>
       <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.x6, paddingVertical: spacing.x4, gap: spacing.x5 }}>
+        {settings ? <Banners banners={settings.banners} onGroup={openGroup} /> : null}
         {categories.data ? (
           <>
             {categories.data.topCount > 0 ? <TopProducts cell={cell} /> : null}

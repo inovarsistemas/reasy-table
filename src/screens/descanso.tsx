@@ -10,6 +10,7 @@ import { SettingsHold } from '@/components/settings-hold';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
 import { useDeviceModeQuery } from '@/data/queries';
+import { useDeviceSettingsQuery } from '@/data/settings';
 import { radius, spacing, useTheme } from '@/theme';
 import { greeting } from '@/utils/greeting';
 
@@ -31,6 +32,7 @@ export function Descanso() {
   const { storeName, tableNumber } = useConnection();
   const hello = useGreeting();
   const mode = useDeviceModeQuery();
+  const settings = useDeviceSettingsQuery();
   const pad = height < 500 ? spacing.x5 : spacing.x7 + spacing.x3;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgDark }}>
@@ -72,8 +74,9 @@ export function Descanso() {
               title="Toque para começar"
               style={{ paddingHorizontal: spacing.x6 }}
               onPress={() => {
-                // Começa um atendimento: a loja pode ter mudado a forma de trabalho desde o último.
+                // Começa um atendimento: a loja pode ter mudado a forma de trabalho ou o que cadastrou desde o último.
                 void mode.refetch();
+                void settings.refetch();
                 router.push('/inicio');
               }}
             />

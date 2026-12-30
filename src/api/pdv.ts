@@ -5,12 +5,14 @@ import type {
   CatalogImage,
   CatalogProducts,
   DeviceOrderResponse,
+  DeviceImageId,
   DeviceInfo,
+  DeviceSettings,
   GroupImage,
   LaunchRequest,
   LaunchResponse,
   ProductImage,
-  WaiterCallReason,
+  WaiterCall,
 } from './types';
 import { LIMITS } from './types';
 
@@ -96,13 +98,36 @@ export function putDeviceTable({ address, token }: Auth, tableNumber: number) {
   return request<{ tableNumber: number }>(address, '/device/table', { method: 'PUT', token, body: { tableNumber } });
 }
 
-/** POST /v1/device/waiter-call. Cada chamada imprime de novo, até o reenvio: não repita sem o cliente pedir. */
-export function callWaiter({ address, token }: Auth, reason: WaiterCallReason) {
-  return request<{ tableNumber: number; reason: WaiterCallReason }>(address, '/device/waiter-call', {
-    method: 'POST',
-    token,
-    body: { reason },
+/** GET /v1/device/settings. null: Reasy ainda sem a rota (404). */
+export async function getDeviceSettings({ address, token }: Auth): Promise<DeviceSettings | null> {
+  try {
+    const s = await request<Partial<DeviceSettings>>(address, '/device/settings', { token });
+    // Um cadastro incompleto some da tela, em vez de derrubar o Início.
+    return {
+      logoImageId: s.logoImageId ?? null,
+      wifi: s.wifi?.name ? s.wifi : null,
+      openingHours: (s.openingHours ?? []).filter((h) => h.startTime && h.endTime),
+      banners: s.banners ?? [],
+      waiterOptions: s.waiterOptions ?? [],
+    };
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+/** GET /v1/device/images/{id}: a logo ou um banner. */
+export function getDeviceImage(auth: Auth, id: DeviceImageId) {
+  return getImage<CatalogImage>(auth, `/device/images/${encodeURIComponent(id)}`, {
+    status: 'none',
+    mimeType: null,
+    base64: null,
   });
+}
+
+/** POST /v1/device/waiter-call. Cada chamada imprime de novo, até o reenvio: não repita sem o cliente pedir. */
+export function callWaiter({ address, token }: Auth, call: WaiterCall) {
+  return request<unknown>(address, '/device/waiter-call', { method: 'POST', token, body: call });
 }
 
 /** Esperas entre os reenvios do lançamento (§10): 1, 2, 4 e 8 s. */

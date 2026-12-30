@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native';
 
-import type { CatalogPhoto } from '@/data/catalog-images';
+import type { CatalogPhoto } from '@/data/image-files';
 
 import { ProductPhoto } from './catalog-photo';
 

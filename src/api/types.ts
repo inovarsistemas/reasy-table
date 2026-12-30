@@ -202,8 +202,33 @@ export type LaunchResponse = {
   notLaunched?: NotLaunchedItem[] | null;
 };
 
-/** Motivos de POST /v1/device/waiter-call. */
+/** Id de uma imagem de GET /v1/device/images/{id}: muda quando a imagem muda. */
+export type DeviceImageId = number | string;
+/** weekday: 0 (domingo) a 6 (sábado). endTime menor que startTime termina no dia seguinte. */
+export type OpeningHour = { weekday: number; startTime: string; endTime: string };
+export type Banner = {
+  id: number | string;
+  description: string;
+  imageId: DeviceImageId | null;
+  /** null: o toque não abre nada. available false: produto ou grupo que saiu do cardápio. */
+  target: { type: 'product' | 'group'; productId?: number | null; groupName?: string | null; available: boolean } | null;
+};
+/** maxQuantity null: sem limite. */
+export type WaiterOption = { id: number; name: string; hasQuantity: boolean; maxQuantity: number | null };
+/** GET /v1/device/settings: o que o restaurante cadastra no ERP. Reasy antigo não tem. */
+export type DeviceSettings = {
+  logoImageId: DeviceImageId | null;
+  /** password null: rede sem senha. */
+  wifi: { name: string; password: string | null } | null;
+  openingHours: OpeningHour[];
+  banners: Banner[];
+  waiterOptions: WaiterOption[];
+};
+
+/** Motivos fixos de POST /v1/device/waiter-call. */
 export type WaiterCallReason = 'chamar_garcom' | 'pedir_conta' | 'limpar_mesa';
+/** Um motivo fixo ou uma opção do restaurante, nunca os dois. quantity só quando a opção tem quantidade. */
+export type WaiterCall = { reason: WaiterCallReason } | { optionId: number; quantity?: number };
 
 // Limites do contrato
 export const LIMITS = {

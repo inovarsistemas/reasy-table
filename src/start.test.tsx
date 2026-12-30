@@ -19,6 +19,7 @@ const mockListeners = new Set<() => void>();
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
+jest.mock('@/data/settings', () => ({ useDeviceSettingsQuery: () => ({ data: undefined }), useDeviceImage: () => ({}) }));
 jest.mock('@/data/queries', () => ({
   useAuthed: () => ({ ready: true, run: jest.fn() }),
   useProductQuery: () => ({ data: undefined }),

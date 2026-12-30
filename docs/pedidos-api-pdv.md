@@ -12,7 +12,7 @@
 
 ## Para completar o design
 
-- Dados do restaurante: logo, foto para o descanso, horário, endereço e Wi-Fi.
-- Destaques: banners, "Novidade", combos e "Combina com".
+- Dados do restaurante: foto para o descanso e endereço.
+- Destaques: "Novidade", combos e "Combina com".
 - Observação geral do pedido.
 - Avaliação do atendimento.

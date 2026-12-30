@@ -1,5 +1,5 @@
 /** Consultas ao PDV com React Query. */
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { ApiError, NetworkError } from '@/api/errors';
@@ -149,6 +149,30 @@ export function useProductsQuery(category: string | undefined, search: string) {
 const findProduct = (pages: CatalogProducts[] | undefined, id: number) =>
   pages?.flatMap((p) => p.data).find((p) => p.id === id);
 
+/** O produto numa lista já carregada e ainda válida. */
+function cachedProduct(queryClient: QueryClient, id: number) {
+  for (const query of queryClient.getQueryCache().findAll({ queryKey: ['catalog', 'products'] })) {
+    const product = findProduct((query.state.data as InfiniteData<CatalogProducts> | undefined)?.pages, id);
+    if (product && !query.state.isInvalidated) return { product, updatedAt: query.state.dataUpdatedAt };
+  }
+  return undefined;
+}
+
+/** Acha um produto só pelo id (é o que o banner traz). A API não tem rota para isso: sem ele à mão, percorre o cardápio. */
+export function useFindProduct() {
+  const { run } = useAuthed();
+  const queryClient = useQueryClient();
+  return async (id: number): Promise<CatalogProduct | null> => {
+    const known = cachedProduct(queryClient, id);
+    if (known) return known.product;
+    for (let page = 1; ; page++) {
+      const res = await run((auth) => getProducts(auth, { page }));
+      const product = findProduct([res], id);
+      if (product || page >= res.totalPages) return product ?? null;
+    }
+  };
+}
+
 /**
  * Um produto com as perguntas dele. A API não tem rota de um produto só: usa o que a lista já carregou e, sem
  * isso (lista velha ou catálogo que mudou), busca pelo nome: o PDV não procura pelo id.
@@ -157,13 +181,7 @@ const findProduct = (pages: CatalogProducts[] | undefined, id: number) =>
 export function useProductQuery({ id, name }: { id: number; name: string }) {
   const { ready, run } = useAuthed();
   const queryClient = useQueryClient();
-  const cached = () => {
-    for (const query of queryClient.getQueryCache().findAll({ queryKey: ['catalog', 'products'] })) {
-      const product = findProduct((query.state.data as InfiniteData<CatalogProducts> | undefined)?.pages, id);
-      if (product && !query.state.isInvalidated) return { product, updatedAt: query.state.dataUpdatedAt };
-    }
-    return undefined;
-  };
+  const cached = () => cachedProduct(queryClient, id);
   return useQuery<CatalogProduct | null>({
     queryKey: queryKeys.product(id),
     queryFn: () =>

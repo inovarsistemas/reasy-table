@@ -14,8 +14,10 @@ export type DialogOptions = {
   message?: string;
   icon?: IconName;
   tone?: Tone;
-  /** Uma ação ocupa a largura toda; duas ficam lado a lado (a primeira à esquerda); três ou mais, empilhadas. */
+  /** Uma ação ocupa a largura toda; duas ficam lado a lado (a primeira à esquerda); três ou mais, empilhadas; se não couberem, rolam, e as `ghost` ficam sempre à vista. */
   actions: DialogAction[];
+  /** Mostra − 1 +. A ação `confirm` devolve o número escolhido no lugar do value. max null: sem limite. */
+  quantity?: { max: number | null };
   /** Voltar do Android ou tocar fora fecha e devolve null. Padrão: true. */
   dismissable?: boolean;
 };
@@ -75,6 +77,21 @@ export const dialog = {
       tone: o.tone,
       actions: [{ label: o.okLabel ?? 'OK', variant: 'primary' }],
     });
+  },
+
+  /** Pergunta quantos. null se a pessoa desistiu. */
+  async quantity(o: { title: string; message?: string; max: number | null; confirmLabel: string; icon?: IconName }) {
+    const value = await show({
+      title: o.title,
+      message: o.message,
+      icon: o.icon,
+      quantity: { max: o.max },
+      actions: [
+        { label: 'Cancelar', value: 'cancel', variant: 'secondary' },
+        { label: o.confirmLabel, value: 'confirm', variant: 'primary' },
+      ],
+    });
+    return value === null || value === 'cancel' ? null : Number(value);
   },
 
   /** Pergunta de confirmação. Resolve true só se a pessoa tocar na ação de confirmar. */

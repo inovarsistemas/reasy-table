@@ -1,9 +1,11 @@
+import { Image } from 'expo-image';
 import { router, usePathname, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnection } from '@/connection/connection-provider';
+import { useDeviceImage, useDeviceSettingsQuery } from '@/data/settings';
 import { radius, spacing, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './icon';
@@ -12,11 +14,20 @@ import { isDrawerRoute, SidebarScrim } from './order/drawer';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
+export const SIDEBAR_WIDTH = 108;
+
 // Mais entra aqui junto com a tela dele.
 const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string[] }[] = [
   { href: '/inicio', label: 'Início', icon: 'casa' },
   { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: ['/produto/'] },
 ];
+
+/** A logo do restaurante; sem ela, a da Reasy. */
+function Brand() {
+  const { data } = useDeviceImage(useDeviceSettingsQuery().data?.logoImageId ?? null);
+  if (data?.status !== 'ready') return <Logo height={24} />;
+  return <Image source={{ uri: data.uri }} autoplay={false} contentFit="contain" style={{ width: 84, height: 72 }} aria-hidden />;
+}
 
 /** Menu lateral do cardápio, com o número da mesa no pé. */
 export function Sidebar() {
@@ -28,9 +39,9 @@ export function Sidebar() {
   if (current !== pathname && !isDrawerRoute(current)) setPathname(current);
   const { tableNumber } = useConnection();
   return (
-    <View style={{ width: 108 + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
+    <View style={{ width: SIDEBAR_WIDTH + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
       <View style={{ height: 96, alignItems: 'center', justifyContent: 'center' }}>
-        <Logo height={24} />
+        <Brand />
       </View>
       <View style={{ flex: 1, gap: spacing.sm }}>
         {ITEMS.map((item) => {

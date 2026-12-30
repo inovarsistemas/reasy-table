@@ -9,13 +9,21 @@ const mockCall = jest.fn();
 jest.mock('@/api/pdv', () => ({ callWaiter: (...a: unknown[]) => mockCall(...a) }));
 jest.mock('@/data/queries', () => ({ useAuthed: () => ({ run: (fn: (auth: object) => unknown) => fn({}) }) }));
 
+let mockSettings: object | null;
+const mockRefetch = jest.fn();
+jest.mock('@/data/settings', () => ({ useDeviceSettingsQuery: () => ({ data: mockSettings, refetch: mockRefetch }) }));
+
 const title = () => current()?.options.title;
 const tap = (value: string | null) => act(async () => settle(current()!.id, value));
 const hook = async () => (await renderHook(() => useWaiterCall())).result;
 
-beforeEach(() => mockCall.mockReset());
+beforeEach(() => {
+  mockCall.mockReset();
+  mockRefetch.mockReset();
+  mockSettings = null;
+});
 
-it('pergunta o motivo, chama com ele e confirma', async () => {
+it('Reasy sem configurações: pergunta o motivo, chama com ele e confirma', async () => {
   mockCall.mockResolvedValue({});
   const result = await hook();
   await act(async () => void result.current.choose());
@@ -23,7 +31,7 @@ it('pergunta o motivo, chama com ele e confirma', async () => {
     'Chamar o garçom', 'Pedir a conta', 'Limpar a mesa', 'Cancelar',
   ]);
   await tap('limpar_mesa');
-  expect(mockCall.mock.calls).toEqual([[{}, 'limpar_mesa']]);
+  expect(mockCall.mock.calls).toEqual([[{}, { reason: 'limpar_mesa' }]]);
   expect(title()).toBe('A limpeza da mesa foi pedida');
   await tap('OK');
 });
@@ -76,4 +84,41 @@ it('recusado mostra o texto da tela, não o do PDV; revogado não mostra nada', 
   await act(async () => void result.current.call('chamar_garcom'));
   expect(current()).toBeUndefined();
   expect(result.current.calling).toBe(false);
+});
+
+it('com as opções do restaurante: pede a quantidade só de quem tem', async () => {
+  mockSettings = {
+    waiterOptions: [
+      { id: 1, name: 'Guardanapo', hasQuantity: true, maxQuantity: 5 },
+      { id: 2, name: 'Tirar uma dúvida', hasQuantity: false, maxQuantity: null },
+    ],
+  };
+  mockCall.mockResolvedValue({});
+  const result = await hook();
+  await act(async () => void result.current.choose());
+  expect(current()?.options.actions.map((a) => a.label)).toEqual([
+    'Chamar o garçom', 'Pedir a conta', 'Guardanapo', 'Tirar uma dúvida', 'Cancelar',
+  ]);
+  await tap('opcao-1');
+  expect(current()?.options.quantity).toEqual({ max: 5 });
+  await tap('3');
+  expect(mockCall).toHaveBeenLastCalledWith({}, { optionId: 1, quantity: 3 });
+  await tap('OK');
+
+  await act(async () => void result.current.choose());
+  await tap('opcao-2');
+  expect(mockCall).toHaveBeenLastCalledWith({}, { optionId: 2 });
+  await tap('OK');
+
+  await act(async () => void result.current.choose());
+  await tap('opcao-1');
+  await tap('cancel');
+  expect(mockCall).toHaveBeenCalledTimes(2);
+
+  mockCall.mockRejectedValueOnce(new ApiError(422, 'business', 'x'));
+  await act(async () => void result.current.choose());
+  await tap('opcao-2');
+  expect(mockRefetch).toHaveBeenCalledTimes(1);
+  expect(title()).toBe('Não foi possível chamar por aqui');
+  await tap('OK');
 });

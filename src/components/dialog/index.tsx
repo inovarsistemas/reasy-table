@@ -60,7 +60,7 @@ export function DialogHost() {
             onStartShouldSetResponder={() => true}
             style={{
               width: '100%',
-              maxWidth: large ? 860 : 460,
+              maxWidth: large ? 860 : 520,
               maxHeight: '100%',
               backgroundColor: colors.bgSurface,
               borderRadius: radius.md,

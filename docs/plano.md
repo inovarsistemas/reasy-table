@@ -60,7 +60,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - **Enviado:** o carrinho fecha, o cliente volta para onde estava e um toast diz "Pedido enviado com sucesso" por 4 segundos.
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
-- Todo item novo avisa num toast "Adicionado ao carrinho" com o nome; com sugestão, depois da resposta dela.
+- Depois de cada item novo, uma janela pergunta: "Continuar pedindo" volta ao último cardápio aberto e "Enviar pedido" abre o
+  carrinho, onde o cliente confere e envia. Com sugestão, vem depois da resposta dela.
 - **Sugestão** (`suggestedProductId`): oferecida depois que o item entra no pedido, só se o sugerido estiver no cardápio. Aceita, entra com
   uma unidade; com perguntas, abre a janela dela. Aparece numa
   janela grande, com a foto no topo (em movimento, como no Cardápio), a descrição, o preço e os botões Não e Sim. O item sugerido não oferece outro, e editar um item também não.

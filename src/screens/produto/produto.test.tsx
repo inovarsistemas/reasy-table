@@ -3,13 +3,16 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import type { CatalogProduct } from '@/api/types';
 import { cart } from '@/cart/store';
 import { current, settle } from '@/components/dialog/store';
-import { toast } from '@/components/toast';
 
 import { Produto } from '.';
 import { closeProduct, openProduct, useProductDialog, type OpenProduct } from './open';
 
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
 
+const mockMenu = jest.fn();
+const mockDrawer = jest.fn();
+jest.mock('expo-router', () => ({ router: { dismissTo: (to: string) => mockMenu(to) } }));
+jest.mock('@/components/order/drawer', () => ({ openDrawer: (to: string) => mockDrawer(to) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 
@@ -39,9 +42,14 @@ const answerFirst = async () => {
   await screen.findByText('Passo 2 de 3');
 };
 
-let toasted: jest.SpyInstance;
+/** A pergunta depois que o item entra: o que diz e, com `value`, a resposta. */
+const asked = () => current()?.options.message;
+const answer = (value: string | null) => act(async () => settle(current()!.id, value));
+
 beforeEach(async () => {
-  toasted = jest.spyOn(toast, 'success').mockClear();
+  while (current()) settle(current()!.id, null);
+  mockMenu.mockClear();
+  mockDrawer.mockClear();
   cart.clear();
   closeProduct();
   shown = (await renderHook(useProductDialog)).result;
@@ -147,7 +155,7 @@ it('uma pergunta por passo: não avança sem a obrigatória; no fim, vai para o 
     { productId: 7, price: 30, qty: 1, note: 'sem sal', asks: true, answers: [{ answerId: 10 }, { answerId: 20 }] },
   ]);
   expect(closed()).toBe(true);
-  expect(toasted).toHaveBeenCalledWith('Adicionado ao carrinho: Burger');
+  expect(asked()).toMatch(/^Burger\. Quer continuar/);
 });
 
 it('editar abre com as escolhas do item e salva nele', async () => {
@@ -163,7 +171,7 @@ it('editar abre com as escolhas do item e salva nele', async () => {
   await press('button', 'Aumentar quantidade');
   await press('button', /^Salvar/);
   expect(cart.get().lines).toMatchObject([{ qty: 3, note: 'sem sal', answers: [{ answerId: 11 }] }]);
-  expect(toasted).not.toHaveBeenCalled();
+  expect(current()).toBeUndefined();
 });
 
 it('loja que não aceita pedido pelo tablet: só o cardápio', async () => {
@@ -174,6 +182,25 @@ it('loja que não aceita pedido pelo tablet: só o cardápio', async () => {
   expect(screen.getByText('Para pedir, chame o garçom.')).toBeTruthy();
   for (const question of ['Ponto da carne', 'Adicionais']) expect(screen.getByText(question)).toBeTruthy();
   for (const name of [/^Adicionar/, 'Avançar']) expect(screen.queryByRole('button', { name })).toBeNull();
+});
+
+it('depois de adicionar, pergunta: continuar volta ao cardápio, enviar abre o carrinho, fechar não sai do lugar', async () => {
+  mockCatalog = {};
+  const add = async () => {
+    const view = await open();
+    await press('button', /^Adicionar/);
+    await view.unmount();
+  };
+  await add();
+  await answer(null);
+  expect(mockMenu).not.toHaveBeenCalled();
+  expect(mockDrawer).not.toHaveBeenCalled();
+  await add();
+  await answer('menu');
+  expect(mockMenu.mock.calls).toEqual([['/cardapio']]);
+  await add();
+  await answer('cart');
+  expect(mockDrawer.mock.calls).toEqual([['/revisar']]);
 });
 
 describe('sugestão', () => {
@@ -192,16 +219,16 @@ describe('sugestão', () => {
   it('aceita, entra como item comum; recusada, não entra nada', async () => {
     await add();
     expect(current()?.options.title).toBe('Você gostaria de Batata para acompanhar?');
-    expect(toasted).not.toHaveBeenCalled();
     await act(async () => settle(current()!.id, 'confirm'));
     expect(cart.get().lines).toMatchObject([{ productId: 7 }, { productId: 9, qty: 1, price: 12 }]);
-    expect(toasted).toHaveBeenLastCalledWith('Adicionados ao carrinho: Burger e Batata');
+    expect(asked()).toMatch(/^Burger e Batata\. /);
+    await answer(null);
     cart.clear();
     await screen.unmount();
     await add();
     await act(async () => settle(current()!.id, 'cancel'));
     expect(cart.get().lines).toMatchObject([{ productId: 7 }]);
-    expect(toasted).toHaveBeenLastCalledWith('Adicionado ao carrinho: Burger');
+    expect(asked()).toMatch(/^Burger\. /);
   });
 
   it('com perguntas, abre a janela dela, que não oferece outra', async () => {
@@ -210,8 +237,9 @@ describe('sugestão', () => {
     await act(async () => settle(current()!.id, 'confirm'));
     expect(shown.current).toMatchObject({ product: { id: 9 }, suggested: true, asks: true });
     expect(cart.get().lines).toHaveLength(1);
+    expect(current()).toBeUndefined();
     await screen.unmount();
     await add({ suggested: true });
-    expect(current()).toBeUndefined();
+    expect(asked()).toMatch(/^Burger\. Quer continuar/);
   });
 });

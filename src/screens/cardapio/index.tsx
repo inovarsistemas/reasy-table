@@ -11,7 +11,6 @@ import { ThemedText } from '@/components/themed-text';
 import { categoryOf, useMenu } from '@/data/menu';
 import { PROMO, TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
-import { fitWord } from '@/utils/fit';
 import { itemsLabel } from '@/utils/format';
 import { useDebounced } from '@/utils/use-debounced';
 
@@ -97,14 +96,13 @@ function ProductList({ group, search, title }: { group: string; search: string; 
 
 /** Cardápio: grupos à esquerda e os produtos do grupo escolhido, um por linha. '' = todos. */
 export function Cardapio({ group, onPick }: { group: string; onPick: (group: string) => void }) {
-  const { colors, textStyles } = useTheme();
+  const { colors } = useTheme();
   const categories = useCategoriesQuery();
   const data = categories.data;
   // O grupo pode ter saído do cardápio (ou a promoção ter acabado) depois de escolhido: volta para todos.
   const exists = !data || group === TOP || (group === PROMO ? !!data.promoCount : data.groups.some((g) => g.name === group));
   const known = exists ? group : '';
   const category = categoryOf(useMenu(), known);
-  const title = category?.name ?? 'Cardápio';
 
   const [query, setQuery] = useState('');
   const debounced = useDebounced(query.trim(), 300);
@@ -119,19 +117,6 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
   return (
     <View style={{ flex: 1 }}>
       <TopBar>
-        {/* A busca começa alinhada com os produtos. */}
-        <ThemedText
-          variant="dialogTitle"
-          accessibilityRole="header"
-          style={{
-            width: GROUPS_WIDTH - spacing.xl * 2 + spacing.x4,
-            paddingLeft: spacing.xs,
-            color: colors.onDark,
-            fontSize: fitWord(title, textStyles.dialogTitle.fontSize, 12),
-          }}
-        >
-          {title}
-        </ThemedText>
         <View style={{ flex: 1 }}>
           <TextField
             label="Busca"

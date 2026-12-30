@@ -107,12 +107,10 @@ it('na categoria, mostra só os grupos dela; os destaques ficam na padrão', asy
   ];
   mockItems = [{ id: 1, name: 'Malbec', price: 90, isNew: true, groupName: 'Vinhos', questions: [] }];
   const { rerender } = await render(<Cardapio group="Vinhos" onPick={jest.fn()} />);
-  expect(screen.getByText('Bebidas')).toBeTruthy();
   expect(tabs()).toEqual(['Vinhos']);
   expect(screen.getByRole('button', { name: 'Malbec, novidade, R$ 90,00' })).toBeTruthy();
   expect(screen.getByText('Novidade')).toBeTruthy();
   await rerender(<Cardapio group="" onPick={jest.fn()} />);
-  expect(screen.getByText('Comidas')).toBeTruthy();
   expect(tabs()).toEqual(['Mais pedidos', 'Todos']);
   mockMenu = [];
 });

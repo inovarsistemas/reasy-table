@@ -5,7 +5,6 @@ import { Button } from '@/components/button';
 import { Logo } from '@/components/logo';
 import { TopBar } from '@/components/order/top-bar';
 import { ThemedText } from '@/components/themed-text';
-import { useConnection } from '@/connection/connection-provider';
 import { useMenuOnly } from '@/data/queries';
 import { useDeviceSettingsQuery } from '@/data/settings';
 import { spacing, useTheme } from '@/theme';
@@ -31,22 +30,11 @@ function Welcome() {
 
 /** Começo do atendimento: os banners do restaurante em todo o espaço abaixo do cabeçalho. */
 export function Inicio() {
-  const { colors } = useTheme();
-  const { storeName } = useConnection();
   const query = useDeviceSettingsQuery();
   const settings = query.data;
   return (
     <View style={{ flex: 1 }}>
-      <TopBar>
-        <ThemedText
-          variant="pageTitle"
-          accessibilityRole="header"
-          numberOfLines={1}
-          style={{ flexShrink: 1, marginLeft: spacing.x4, color: colors.onDark }}
-        >
-          {storeName}
-        </ThemedText>
-      </TopBar>
+      <TopBar />
       {settings?.banners.length ? (
         <Banners banners={settings.banners} onGroup={openGroup} />
       ) : // Na primeira busca ainda não se sabe se há banners: espera, para o convite não piscar antes deles.

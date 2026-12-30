@@ -10,7 +10,6 @@ import { Banners, ROTATE_MS } from './banners';
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() }, usePathname: () => '/inicio' }));
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/components/order/top-bar', () => ({ TopBar: () => null }));
-jest.mock('@/connection/connection-provider', () => ({ useConnection: () => ({ storeName: 'Casa' }) }));
 jest.mock('@/screens/produto/open', () => ({ openProduct: jest.fn() }));
 const mockFind = jest.fn(async (id: number) => ({ id, name: 'Burger' }));
 jest.mock('@/data/queries', () => ({ useFindProduct: () => mockFind, useMenuOnly: () => false }));

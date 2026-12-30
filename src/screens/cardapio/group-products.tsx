@@ -12,6 +12,9 @@ import { spacing, useTheme } from '@/theme';
 import type { GroupItem } from './group-list';
 import { CARD_HEIGHT, ProductCard } from './product-card';
 
+/** Meio cartão abaixo do topo: a ponta que sobra do último produto não segura a marca no grupo que já passou. */
+const LEAD = CARD_HEIGHT / 2;
+
 /** Um lugar na lista: o nome do grupo que começa, um produto, o espaço de um que ainda não chegou ou o aviso de um grupo. */
 type Row = { key: string; group: string; title?: string; product?: CatalogProduct; notice?: 'empty' | 'error' };
 
@@ -69,9 +72,10 @@ export function GroupProducts({ groups, selected, onReach }: Props) {
     const height = e.layoutMeasurement.height;
     const max = e.contentSize.height - height;
     if (max <= 0) return;
-    // Vale o produto no topo da tela. Perto do fim a linha desce até embaixo, para os últimos grupos também terem a vez.
+    // Vale o que está quase no topo da tela. Perto do fim a linha desce até embaixo, para os últimos grupos também terem a vez.
     const ramp = Math.min(max, height);
-    const line = y + height * Math.min(1, Math.max(0, (y - max + ramp) / ramp)) - ref.getFirstItemOffset();
+    const near = Math.min(1, Math.max(0, (y - max + ramp) / ramp));
+    const line = y + LEAD + (height - LEAD) * near - ref.getFirstItemOffset();
     const { startIndex, endIndex } = ref.computeVisibleIndices();
     let i = Math.max(0, startIndex);
     for (; i < endIndex; i++) {

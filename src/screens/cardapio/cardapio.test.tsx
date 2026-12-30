@@ -158,9 +158,10 @@ describe('rolagem entre grupos', () => {
   it('entrar no próximo grupo marca ele na coluna, sem pular a lista', async () => {
     const { onPick, go } = await grouped();
     await fireEvent(screen.getByTestId('produtos'), 'scrollBeginDrag');
-    await scroll(150);
+    await scroll(120);
     expect(onPick).not.toHaveBeenCalled();
-    await scroll(210);
+    // Falta só a ponta do último produto.
+    await scroll(150);
     expect(onPick.mock.calls).toEqual([['Carnes']]);
     await go('Carnes');
     expect(mockJump).not.toHaveBeenCalled();

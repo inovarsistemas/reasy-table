@@ -37,7 +37,7 @@ export function HeaderAction({
         <LucideIcon name={icon} size={30} color={colors.onAction} />
         {badge}
       </View>
-      <ThemedText variant="buttonSm" style={{ color: colors.onAction }}>
+      <ThemedText variant="nav" style={{ color: colors.onAction }}>
         {lines.join('\n')}
       </ThemedText>
     </Pressable>

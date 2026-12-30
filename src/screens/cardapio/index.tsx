@@ -126,6 +126,7 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
           style={{
             width: GROUPS_WIDTH - spacing.xl * 2 + spacing.x4,
             paddingLeft: spacing.xs,
+            color: colors.onDark,
             fontSize: fitWord(title, textStyles.dialogTitle.fontSize, 12),
           }}
         >

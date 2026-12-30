@@ -33,6 +33,7 @@ function Welcome() {
 
 /** Começo do atendimento: os banners do restaurante em todo o espaço abaixo do cabeçalho. */
 export function Inicio() {
+  const { colors } = useTheme();
   const { storeName } = useConnection();
   const query = useDeviceSettingsQuery();
   const settings = query.data;
@@ -44,13 +45,13 @@ export function Inicio() {
           variant="pageTitle"
           accessibilityRole="header"
           numberOfLines={1}
-          style={{ flexShrink: 1, marginLeft: spacing.x4 }}
+          style={{ flexShrink: 1, marginLeft: spacing.x4, color: colors.onDark }}
         >
           {storeName}
         </ThemedText>
         {info ? (
           <Button
-            variant="ghost"
+            variant="ghostDark"
             icon={info.icon}
             iconSize={20}
             title={info.title}

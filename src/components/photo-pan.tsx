@@ -10,16 +10,28 @@ const MOVE_MS = 6000;
 const progress = new Animated.Value(0);
 let users = 0;
 let target = 1;
+/** O movimento da vez. Só ele continua: um que foi trocado ou parado termina sem chamar o próximo. */
+let running: Animated.CompositeAnimation | null = null;
 
 function move() {
-  Animated.sequence([
+  const run = Animated.sequence([
     Animated.delay(HOLD_MS),
     Animated.timing(progress, { toValue: target, duration: MOVE_MS, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-  ]).start(({ finished }) => {
-    if (!finished) return;
-    target = 1 - target;
+  ]);
+  running = run;
+  run.start(({ finished }) => {
+    if (running !== run) return;
+    // O Animated para o valor quando a última foto sai da tela (numa busca, ao trocar de grupo). Ele
+    // segue para as próximas fotos.
+    if (finished) target = 1 - target;
     move();
   });
+}
+
+function stop() {
+  const run = running;
+  running = null;
+  run?.stop();
 }
 
 /** Mantém as fotos em movimento enquanto `active`. Parada, a foto fica onde estava e continua dali. */
@@ -36,7 +48,7 @@ export function usePhotoPan(active: boolean) {
     });
     return () => {
       gone = true;
-      if (on && --users === 0) progress.stopAnimation();
+      if (on && --users === 0) stop();
     };
   }, [active]);
 }

@@ -8,7 +8,7 @@ import CardapioRoute from './app/(cardapio)/(abas)/cardapio';
 import CardapioLayout from './app/(cardapio)/_layout';
 import RootLayout from './app/_layout';
 import { cart } from './cart/store';
-import { closeOrder } from './components/order/drawer';
+import { closeOrder, OrderDrawer } from './components/order/drawer';
 import { TopBar } from './components/order/top-bar';
 import { toast } from './components/toast';
 import { openProduct } from './screens/produto/open';
@@ -100,7 +100,9 @@ const open = async (state: State) => {
     },
     '(cardapio)/(abas)/cardapio': CardapioRoute,
     '(cardapio)/(abas)/mais': page('mais'),
-    '(cardapio)/revisar': page('revisar'),
+    '(cardapio)/revisar': function Revisar() {
+      return <OrderDrawer>{null}</OrderDrawer>;
+    },
     '(cardapio)/conta': page('conta'),
     '(cardapio)/garcom': page('garcom'),
     ajustes: page('ajustes'),
@@ -291,5 +293,27 @@ it('a Conta abre por cima e o Cardápio continua como estava', async () => {
   expect(screen.queryByRole('tab', { name: 'Conta' })).toBeNull();
   await tab('Cardápio');
   expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByText('grupo:Vinhos')).toBeTruthy();
+});
+
+it('fechar o carrinho indo ao Cardápio: sai do Início; de outro grupo, continua nele', async () => {
+  const toMenu = async () => {
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Carrinho/ })));
+    await settle();
+    expect(app.getPathname()).toBe('/revisar');
+    await act(async () => {
+      closeOrder('/cardapio');
+      await jest.advanceTimersByTimeAsync(1_000);
+    });
+    await settle();
+    expect(app.getPathname()).toBe('/cardapio');
+    expect(screen.getByRole('tab', { name: 'Cardápio' })).toBeSelected();
+  };
+  await open(READY);
+  await go('/inicio');
+  await toMenu();
+  await act(async () => fireEvent.press(screen.getByText('Escolher vinhos')));
+  await settle();
+  await toMenu();
   expect(screen.getByText('grupo:Vinhos')).toBeTruthy();
 });

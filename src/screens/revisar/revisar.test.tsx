@@ -23,7 +23,7 @@ jest.mock('@/components/dialog', () => ({ dialog: { confirm: jest.fn(), alert: j
 const mockToast = jest.fn();
 const mockClose = jest.fn();
 jest.mock('@/components/toast', () => ({ toast: { success: (t: string) => mockToast(t) } }));
-jest.mock('@/components/order/drawer', () => ({ closeOrder: () => mockClose(), useOrderDrawerWidth: () => 1024 }));
+jest.mock('@/components/order/drawer', () => ({ closeOrder: (...to: string[]) => mockClose(...to), useOrderDrawerWidth: () => 1024 }));
 jest.mock('@/connection/connection-provider', () => ({ useConnection: () => ({ status: 'online', tableNumber: 5 }) }));
 jest.mock('@/data/queries', () => ({ useProductQuery: () => ({}), useDeviceModeQuery: () => ({ refetch: async () => ({ data: mockMode }) }) }));
 
@@ -47,6 +47,12 @@ it('limpa o carrinho só depois de confirmar', async () => {
   expect(await screen.findByText('Seu carrinho está vazio')).toBeTruthy();
   expect(cart.get().lines).toEqual([]);
   expect(button('Limpar carrinho')).toBeNull();
+});
+
+it('"Adicionar mais itens" leva ao cardápio', async () => {
+  await render(<Revisar />);
+  await fireEvent.press(button('Adicionar mais itens')!);
+  expect(mockClose.mock.calls).toEqual([['/cardapio']]);
 });
 
 it('com um envio a confirmar, não deixa limpar, remover nem editar', async () => {

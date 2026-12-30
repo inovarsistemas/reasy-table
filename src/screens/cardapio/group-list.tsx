@@ -1,73 +1,69 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 
 import type { CatalogCategories } from '@/api/types';
-import { ThemedText } from '@/components/themed-text';
-import { TOP } from '@/data/queries';
-import { controlHeight, radius, spacing, useTheme } from '@/theme';
+import { NavItem } from '@/components/nav-item';
+import type { MenuItem } from '@/data/menu';
+import { PROMO, TOP } from '@/data/queries';
+import { spacing } from '@/theme';
 
-/** Coluna de grupos. '' = todos. "Mais pedidos" só aparece quando o PDV já tem o que mostrar. */
+/** `count`: quantos produtos o PDV diz que o grupo tem. */
+export type GroupItem = { value: string; label: string; count: number };
+
+/**
+ * O que a coluna lista, na ordem: os grupos da categoria, ou todos se o restaurante não usa categorias. "Mais pedidos" e
+ * "Promoções" ficam na padrão, e só quando o PDV tem o que mostrar.
+ */
+export function groupItems(categories: CatalogCategories, category?: MenuItem): GroupItem[] {
+  const highlights = [
+    ...(categories.topCount > 0 ? [{ value: TOP, label: 'Mais pedidos', count: categories.topCount }] : []),
+    ...(categories.promoCount ? [{ value: PROMO, label: 'Promoções', count: categories.promoCount }] : []),
+  ];
+  return [
+    ...(!category || category.isDefault ? highlights : []),
+    ...(category?.groups ?? categories.groups).map((g) => ({ value: g.name, label: g.name, count: g.count })),
+  ];
+}
+
+/** Coluna de grupos, com os mesmos itens do menu lateral. selected null = nenhum marcado (durante uma busca). */
 export function GroupList({
-  categories,
+  items,
   selected,
   onPick,
 }: {
-  categories: CatalogCategories;
-  selected: string;
+  items: GroupItem[];
+  selected: string | null;
   onPick: (group: string) => void;
 }) {
-  const { colors } = useTheme();
-  const items = [
-    { value: '', label: 'Todos', count: categories.total },
-    ...(categories.topCount > 0 ? [{ value: TOP, label: 'Mais pedidos', count: categories.topCount }] : []),
-    ...categories.groups.map((g) => ({ value: g.name, label: g.name, count: g.count })),
-  ];
+  // A rolagem dos produtos troca o grupo sozinha: o marcado não pode ficar fora da coluna.
+  const scroll = useRef<ScrollViewInstance>(null);
+  const places = useRef(new Map<string, { y: number; height: number }>());
+  const view = useRef({ y: 0, height: 0 });
+  useEffect(() => {
+    const at = selected === null ? undefined : places.current.get(selected);
+    const { y, height } = view.current;
+    if (!at || !height) return;
+    if (at.y < y + spacing.lg) scroll.current?.scrollTo({ y: at.y - spacing.lg });
+    else if (at.y + at.height > y + height - spacing.lg) scroll.current?.scrollTo({ y: at.y + at.height - height + spacing.lg });
+  }, [selected]);
   return (
-    <ScrollView contentContainerStyle={{ paddingVertical: spacing.lg }}>
-      <ThemedText variant="overline" style={{ paddingHorizontal: spacing.x3, paddingVertical: spacing.md }}>
-        Grupos
-      </ThemedText>
-      {items.map((item) => {
-        const on = item.value === selected;
-        return (
-          <Pressable
-            key={item.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            onPress={() => onPick(item.value)}
-            style={({ pressed }) => ({
-              minHeight: controlHeight.lg,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing.md,
-              paddingHorizontal: spacing.x3,
-              paddingVertical: spacing.md,
-              backgroundColor: on || pressed ? colors.bgMuted : 'transparent',
-            })}
-          >
-            {on ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  top: spacing.lg,
-                  bottom: spacing.lg,
-                  width: 3,
-                  borderRadius: radius.full,
-                  backgroundColor: colors.brand500,
-                }}
-              />
-            ) : null}
-            <ThemedText
-              variant="body"
-              numberOfLines={2}
-              style={{ flex: 1, fontWeight: on ? '700' : '500', color: on ? colors.ink900 : colors.ink700 }}
-            >
-              {item.label}
-            </ThemedText>
-            <ThemedText variant="meta">{item.count}</ThemedText>
-          </Pressable>
-        );
-      })}
+    <ScrollView
+      ref={scroll}
+      onLayout={(e) => {
+        view.current.height = e.nativeEvent.layout.height;
+      }}
+      onScroll={(e) => {
+        view.current.y = e.nativeEvent.contentOffset.y;
+      }}
+      scrollEventThrottle={32}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.lg }}
+    >
+      {items.map(({ value, label }) => (
+        <View key={value} onLayout={(e) => void places.current.set(value, e.nativeEvent.layout)}>
+          <NavItem label={label} on={value === selected} open={() => onPick(value)} wordMax={16} />
+        </View>
+      ))}
     </ScrollView>
   );
 }

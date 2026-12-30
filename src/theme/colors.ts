@@ -69,6 +69,8 @@ export const colors = {
 
   /** Superfícies escuras: menu lateral, descanso e o painel das telas de instalação. */
   bgDark: '#1F1416',
+  /** Um tom acima do `bgDark`, para uma coluna escura ao lado dele: os grupos do cardápio. */
+  bgDarkRaised: '#3A2B2E',
   onDark: '#FFF7DC',
   onDarkSecondary: 'rgba(255, 247, 220, 0.8)',
   onDarkMuted: 'rgba(255, 247, 220, 0.6)',

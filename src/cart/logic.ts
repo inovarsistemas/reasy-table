@@ -1,5 +1,5 @@
 /** Regras do pedido em montagem, sem React nem armazenamento (testáveis à parte). */
-import { LIMITS, type CatalogProduct, type ItemAnswer, type LaunchItem, type LaunchRequest } from '@/api/types';
+import { LIMITS, type CatalogProduct, type ItemAnswer, type LaunchItem, type LaunchRequest, type NotLaunchedItem } from '@/api/types';
 import { answersKey, answersPrice } from '@/utils/answers';
 
 export type Line = {
@@ -78,9 +78,33 @@ export function reprice(cart: Cart, product: CatalogProduct): Cart {
 }
 
 /** O envio pendente, se houver (repete igual); senão, um novo com os itens de agora. */
-export function startSend(cart: Cart, table: number, makeKey: () => string): Cart & { pending: Pending } {
+export function startSend(cart: Cart, comanda: number | null, makeKey: () => string): Cart & { pending: Pending } {
   if (cart.pending) return { ...cart, pending: cart.pending };
-  return { ...cart, pending: { key: makeKey(), body: { type: 'mesa', number: table, items: cart.lines.map(toLaunchItem) } } };
+  return { ...cart, pending: { key: makeKey(), body: { items: cart.lines.map(toLaunchItem), comandaNumber: comanda ?? undefined } } };
+}
+
+/**
+ * Separa o que entrou no pedido do que não entrou (`notLaunched`). O productId acha a linha; com o mesmo produto em
+ * mais de uma, a observação e as respostas desempatam. Sem certeza de qual é, a linha conta como enviada
+ * (`unclear`): devolver ao pedido um item que entrou faria o cliente pedir em dobro.
+ */
+export function splitLaunched(lines: Line[], notLaunched: NotLaunchedItem[]) {
+  const missing = new Map<string, number>();
+  let unclear = false;
+  for (const item of notLaunched) {
+    const same = lines.filter((l) => l.productId === item.productId && !missing.has(l.id));
+    const key = answersKey((item.answers ?? []) as ItemAnswer[]);
+    const exact = same.filter((l) => l.note === (item.note ?? '') && answersKey(l.answers) === key);
+    const line = exact[0] ?? (same.length === 1 ? same[0] : undefined);
+    if (line) missing.set(line.id, Math.min(line.qty, item.quantity || line.qty));
+    else unclear = true;
+  }
+  const withQty = (qty: (l: Line) => number) => lines.map((l) => ({ ...l, qty: qty(l) })).filter((l) => l.qty > 0);
+  return {
+    sent: withQty((l) => l.qty - (missing.get(l.id) ?? 0)),
+    kept: withQty((l) => missing.get(l.id) ?? 0),
+    unclear,
+  };
 }
 
 /** Preço de uma unidade com os adicionais. */

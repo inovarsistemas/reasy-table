@@ -9,7 +9,8 @@ import { OfflineBanner } from '@/components/offline-banner';
 import { SettingsHold } from '@/components/settings-hold';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
-import { useTable } from '@/table/table-provider';
+import { useDeviceModeQuery } from '@/data/queries';
+import { useDeviceSettingsQuery } from '@/data/settings';
 import { radius, spacing, useTheme } from '@/theme';
 import { greeting } from '@/utils/greeting';
 
@@ -28,9 +29,10 @@ export function Descanso() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const { storeName } = useConnection();
-  const { number } = useTable();
+  const { storeName, tableNumber } = useConnection();
   const hello = useGreeting();
+  const mode = useDeviceModeQuery();
+  const settings = useDeviceSettingsQuery();
   const pad = height < 500 ? spacing.x5 : spacing.x7 + spacing.x3;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgDark }}>
@@ -59,19 +61,24 @@ export function Descanso() {
               }}
             >
               <ThemedText variant="label" style={{ color: colors.onDark }}>
-                Mesa {number}
+                Mesa {tableNumber}
               </ThemedText>
             </SettingsHold>
           </View>
           <View style={{ gap: spacing.x6, alignItems: 'flex-start' }}>
             <ThemedText variant="hero" accessibilityRole="header" style={{ color: colors.onDark, maxWidth: 560 }}>
-              {hello}. Peça direto da sua mesa.
+              {hello}. {mode.data === 'cardapio' ? 'Conheça o nosso cardápio.' : 'Peça direto da sua mesa.'}
             </ThemedText>
             <Button
               size="lg"
               title="Toque para começar"
               style={{ paddingHorizontal: spacing.x6 }}
-              onPress={() => router.push('/inicio')}
+              onPress={() => {
+                // Começa um atendimento: a loja pode ter mudado a forma de trabalho ou o que cadastrou desde o último.
+                void mode.refetch();
+                void settings.refetch();
+                router.push('/inicio');
+              }}
             />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>

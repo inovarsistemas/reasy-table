@@ -8,7 +8,13 @@ import { Icon, type IconName } from './icon';
 const makeVariants = (colors: Colors) => ({
   primary: { bg: colors.action, pressed: colors.actionPressed, fg: colors.onAction, border: 'transparent' },
   secondary: { bg: colors.bgSurface, pressed: colors.brand50, fg: colors.brand700, border: colors.brand700 },
+  /** Cinza, para apoiar um destaque em laranja ao lado. */
+  neutral: { bg: colors.borderDefault, pressed: colors.ink300, fg: colors.ink900, border: 'transparent' },
   ghost: { bg: 'transparent', pressed: colors.bgMuted, fg: colors.ink900, border: 'transparent' },
+  /** O ghost sobre fundo escuro. */
+  ghostDark: { bg: 'transparent', pressed: colors.darkHover, fg: colors.onDark, border: 'transparent' },
+  /** O ghost sobre uma faixa colorida. */
+  surface: { bg: colors.bgSurface, pressed: colors.bgMuted, fg: colors.ink900, border: 'transparent' },
   danger: { bg: 'transparent', pressed: colors.danger50, fg: colors.danger700, border: 'transparent' },
 });
 
@@ -24,12 +30,12 @@ type Props = {
   /** Texto do botão. Sem title, é um botão só de ícone e precisa de accessibilityLabel. */
   title?: string;
   icon?: IconName;
+  iconSize?: number;
   /** Conteúdo à direita do texto, como o total do pedido. */
   trailing?: ReactNode;
   accessibilityLabel?: string;
   disabled?: boolean;
   loading?: boolean;
-  elevated?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 };
@@ -39,15 +45,15 @@ export function Button({
   size = 'md',
   title,
   icon,
+  iconSize,
   trailing,
   accessibilityLabel,
   disabled,
   loading,
-  elevated,
   onPress,
   style,
 }: Props) {
-  const { colors, shadows, textStyles } = useTheme();
+  const { colors, textStyles } = useTheme();
   const v = makeVariants(colors)[variant];
   const s = sizes[size];
   const text = textStyles[s.text];
@@ -75,7 +81,6 @@ export function Button({
           borderColor: v.border,
           backgroundColor: pressed ? v.pressed : v.bg,
           opacity: disabled ? 0.45 : 1,
-          boxShadow: elevated && !disabled ? shadows.raised : undefined,
         },
         style,
       ]}
@@ -85,7 +90,7 @@ export function Button({
       ) : (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexShrink: 1 }}>
-            {icon ? <Icon name={icon} size={s.icon} color={v.fg} /> : null}
+            {icon ? <Icon name={icon} size={iconSize ?? s.icon} color={v.fg} /> : null}
             {title ? (
               <Text numberOfLines={1} style={[text, { color: v.fg }]}>
                 {title}

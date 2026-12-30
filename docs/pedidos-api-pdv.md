@@ -1,16 +1,18 @@
 # O que o cardápio de mesa precisa da API do PDV
 
-## Necessário antes de ir para clientes
+## Falta esclarecer ou criar
 
-1. **Acesso próprio da mesa.** Um token preso a uma mesa, sem login de colaborador, que só veja e lance nela. Hoje o
-   tablet usa a sessão de um colaborador, que enxerga e lança em qualquer mesa, e o pedido sai em nome dessa pessoa.
-2. **Pedido que não imprime não é lançado.** Devolver erro no `POST /orders/launch` em vez de gravar com aviso.
-3. **Pedir a conta sem imprimir.** Só marcar a mesa como "pediu a conta" e avisar o caixa.
+1. **Grupos que o cliente não deve ver** (ex.: INSUMOS): hoje o catálogo manda todos.
+
+2. **Senha de colaborador no tablet.** Os ajustes do tablet pedem só a senha de um colaborador. Para isso `POST /v1/session`
+   (corpo só com `password`, sem `collaboratorId`) e `DELETE /v1/session` precisam aceitar o aparelho pareado como
+   Autoatendimento. Em 2026-12-29 o Reasy recusa: "O tablet de autoatendimento não tem login de colaborador.". Enquanto
+   recusar, vale a senha da Inovar. A sessão serve só para conferir a senha e pode continuar sem acesso às rotas do garçom.
+   A lista de colaboradores não é necessária.
 
 ## Para completar o design
 
-- Descrição do produto.
-- Dados do restaurante: logo, foto para o descanso, horário, endereço e Wi-Fi.
-- Destaques: banners, "Novidade", combos e "Combina com".
+- Dados do restaurante: foto para o descanso e endereço.
+- Destaques: "Novidade", combos e "Combina com".
 - Observação geral do pedido.
 - Avaliação do atendimento.

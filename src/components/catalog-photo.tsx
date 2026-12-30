@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Icon, type IconName } from '@/components/icon';
 import { useCatalogPhoto } from '@/data/catalog-images';
 import { radius, useTheme } from '@/theme';
+
+import { PanPhoto } from './photo-pan';
 
 /** Ícone de talheres em PNG: bem mais leve que um SVG por card numa lista longa. */
 const PLACEHOLDER = require('../../assets/images/talheres.png');
@@ -13,11 +14,13 @@ const PLACEHOLDER = require('../../assets/images/talheres.png');
 function PhotoFrame({
   uri,
   photoKey,
+  pan,
   style,
   children,
 }: {
   uri: string | null;
   photoKey: string;
+  pan?: boolean;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
@@ -40,14 +43,20 @@ function PhotoFrame({
         style,
       ]}
     >
-      {uri ? (
+      {uri && pan ? (
+        <PanPhoto uri={uri} photoKey={photoKey} />
+      ) : uri ? (
+        // key: o ícone de "sem foto" também é uma Image. Sem a chave, o React reaproveita a view dele e a foto é
+        // aberta no tamanho do ícone e esticada: sai borrada e serrilhada.
+        // absoluteFill: a foto preenche o quadro e nunca muda o tamanho dele.
         // recyclingKey: na lista reciclada o card troca de produto sem remontar; sem a chave, a foto anterior
         // apareceria por um instante. autoplay: GIF fica parado, para não pesar na lista.
         <Image
+          key="foto"
           source={{ uri }}
           recyclingKey={photoKey}
           autoplay={false}
-          style={{ width: '100%', height: '100%' }}
+          style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={150}
         />
@@ -65,37 +74,21 @@ function PhotoFrame({
 export function ProductPhoto({
   productId,
   iconSize,
+  pan,
   style,
 }: {
   productId: number;
   iconSize: number;
+  /** A foto passeia pelo quadro para aparecer inteira. A tela liga o movimento com `usePhotoPan`. */
+  pan?: boolean;
   /** Tamanho e forma do quadro (width/height). */
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
   const { data } = useCatalogPhoto('produtos', productId);
   return (
-    <PhotoFrame uri={data?.status === 'ready' ? data.uri : null} photoKey={String(productId)} style={style}>
+    <PhotoFrame uri={data?.status === 'ready' ? data.uri : null} photoKey={String(productId)} pan={pan} style={style}>
       <Image source={PLACEHOLDER} tintColor={colors.ink700} style={{ width: iconSize, height: iconSize }} />
-    </PhotoFrame>
-  );
-}
-
-/** Foto do grupo do cardápio. `imageGroupId` null (grupo sem foto) não chama o PDV: fica o ícone. */
-export function GroupPhoto({
-  imageGroupId,
-  icon,
-  style,
-}: {
-  imageGroupId: number | null;
-  icon: IconName;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const { colors } = useTheme();
-  const { data } = useCatalogPhoto('grupos', imageGroupId);
-  return (
-    <PhotoFrame uri={data?.status === 'ready' ? data.uri : null} photoKey={String(imageGroupId)} style={style}>
-      <Icon name={icon} size={24} color={colors.ink700} />
     </PhotoFrame>
   );
 }

@@ -2,10 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { Button } from '@/components/button';
-import { dialog } from '@/components/dialog';
 import { NoticeScreen } from '@/components/notice-screen';
 import { useConnection } from '@/connection/connection-provider';
-import { useTable } from '@/table/table-provider';
 
 function useRetry() {
   const { retry } = useConnection();
@@ -23,28 +21,9 @@ function useRetry() {
   };
 }
 
-/** Com a mesa já escolhida, quem está na frente é o cliente: mexer no pareamento passa pelo PIN. */
-function SettingsOrPairing() {
-  const { forgetPdv } = useConnection();
-  const { status } = useTable();
-  if (status === 'set') return <Button variant="secondary" title="Ajustes do tablet" onPress={() => router.push('/ajustes')} />;
-  return (
-    <Button
-      variant="secondary"
-      icon="qrcode"
-      title="Parear de novo"
-      onPress={async () => {
-        const ok = await dialog.confirm({
-          title: 'Parear de novo?',
-          message: 'O pareamento atual será apagado e você vai precisar de um QR novo do PDV.',
-          confirmLabel: 'Parear de novo',
-          icon: 'qrcode',
-          destructive: true,
-        });
-        if (ok) await forgetPdv();
-      }}
-    />
-  );
+/** Quem está na frente é o cliente: mexer no pareamento passa pelos ajustes, que pedem a senha de um colaborador. */
+function SettingsButton() {
+  return <Button variant="secondary" title="Ajustes do tablet" onPress={() => router.push('/ajustes')} />;
 }
 
 /** §6: o PDV não respondeu no último endereço salvo. */
@@ -58,7 +37,7 @@ export function PdvNaoEncontrado() {
       description={`Confira se o tablet está no Wi-Fi do restaurante e se o PDV${storeName ? ` de ${storeName}` : ''} está ligado. O app tenta de novo sozinho.`}
     >
       <Button title="Tentar de novo" loading={busy} onPress={run} />
-      <SettingsOrPairing />
+      <SettingsButton />
     </NoticeScreen>
   );
 }
@@ -73,7 +52,7 @@ export function FoodDesligado() {
       description="O módulo Food está desligado no PDV. Peça para ligar no caixa. O app tenta de novo sozinho."
     >
       <Button title="Tentar de novo" loading={busy} onPress={run} />
-      <SettingsOrPairing />
+      <SettingsButton />
     </NoticeScreen>
   );
 }

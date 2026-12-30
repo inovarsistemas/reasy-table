@@ -24,6 +24,8 @@ export function LineCard({ line, locked }: { line: Line; locked: boolean }) {
     if (product) cart.reprice(product);
   }, [product]);
 
+  const observation = product?.observation?.trim();
+
   const remove = async () => {
     const ok = await dialog.confirm({
       title: 'Remover item do pedido?',
@@ -40,6 +42,12 @@ export function LineCard({ line, locked }: { line: Line; locked: boolean }) {
       <ProductPhoto productId={line.productId} iconSize={28} style={{ width: PHOTO, height: PHOTO }} />
       <View style={{ flex: 1 }}>
         <ThemedText variant="total">{line.name}</ThemedText>
+        {/* A do cadastro do produto. A que o cliente escreveu sai em LineDetails, como "Obs.:". */}
+        {observation ? (
+          <ThemedText variant="bodySecondary" numberOfLines={2} style={{ marginBottom: spacing.xs }}>
+            {observation}
+          </ThemedText>
+        ) : null}
         <LineDetails line={line} />
         {locked ? null : (
           <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm, marginLeft: -spacing.md }}>

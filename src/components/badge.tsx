@@ -10,7 +10,7 @@ export function Badge({ tone = 'neutral', label }: { tone?: Tone; label: string 
     <View
       style={{
         alignSelf: 'flex-start',
-        minHeight: 20,
+        minHeight: 24,
         justifyContent: 'center',
         paddingHorizontal: spacing.md,
         borderRadius: radius.full,

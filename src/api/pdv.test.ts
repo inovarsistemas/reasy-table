@@ -1,14 +1,14 @@
 import { request } from './client';
 import { ApiError, NetworkError } from './errors';
-import { getGroupImage, getProductImage, launchOrder, requestBill } from './pdv';
+import { getDevice, getDeviceOrder, getGroupImage, getProductImage, launchOrder, putDeviceTable } from './pdv';
 import type { LaunchRequest, LaunchResponse } from './types';
 
 jest.mock('./client', () => ({ ...jest.requireActual('./client'), request: jest.fn() }));
 const mockRequest = request as jest.MockedFunction<typeof request>;
 
 const auth = { address: { host: '192.168.1.10', port: 7710 }, token: 'sessao' };
-const body: LaunchRequest = { type: 'mesa', number: 12, items: [{ productId: 877, quantity: 2 }] };
-const ok = { launchedItemUuids: ['a'], production: { status: 'printed', warnings: [] } } as unknown as LaunchResponse;
+const body: LaunchRequest = { items: [{ productId: 877, quantity: 2 }] };
+const ok = { notLaunched: [] } as unknown as LaunchResponse;
 const noSleep = () => Promise.resolve();
 
 beforeEach(() => mockRequest.mockReset());
@@ -81,22 +81,40 @@ describe('getGroupImage', () => {
   });
 });
 
-describe('requestBill', () => {
-  it('pede a conferência sem corpo e com tempo para a impressora', async () => {
-    const res = { order: { uuid: 'abc', status: 'conta' }, print: { status: 'printed', message: null } };
-    mockRequest.mockResolvedValueOnce(res);
-    await expect(requestBill(auth, 'abc')).resolves.toBe(res);
-    expect(mockRequest).toHaveBeenLastCalledWith(auth.address, '/orders/abc/bill', {
-      method: 'POST',
-      token: 'sessao',
-      timeoutMs: 35_000,
-    });
+describe('rotas do aparelho', () => {
+  it('o lançamento não leva mesa nem tipo: vai para a mesa do aparelho', async () => {
+    mockRequest.mockResolvedValueOnce(ok);
+    await launchOrder(auth, body, 'k');
+    expect(mockRequest).toHaveBeenCalledWith(auth.address, '/device/order/launch', expect.objectContaining({ body }));
   });
 
-  it('não reenvia sozinho quando o PDV não responde (cada chamada imprime uma via)', async () => {
-    mockRequest.mockClear();
-    mockRequest.mockRejectedValueOnce(new NetworkError('timeout'));
-    await expect(requestBill(auth, 'abc')).rejects.toThrow('demorou');
-    expect(mockRequest).toHaveBeenCalledTimes(1);
+  it('consulta a comanda e recusa a resposta de outro pedido', async () => {
+    const answer = (type: string, number: number) => ({ tableNumber: 5, order: { type, number } });
+    mockRequest.mockResolvedValueOnce(answer('comanda', 12));
+    await expect(getDeviceOrder(auth, 12)).resolves.toEqual(answer('comanda', 12));
+    expect(mockRequest).toHaveBeenCalledWith(auth.address, '/device/order', { token: auth.token, query: { comandaNumber: 12 } });
+    for (const wrong of [answer('mesa', 5), answer('comanda', 13)]) {
+      mockRequest.mockResolvedValueOnce(wrong);
+      await expect(getDeviceOrder(auth, 12)).rejects.toThrow('comanda pedida');
+    }
+    mockRequest.mockResolvedValueOnce({ tableNumber: 5, order: null });
+    await expect(getDeviceOrder(auth, 12)).resolves.toEqual({ tableNumber: 5, order: null });
+  });
+
+  it('Reasy ainda sem a rota do aparelho (404) não é erro', async () => {
+    mockRequest.mockRejectedValueOnce(new ApiError(404, 'not_found', 'Rota não encontrada.'));
+    await expect(getDevice(auth)).resolves.toBeNull();
+    mockRequest.mockRejectedValueOnce(new ApiError(503, 'unavailable', ''));
+    await expect(getDevice(auth)).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('troca a mesa com PUT', async () => {
+    mockRequest.mockResolvedValueOnce({ tableNumber: 8 });
+    await expect(putDeviceTable(auth, 8)).resolves.toEqual({ tableNumber: 8 });
+    expect(mockRequest).toHaveBeenCalledWith(auth.address, '/device/table', {
+      method: 'PUT',
+      token: auth.token,
+      body: { tableNumber: 8 },
+    });
   });
 });

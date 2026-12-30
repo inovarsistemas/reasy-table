@@ -1,47 +1,35 @@
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
-import { errorMessage } from '@/api/errors';
 import { parsePairingQr } from '@/api/pairing';
+import type { PairingQr } from '@/api/types';
 import { Button } from '@/components/button';
+import { QrCamera } from '@/components/qr-camera';
 import { SetupLayout } from '@/components/setup-layout';
+import { TableForm } from '@/components/table-form';
 import { ThemedText } from '@/components/themed-text';
-import { PairingError, useConnection } from '@/connection/connection-provider';
-import { radius, spacing, useTheme } from '@/theme';
+import { useConnection } from '@/connection/connection-provider';
+import { spacing, useTheme } from '@/theme';
 
-type Phase = { kind: 'scanning' } | { kind: 'pairing' } | { kind: 'error'; message: string };
+import { isKioskOwner } from '../../../modules/kiosk';
 
-/**
- * §4: lê o QR que o PDV mostra em "Parear aparelho".
- * `onClose`: aberta com o tablet já pareado; mostra Cancelar e fecha ao terminar.
- */
-export function Pareamento({ onClose }: { onClose?: () => void }) {
+type Phase = { kind: 'scanning' } | { kind: 'table'; qr: PairingQr } | { kind: 'invalid' };
+
+/** Lê o QR que o PDV mostra em "Parear aparelho" e pergunta a mesa onde o tablet fica. */
+export function Pareamento() {
   const { colors } = useTheme();
   const { height } = useWindowDimensions();
-  const { pairWithQr } = useConnection();
-  const [permission, requestPermission] = useCameraPermissions();
+  const { pairWithQr, supportHash } = useConnection();
+  const [owner] = useState(isKioskOwner);
   const [phase, setPhase] = useState<Phase>({ kind: 'scanning' });
-  // Tablet preso no suporte costuma só alcançar o QR com a câmera da frente.
-  const [facing, setFacing] = useState<'back' | 'front'>('back');
   const busy = useRef(false);
 
-  const onScanned = async ({ data }: BarcodeScanningResult) => {
+  const onScanned = (data: string) => {
     if (busy.current) return;
     busy.current = true;
     const qr = parsePairingQr(data);
-    if (!qr) {
-      setPhase({ kind: 'error', message: 'Esse QR não é de pareamento do PDV. Abra a tela "Parear aparelho" no PDV.' });
-      return;
-    }
-    setPhase({ kind: 'pairing' });
-    try {
-      await pairWithQr(qr);
-      onClose?.();
-    } catch (e) {
-      setPhase({ kind: 'error', message: e instanceof PairingError ? e.message : errorMessage(e) });
-    }
+    setPhase(qr ? { kind: 'table', qr } : { kind: 'invalid' });
   };
 
   const scanAgain = () => {
@@ -49,66 +37,53 @@ export function Pareamento({ onClose }: { onClose?: () => void }) {
     setPhase({ kind: 'scanning' });
   };
 
+  if (phase.kind === 'table') {
+    return (
+      <SetupLayout
+        key="mesa"
+        title="Em qual mesa este tablet fica?"
+        description="Os pedidos feitos aqui vão para essa mesa. Para trocar depois, é preciso a senha de um colaborador."
+        footer={<Button variant="secondary" icon="qrcode" title="Ler outro QR" onPress={scanAgain} />}
+      >
+        {/* Pareou: as rotas protegidas trocam esta tela pelo descanso. */}
+        <TableForm submitLabel="Parear" onSubmit={(table) => pairWithQr(phase.qr, table)} />
+      </SetupLayout>
+    );
+  }
+
   const size = Math.max(200, Math.min(420, height - 200));
   return (
     <SetupLayout
+      key="qr"
       title="Parear com o PDV"
-      description='No PDV, abra o Food e toque em "Parear aparelho". Depois aponte a câmera para o QR que aparece na tela.'
+      description='No Reasy, abra Configurações, Apps Externos, "Parear aparelho" e escolha Autoatendimento. Depois aponte a câmera para o QR.'
       footer={
-        phase.kind === 'pairing' ? null : onClose ? (
-          <Button variant="secondary" title="Cancelar" onPress={onClose} />
-        ) : __DEV__ ? (
-          <Button variant="secondary" title="Digitar dados (dev)" onPress={() => router.push('/pareamento/manual')} />
-        ) : null
+        <>
+          {/* O PDV revogou o tablet e ele segue travado: a equipe ainda precisa conseguir sair. */}
+          {owner && supportHash ? (
+            <Button variant="secondary" title="Sair do app" onPress={() => router.push('/pareamento/sair')} />
+          ) : null}
+          {__DEV__ ? (
+            <Button variant="secondary" title="Digitar dados (dev)" onPress={() => router.push('/pareamento/manual')} />
+          ) : null}
+        </>
       }
     >
       <View style={{ alignSelf: 'center', width: size, gap: spacing.x4 }}>
-        {permission?.granted ? (
-          <View
-            style={{
-              height: size,
-              borderRadius: radius.xl,
-              borderCurve: 'continuous',
-              overflow: 'hidden',
-              backgroundColor: colors.camera,
-            }}
-          >
-            <CameraView
-              style={StyleSheet.absoluteFill}
-              facing={facing}
-              barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-              onBarcodeScanned={phase.kind === 'scanning' ? onScanned : undefined}
-            />
-          </View>
-        ) : null}
-        {!permission ? (
-          <ActivityIndicator color={colors.action} />
-        ) : !permission.granted ? (
-          <>
-            <ThemedText variant="body">A câmera é usada só para ler o QR de pareamento. Nada é gravado.</ThemedText>
-            {permission.canAskAgain ? (
-              <Button title="Permitir câmera" icon="qrcode" onPress={requestPermission} />
-            ) : (
-              <Button title="Abrir configurações" onPress={() => Linking.openSettings()} />
-            )}
-          </>
-        ) : phase.kind === 'pairing' ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl, minHeight: 44 }}>
-            <ActivityIndicator color={colors.action} />
-            <ThemedText variant="body">Pareando com o PDV…</ThemedText>
-          </View>
-        ) : phase.kind === 'error' ? (
+        {phase.kind === 'invalid' ? (
           <>
             <ThemedText accessibilityLiveRegion="polite" variant="body" style={{ color: colors.danger700 }}>
-              {phase.message}
+              {'Esse QR não é de pareamento. Abra "Parear aparelho" no Reasy.'}
             </ThemedText>
             <Button title="Ler outro QR" icon="qrcode" onPress={scanAgain} />
           </>
         ) : (
-          <Button
-            variant="secondary"
-            title={facing === 'back' ? 'Usar a câmera da frente' : 'Usar a câmera de trás'}
-            onPress={() => setFacing(facing === 'back' ? 'front' : 'back')}
+          // Tablet preso no suporte costuma só alcançar o QR com a câmera da frente.
+          <QrCamera
+            size={size}
+            reason="A câmera é usada só para ler o QR de pareamento. Nada é gravado."
+            initialFacing="back"
+            onScanned={onScanned}
           />
         )}
       </View>

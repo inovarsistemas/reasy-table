@@ -1,0 +1,45 @@
+import type { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { LucideIcon } from '@/components/lucide';
+import { ThemedText } from '@/components/themed-text';
+import { spacing, useTheme } from '@/theme';
+
+/** Uma parte da barra de botões do cabeçalho: ícone à esquerda e o texto ao lado. `badge` fica no canto do ícone. */
+export function HeaderAction({
+  icon,
+  title,
+  accessibilityLabel = title,
+  badge,
+  onPress,
+}: {
+  icon: string;
+  title: string;
+  accessibilityLabel?: string;
+  badge?: ReactNode;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.xl,
+        paddingHorizontal: spacing.x3,
+        backgroundColor: pressed ? colors.actionPressed : colors.action,
+      })}
+    >
+      <View>
+        <LucideIcon name={icon} size={30} color={colors.onAction} />
+        {badge}
+      </View>
+      <ThemedText variant="nav" style={{ color: colors.onAction }}>
+        {title}
+      </ThemedText>
+    </Pressable>
+  );
+}

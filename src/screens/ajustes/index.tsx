@@ -3,18 +3,19 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 
+import { queryClient } from '@/api/query-client';
 import { cart, useCart } from '@/cart/store';
 import { Button } from '@/components/button';
 import { dialog } from '@/components/dialog';
-import { NewPin } from '@/components/new-pin';
 import { SetupLayout } from '@/components/setup-layout';
-import { TablePicker } from '@/components/table-picker';
+import { TableForm } from '@/components/table-form';
 import { ThemedText } from '@/components/themed-text';
 import { useConnection } from '@/connection/connection-provider';
-import { useSession } from '@/session/session-provider';
-import { useTable } from '@/table/table-provider';
+import { queryKeys, useDeviceModeLabel } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
 import { itemsLabel } from '@/utils/format';
+
+import { disownKiosk, isKioskOwner, releaseKiosk } from '../../../modules/kiosk';
 
 import { Unlock } from './unlock';
 
@@ -23,7 +24,7 @@ const AUTO_CLOSE_MS = 2 * 60_000;
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-/** Ajustes do tablet, atrás do PIN. Sair da tela (ou do app) tranca de novo. */
+/** Ajustes do tablet, atrás da senha de um colaborador. Sair da tela (ou do app) tranca de novo. */
 export function Ajustes() {
   const [unlocked, setUnlocked] = useState(false);
   const [touches, setTouches] = useState(0);
@@ -47,43 +48,33 @@ export function Ajustes() {
 }
 
 function Settings() {
-  const { pairing, storeName, status, forgetPdv } = useConnection();
-  const { status: session, collaborator, signOut } = useSession();
-  const { number, changeNumber, changePin } = useTable();
+  const { pairing, storeName, status, tableNumber, changeTable, forgetPdv } = useConnection();
   const order = useCart();
-  const [view, setView] = useState<'menu' | 'mesa' | 'pin'>('menu');
+  const mode = useDeviceModeLabel();
+  const [view, setView] = useState<'menu' | 'mesa'>('menu');
+  const [owner] = useState(isKioskOwner);
   const back = () => setView('menu');
-  // A lista de mesas precisa do PDV respondendo e de alguém logado.
-  const canPick = status === 'online' && session === 'signed-in';
 
   if (view === 'mesa') {
     return (
       <SetupLayout
         key="mesa"
         title="Trocar de mesa"
-        description={`Hoje este tablet é da mesa ${number}. O que já foi pedido continua na mesa ${number}; o pedido em montagem é apagado.`}
+        description={`Hoje este tablet é da mesa ${tableNumber}. O que já foi pedido continua nela; o pedido em montagem é apagado.`}
         footer={<Button variant="secondary" title="Voltar" onPress={back} />}
       >
-        <TablePicker
-          current={number}
-          onPick={(n) =>
-            changeNumber(n).then(
-              () => {
-                if (n !== number) cart.clear();
-                back();
-              },
-              () =>
-              dialog.alert({ title: 'Não foi possível salvar a mesa', message: 'Tente de novo.', icon: 'alerta', tone: 'danger' }),
-            )
-          }
+        <TableForm
+          initial={tableNumber ?? undefined}
+          submitLabel="Trocar"
+          onSubmit={async (n) => {
+            if (n !== tableNumber) {
+              await changeTable(n);
+              cart.clear();
+              queryClient.removeQueries({ queryKey: queryKeys.deviceOrders });
+            }
+            back();
+          }}
         />
-      </SetupLayout>
-    );
-  }
-  if (view === 'pin') {
-    return (
-      <SetupLayout key="pin" title="Trocar o PIN" footer={<Button variant="secondary" title="Voltar" onPress={back} />}>
-        <NewPin onDone={(pin) => changePin(pin).then(back)} />
       </SetupLayout>
     );
   }
@@ -100,16 +91,6 @@ function Settings() {
     });
     if (ok) cart.clear();
   };
-  const leave = async () => {
-    const ok = await dialog.confirm({
-      title: 'Sair deste colaborador?',
-      message: 'O cardápio só volta depois que alguém entrar de novo. A mesa e o PIN continuam salvos.',
-      confirmLabel: 'Sair',
-      icon: 'sair',
-      destructive: true,
-    });
-    if (ok) signOut();
-  };
   const unpair = async () => {
     const ok = await dialog.confirm({
       title: 'Desconectar deste PDV?',
@@ -121,15 +102,33 @@ function Settings() {
     if (ok) await forgetPdv();
   };
 
+  const removeLock = async () => {
+    const ok = await dialog.confirm({
+      title: 'Remover o bloqueio deste tablet?',
+      message: 'O cliente vai poder sair do app. Para bloquear de novo, só com o tablet ligado a um computador.',
+      confirmLabel: 'Remover',
+      icon: 'excluir',
+      destructive: true,
+    });
+    if (ok) await disownKiosk();
+  };
+
   return (
     <SetupLayout
       key="menu"
       title="Ajustes do tablet"
       description={`Versão ${Constants.expoConfig?.version ?? '-'}`}
-      footer={<Button title="Fechar" onPress={close} />}
+      footer={
+        <>
+          {/* Só solta agora: ao voltar para o app, o tablet trava de novo. */}
+          <Button variant="secondary" title="Sair do app" onPress={() => void releaseKiosk()} />
+          <Button title="Fechar" onPress={close} />
+        </>
+      }
     >
       <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', gap: spacing.xl }}>
-        <Row label="Mesa" value={String(number)} action="Trocar" disabled={!canPick} onPress={() => setView('mesa')} />
+        <Row label="Mesa" value={String(tableNumber)} action="Trocar" disabled={status !== 'online'} onPress={() => setView('mesa')} />
+        <Row label="Pedidos por" value={mode ?? (status === 'online' ? 'Consultando…' : 'Sem resposta')} />
         {order.count ? (
           <Row
             label="Pedido em montagem"
@@ -138,19 +137,17 @@ function Settings() {
             onPress={clearOrder}
           />
         ) : null}
-        <Row label="PIN dos ajustes" value="••••" action="Trocar" onPress={() => setView('pin')} />
-        <Row
-          label="Colaborador"
-          value={collaborator?.name ?? 'Ninguém entrou'}
-          action="Sair"
-          disabled={!collaborator}
-          onPress={leave}
-        />
         <Row
           label="PDV"
           value={`${storeName ?? 'Sem resposta'}${pairing ? ` (${pairing.host})` : ''}`}
           action="Desconectar"
           onPress={unpair}
+        />
+        <Row
+          label="Bloqueio do tablet"
+          value={owner ? 'Ativo' : 'Não ativado: o cliente consegue sair do app'}
+          action={owner ? 'Remover' : undefined}
+          onPress={removeLock}
         />
       </View>
     </SetupLayout>
@@ -166,9 +163,9 @@ function Row({
 }: {
   label: string;
   value: string;
-  action: string;
+  action?: string;
   disabled?: boolean;
-  onPress: () => void;
+  onPress?: () => void;
 }) {
   const { colors } = useTheme();
   return (
@@ -191,13 +188,15 @@ function Row({
           {value}
         </ThemedText>
       </View>
-      <Button
-        variant="secondary"
-        title={action}
-        accessibilityLabel={`${action}: ${label}`}
-        disabled={disabled}
-        onPress={onPress}
-      />
+      {action ? (
+        <Button
+          variant="secondary"
+          title={action}
+          accessibilityLabel={`${action}: ${label}`}
+          disabled={disabled}
+          onPress={onPress}
+        />
+      ) : null}
     </View>
   );
 }

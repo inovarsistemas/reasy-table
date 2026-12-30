@@ -1,11 +1,17 @@
-import { router } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 
 import type { CatalogProduct } from '@/api/types';
 import type { Line } from '@/cart/logic';
 
-/** `line`: o item do pedido que está sendo editado; ausente ao adicionar. */
-export type OpenProduct = { product: CatalogProduct; line?: Line };
+export type OpenProduct = {
+  product: CatalogProduct;
+  /** O item do pedido que está sendo editado; ausente ao adicionar. */
+  line?: Line;
+  /** Veio de uma sugestão: não oferece outra em seguida. */
+  suggested?: boolean;
+  /** Tem perguntas. Editando, o produto ainda não chegou com elas. */
+  asks?: boolean;
+};
 
 let current: OpenProduct | null = null;
 const listeners = new Set<() => void>();
@@ -18,30 +24,14 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 
-const openScreen = (p: Omit<CatalogProduct, 'questions'>, line?: Line) => {
-  set(null);
-  router.push({
-    pathname: '/produto/[codigo]',
-    params: {
-      codigo: String(p.id),
-      nome: p.name,
-      preco: String(p.price),
-      grupo: p.groupName,
-      ...(line ? { linha: line.id } : {}),
-    },
-  });
-};
-
-/** Com perguntas abre a tela do produto; sem perguntas, a janela por cima do cardápio. */
-export function openProduct(product: CatalogProduct, line?: Line) {
-  if (product.questions?.length) openScreen(product, line);
-  else set({ product, line });
+/** Abre a janela do produto por cima da tela da vez. */
+export function openProduct(product: CatalogProduct, line?: Line, suggested?: boolean) {
+  set({ product, line, suggested, asks: !!product.questions?.length });
 }
 
 export function editLine(line: Line) {
   const product = { id: line.productId, name: line.name, price: line.price, groupName: line.groupName };
-  if (line.asks) openScreen(product, line);
-  else set({ product, line });
+  set({ product, line, asks: line.asks });
 }
 
 export const closeProduct = () => set(null);

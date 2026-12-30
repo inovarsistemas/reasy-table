@@ -43,7 +43,7 @@ export function NoticeScreen({
         <ThemedText variant="dialogTitle" accessibilityRole="header">
           {title}
         </ThemedText>
-        <ThemedText variant="bodySecondary" style={{ fontSize: 15, lineHeight: 22 }}>
+        <ThemedText variant="bodySecondary" style={{ fontSize: 17.5, lineHeight: 26 }}>
           {description}
         </ThemedText>
       </View>

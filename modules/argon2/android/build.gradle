@@ -1,0 +1,19 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'br.com.inovarsistemas'
+version = '1.0.0'
+
+android {
+  namespace "br.com.inovarsistemas.argon2"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  implementation 'com.lambdapioneer.argon2kt:argon2kt:1.6.0'
+}

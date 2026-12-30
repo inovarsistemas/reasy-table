@@ -1,4 +1,4 @@
-/** Abre o app com o layout raiz de verdade, trocando só o estado da conexão, da sessão e da mesa. */
+/** Abre o app com o layout raiz de verdade, trocando só o estado da conexão. */
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, type RenderRouterResult } from 'expo-router/testing-library';
 import { Text } from 'react-native';
@@ -8,15 +8,29 @@ import CardapioRoute from './app/(cardapio)/(abas)/cardapio';
 import CardapioLayout from './app/(cardapio)/_layout';
 import RootLayout from './app/_layout';
 import { cart } from './cart/store';
+import { closeOrder, OrderDrawer } from './components/order/drawer';
+import { TopBar } from './components/order/top-bar';
+import { toast } from './components/toast';
 import { openProduct } from './screens/produto/open';
 
-type State = { connection: string; session: string; table: string };
+type State = { connection: string };
 let mockState: State;
 const mockListeners = new Set<() => void>();
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
-jest.mock('@/data/queries', () => ({ useProductQuery: () => ({ data: undefined }) }));
+let mockCategories: object[] = [];
+jest.mock('@/data/settings', () => ({
+  useDeviceSettingsQuery: () => ({ data: { categories: mockCategories, wifi: { name: 'Salão', password: null }, openingHours: [] } }),
+  useDeviceImage: () => ({}),
+}));
+jest.mock('@/data/queries', () => ({
+  useAuthed: () => ({ ready: true, run: jest.fn() }),
+  useProductQuery: () => ({ data: undefined }),
+  useMenuOnly: () => false,
+  useSuggestedProduct: () => undefined,
+  useCategoriesQuery: () => ({ data: { groups: [{ name: 'Lanches', count: 2 }, { name: 'Vinhos', count: 3 }] } }),
+}));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => undefined }));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardProvider: ({ children }: { children: React.ReactNode }) => children,
@@ -24,9 +38,11 @@ jest.mock('react-native-keyboard-controller', () => ({
 }));
 jest.mock('@/screens/cardapio', () => {
   const { Text: T } = jest.requireActual<typeof import('react-native')>('react-native');
+  const { TopBar } = jest.requireActual<typeof import('./components/order/top-bar')>('./components/order/top-bar');
   return {
     Cardapio: ({ group, onPick }: { group: string; onPick: (g: string) => void }) => (
       <>
+        <TopBar />
         <T>{`grupo:${group}`}</T>
         <T onPress={() => onPick('Vinhos')}>Escolher vinhos</T>
         <T onPress={() => onPick('')}>Escolher todos</T>
@@ -35,7 +51,6 @@ jest.mock('@/screens/cardapio', () => {
   };
 });
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
-jest.mock('@/session/realtime', () => ({ Realtime: () => null }));
 const mockUse = <T,>(pick: (s: State) => T) => {
   const { useSyncExternalStore } = jest.requireActual<typeof import('react')>('react');
   // É um hook, mas o Jest só aceita nomes começando com "mock" dentro de jest.mock.
@@ -51,15 +66,7 @@ const mockUse = <T,>(pick: (s: State) => T) => {
 };
 jest.mock('@/connection/connection-provider', () => ({
   ConnectionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useConnection: () => mockUse((s) => ({ status: s.connection })),
-}));
-jest.mock('@/session/session-provider', () => ({
-  SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => mockUse((s) => ({ status: s.session })),
-}));
-jest.mock('@/table/table-provider', () => ({
-  TableProvider: ({ children }: { children: React.ReactNode }) => children,
-  useTable: () => mockUse((s) => ({ status: s.table })),
+  useConnection: () => mockUse((s) => ({ status: s.connection, tableNumber: 5 })),
 }));
 
 const page = (name: string) =>
@@ -88,14 +95,16 @@ const open = async (state: State) => {
     index: page('descanso'),
     '(cardapio)/_layout': CardapioLayout,
     '(cardapio)/(abas)/_layout': AbasLayout,
-    '(cardapio)/(abas)/inicio': page('inicio'),
+    '(cardapio)/(abas)/inicio': function Inicio() {
+      return <TopBar />;
+    },
     '(cardapio)/(abas)/cardapio': CardapioRoute,
-    '(cardapio)/produto/[codigo]': page('produto'),
-    '(cardapio)/revisar': page('revisar'),
-    '(cardapio)/enviado': page('enviado'),
-    entrar: page('entrar'),
-    'trocar-pdv': page('trocar'),
-    'escolher-mesa': page('mesa'),
+    '(cardapio)/(abas)/mais': page('mais'),
+    '(cardapio)/revisar': function Revisar() {
+      return <OrderDrawer>{null}</OrderDrawer>;
+    },
+    '(cardapio)/conta': page('conta'),
+    '(cardapio)/garcom': page('garcom'),
     ajustes: page('ajustes'),
     'food-desligado': page('desligado'),
     'pdv-nao-encontrado': page('nao encontrado'),
@@ -105,29 +114,19 @@ const open = async (state: State) => {
   await settle();
   await set(state);
 };
-const READY: State = { connection: 'online', session: 'signed-in', table: 'set' };
+const READY: State = { connection: 'online' };
 
-it('instala: pareia, entra, escolhe a mesa e cai no descanso', async () => {
-  await open({ connection: 'unpaired', session: 'signed-out', table: 'unset' });
+it('instala: pareia e cai no descanso', async () => {
+  await open({ connection: 'unpaired' });
   expect(app.getPathname()).toBe('/pareamento');
-  await set({ connection: 'online' });
-  expect(app.getPathname()).toBe('/entrar');
-  await set({ session: 'signed-in' });
-  expect(app.getPathname()).toBe('/escolher-mesa');
-  await set({ table: 'set' });
-  expect(app.getPathname()).toBe('/');
-});
-
-it('abre já instalado no descanso', async () => {
-  await open({ connection: 'loading', session: 'loading', table: 'loading' });
-  await set({ session: 'signed-in' });
-  await set({ table: 'set' });
+  await go('/ajustes');
+  expect(app.getPathname()).toBe('/pareamento');
   await set({ connection: 'online' });
   expect(app.getPathname()).toBe('/');
 });
 
 it('abre com o PDV fora do ar e vai para o descanso quando ele volta', async () => {
-  await open({ ...READY, connection: 'loading' });
+  await open({ connection: 'loading' });
   await set({ connection: 'not-found' });
   expect(app.getPathname()).toBe('/pdv-nao-encontrado');
   await go('/ajustes');
@@ -145,65 +144,39 @@ it('uma queda do PDV durante o uso não tira o cliente da tela', async () => {
   expect(app.getPathname()).toBe('/inicio');
 });
 
-it('a sessão cai no cardápio: pede para entrar e volta para o descanso', async () => {
+it('aparelho revogado durante o uso: volta para o pareamento', async () => {
   await open(READY);
   await go('/inicio');
-  await set({ session: 'signed-out' });
-  expect(app.getPathname()).toBe('/entrar');
-  await set({ session: 'signed-in' });
-  expect(app.getPathname()).toBe('/');
-});
-
-it('sai pelos ajustes: vai para a entrada, não fica nos ajustes', async () => {
-  await open(READY);
-  await go('/ajustes');
-  await set({ session: 'signed-out' });
-  expect(app.getPathname()).toBe('/entrar');
+  await set({ connection: 'unpaired' });
+  expect(app.getPathname()).toBe('/pareamento');
 });
 
 it('desconecta do PDV pelos ajustes: volta para o pareamento', async () => {
   await open(READY);
   await go('/ajustes');
-  await set({ connection: 'unpaired', session: 'signed-out', table: 'unset' });
+  await set({ connection: 'unpaired' });
   expect(app.getPathname()).toBe('/pareamento');
-});
-
-it('sem mesa não abre os ajustes', async () => {
-  await open({ ...READY, table: 'unset' });
-  await go('/ajustes');
-  expect(app.getPathname()).toBe('/escolher-mesa');
 });
 
 const tab = async (name: string) => {
   await act(async () => fireEvent.press(screen.getByRole('tab', { name })));
   await settle();
 };
-const back = async () => {
-  await act(async () => router.back());
-  await settle();
-};
 const burger = { id: 7, name: 'Burger', price: 30, groupName: 'Burgers' };
 const question = { id: 1, description: 'Ponto', required: true, min: 1, max: 1, answers: [] };
 
-it('o produto com perguntas abre por cima do cardápio; voltar e o menu lateral fecham sem empilhar', async () => {
+it('o produto com perguntas abre numa janela por cima do cardápio, sem trocar de tela', async () => {
   await open(READY);
   await go('/inicio');
   await tab('Cardápio');
-  expect(app.getPathname()).toBe('/cardapio');
   await act(async () => openProduct({ ...burger, questions: [question] }));
-  await settle();
-  expect(app.getPathname()).toBe('/produto/7');
-  await back();
   expect(app.getPathname()).toBe('/cardapio');
-  await act(async () => openProduct({ ...burger, questions: [question] }));
-  await settle();
-  await tab('Início');
-  expect(app.getPathname()).toBe('/inicio');
-  await tab('Cardápio');
-  expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByText('Burger')).toBeTruthy();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fechar' })));
+  expect(screen.queryByText('Burger')).toBeNull();
 });
 
-it('o produto sem perguntas abre numa janela, que fecha sozinha se a sessão cai', async () => {
+it('o produto sem perguntas abre numa janela, que fecha sozinha se o aparelho é revogado', async () => {
   await open(READY);
   await go('/inicio');
   await act(async () => openProduct({ ...burger, questions: [] }));
@@ -212,8 +185,8 @@ it('o produto sem perguntas abre numa janela, que fecha sozinha se a sessão cai
   await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fechar' })));
   expect(screen.queryByText('Burger')).toBeNull();
   await act(async () => openProduct({ ...burger, questions: [] }));
-  await set({ session: 'signed-out' });
-  await set({ session: 'signed-in' });
+  await set({ connection: 'unpaired' });
+  await set({ connection: 'online' });
   await go('/inicio');
   expect(screen.queryByText('Burger')).toBeNull();
 });
@@ -238,7 +211,45 @@ it('o Cardápio guarda o grupo ao trocar de aba, e o atalho do Início manda nel
   expect(screen.getByText('grupo:top')).toBeTruthy();
 });
 
-it('adiciona pela janela, revisa e, depois de enviado, volta ao início', async () => {
+it('Mais abre pelo menu lateral', async () => {
+  await open(READY);
+  await go('/inicio');
+  await tab('Sobre');
+  expect(app.getPathname()).toBe('/mais');
+  expect(screen.getByRole('tab', { name: 'Sobre' })).toBeSelected();
+  await tab('Início');
+  expect(app.getPathname()).toBe('/inicio');
+});
+
+it('com categorias, o menu lateral abre cada uma no primeiro grupo e marca a do grupo aberto', async () => {
+  mockCategories = [
+    { id: null, isDefault: true, name: 'Cardápio', icon: 'utensils', groups: ['Lanches'] },
+    { id: 2, isDefault: false, name: 'Bebidas', icon: 'wine', groups: ['Vinhos'] },
+  ];
+  await open(READY);
+  await go('/inicio');
+  await tab('Bebidas');
+  expect(screen.getByText('grupo:Vinhos')).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Conta' })));
+  await settle();
+  expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
+  // "Pedir mais" e "Adicionar mais itens" voltam ao mesmo grupo, e o menu acompanha.
+  await act(async () => router.dismissTo('/cardapio'));
+  await settle();
+  expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
+  await tab('Cardápio');
+  expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByText('grupo:')).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Cardápio' })).toBeSelected();
+  await act(async () => fireEvent.press(screen.getByText('Escolher vinhos')));
+  await settle();
+  expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
+  mockCategories = [];
+});
+
+it('adiciona pela janela, revisa e, depois de enviado, volta para onde estava, com o aviso', async () => {
   const press = async (name: RegExp) => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name })));
     await settle();
@@ -246,15 +257,17 @@ it('adiciona pela janela, revisa e, depois de enviado, volta ao início', async 
   await open(READY);
   await go('/inicio');
   await act(async () => openProduct({ ...burger, questions: [] }));
-  await press(/^Aumentar quantidade/);
   await press(/^Adicionar/);
-  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2 }]);
-  await press(/^Revisar e pedir/);
+  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 1 }]);
+  await press(/^Enviar pedido$/);
   expect(app.getPathname()).toBe('/revisar');
-  await act(async () => router.replace('/enviado'));
+  await act(async () => {
+    toast.success('Pedido enviado com sucesso');
+    closeOrder();
+    await jest.advanceTimersByTimeAsync(1_000);
+  });
   await settle();
-  await act(async () => router.dismissTo('/inicio'));
-  await settle();
+  expect(screen.getByText('Pedido enviado com sucesso')).toBeTruthy();
   expect(app.getPathname()).toBe('/inicio');
 });
 
@@ -263,6 +276,49 @@ it('parear com outro PDV apaga o pedido em montagem', async () => {
   await act(async () => {
     cart.saveLine({ productId: 7, name: 'Burger', groupName: 'B', price: 30, qty: 1, note: '', answers: [], asks: false });
   });
-  await set({ connection: 'unpaired', session: 'signed-out', table: 'unset' });
+  await set({ connection: 'unpaired' });
   expect(cart.get().lines).toEqual([]);
+});
+
+it('a Conta abre por cima e o Cardápio continua como estava', async () => {
+  await open(READY);
+  await go('/inicio');
+  await tab('Cardápio');
+  await act(async () => fireEvent.press(screen.getByText('Escolher vinhos')));
+  const bill = screen.getByRole('button', { name: 'Conta' });
+  const cartButton = screen.getByRole('button', { name: /^Carrinho/ });
+  // Um segundo toque, no carrinho, não abre outro painel por cima.
+  await act(async () => {
+    fireEvent.press(bill);
+    fireEvent.press(cartButton);
+  });
+  await settle();
+  expect(app.getPathname()).toBe('/conta');
+  expect(screen.getByRole('tab', { name: 'Cardápio' })).toBeSelected();
+  expect(screen.queryByRole('tab', { name: 'Conta' })).toBeNull();
+  await tab('Cardápio');
+  expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByText('grupo:Vinhos')).toBeTruthy();
+});
+
+it('fechar o carrinho indo ao Cardápio: sai do Início; de outro grupo, continua nele', async () => {
+  const toMenu = async () => {
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Carrinho/ })));
+    await settle();
+    expect(app.getPathname()).toBe('/revisar');
+    await act(async () => {
+      closeOrder('/cardapio');
+      await jest.advanceTimersByTimeAsync(1_000);
+    });
+    await settle();
+    expect(app.getPathname()).toBe('/cardapio');
+    expect(screen.getByRole('tab', { name: 'Cardápio' })).toBeSelected();
+  };
+  await open(READY);
+  await go('/inicio');
+  await toMenu();
+  await act(async () => fireEvent.press(screen.getByText('Escolher vinhos')));
+  await settle();
+  await toMenu();
+  expect(screen.getByText('grupo:Vinhos')).toBeTruthy();
 });

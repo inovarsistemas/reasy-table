@@ -1,6 +1,6 @@
 /**
  * Tipos do contrato da API Food v1 do PDV. Fonte: o openapi.json que o próprio PDV serve
- * em /v1/openapi.json (cópia em docs/openapi.json). Campos em camelCase, datas RFC3339 em UTC,
+ * em /v1/openapi.json (cópia em docs/openapi.json) e o guia do tablet (docs/guia-tablet.md). Campos em camelCase, datas RFC3339 em UTC,
  * dinheiro em reais (number).
  */
 
@@ -8,8 +8,16 @@ export type OrderType = 'mesa' | 'comanda';
 
 // §4 Pareamento
 export type PairingQr = { v: 1; centralId: string; host: string; port: number; code: string };
-export type PairingRequest = { code: string; deviceName: string; channel: 'garcom' };
-export type PairingResponse = { deviceToken: string; deviceId: string; centralId: string; centralPublicKey: string };
+export type PairingRequest = { code: string; deviceName: string; channel: 'tablet'; tableNumber: number };
+export type PairingResponse = {
+  deviceToken: string;
+  deviceId: string;
+  centralId: string;
+  centralPublicKey: string;
+  tableNumber: number;
+  /** Hash Argon2id (PHC) da senha da Inovar. Só vem aqui. */
+  supportPasswordHash: string;
+};
 
 // §5 Conferência
 export type HealthResponse = {
@@ -22,19 +30,15 @@ export type HealthResponse = {
   foodEnabled: boolean;
 };
 
-// §7 Login
 export type Collaborator = { id: number; name: string };
-/** GET /v1/collaborators: só os ativos, já em ordem de nome. Pode vir vazia. */
-export type CollaboratorsResponse = { collaborators: Collaborator[] };
-/** O collaboratorId é opcional na API, mas o app sempre manda. */
-export type SessionRequest = { collaboratorId?: number; password: string };
-export type SessionResponse = { sessionToken: string; collaborator: Collaborator };
 
 // §8 Catálogo
 export type CatalogCategories = {
   catalogVersion: string;
   total: number;
   topCount: number;
+  /** Produtos em promoção hoje. Reasy antigo não manda. */
+  promoCount?: number;
   /** imageGroupId: id da foto do grupo; null = sem foto; ausente num Reasy ainda não atualizado. */
   groups: { name: string; count: number; imageGroupId?: number | null }[];
 };
@@ -52,8 +56,17 @@ export type CatalogQuestion = {
 export type CatalogProduct = {
   id: number;
   name: string;
+  /** O que vale hoje, já com a promoção. */
   price: number;
+  /** Preço de antes da promoção; null = sem promoção. Reasy antigo não manda. */
+  originalPrice?: number | null;
   groupName: string;
+  /** Observação do cadastro do produto, usada como descrição. Reasy antigo não manda. */
+  observation?: string | null;
+  /** Novidade. Reasy antigo não manda. */
+  isNew?: boolean;
+  /** Produto a oferecer quando este entra no pedido; null = nenhum. Reasy antigo não manda. */
+  suggestedProductId?: number | null;
   /** Já na ordem de exibição; [] = nada a perguntar. Reasy antigo não manda. */
   questions?: CatalogQuestion[];
 };
@@ -82,30 +95,7 @@ export type ProductImage = CatalogImage & { productId: number };
 /** Foto do grupo (GET /v1/catalog/groups/{imageGroupId}/image): mesmas regras da foto do produto. */
 export type GroupImage = CatalogImage & { groupId: number };
 
-// §9 Mesas e pedidos
-export type TableStatus = 'livre' | 'ocupada' | 'conta';
-/** Uma mesa do salão. Livre: sem orderUuid, total, itemCount e openedAt. */
-export type Table = {
-  number: number;
-  status: TableStatus;
-  orderUuid?: string | null;
-  total?: number | null;
-  itemCount?: number | null;
-  openedAt?: string | null;
-};
-export type TablesResponse = {
-  tableCount: number;
-  tables: Table[];
-  /** O app só mostra a aba de mesas se ligada. */
-  usesTables: boolean;
-  /** O app só mostra a aba de comandas se ligada. */
-  usesComandas: boolean;
-  /** A comanda pode receber o número da mesa ("Mesa na comanda"). */
-  comandaTableEnabled: boolean;
-  serviceEnabled: boolean;
-  servicePercent: number;
-};
-
+// Pedidos
 export type OrderStatus = 'aberta' | 'conta' | 'finalizada' | 'cancelada';
 export type OrderSummary = {
   uuid: string;
@@ -122,8 +112,6 @@ export type OrderSummary = {
   /** Comanda: mesa informada nela. Não ocupa a mesa. */
   tableNumber?: number | null;
 };
-export type OrdersResponse = { revision: number; orders: OrderSummary[]; removed: string[] };
-
 export type OrderItem = {
   uuid: string;
   productId: number;
@@ -175,7 +163,21 @@ export type Order = Omit<OrderSummary, 'total'> & {
   cancelledItems?: CancelledItem[];
 };
 
-// §10 Lançamento
+export type SessionRequest = { collaboratorId?: number; password: string };
+export type SessionResponse = { sessionToken: string; collaborator: Collaborator };
+
+/** GET /v1/device: como este tablet recebe pedidos (docs/comanda-api.md). Reasy antigo não tem. */
+export type DeviceInfo = {
+  tableNumber: number;
+  /** null: a loja não aceita pedido pelo tablet. */
+  orderMode: 'mesa' | 'comanda' | null;
+  foodEnabled: boolean;
+};
+
+/** GET /v1/device/order. null: mesa (ou comanda) sem pedido em andamento. */
+export type DeviceOrderResponse = { tableNumber: number; order: Order | null };
+
+// Lançamento
 export type LaunchItem = {
   productId: number;
   quantity: number;
@@ -183,30 +185,61 @@ export type LaunchItem = {
   /** Por unidade do item: 2 lanches com 1 bacon = 2 bacons. */
   answers?: { questionId: number; answerId: number; quantity: number }[];
 };
-export type LaunchRequest = {
-  type: OrderType;
-  number: number;
-  /** Mesa em que a comanda está. A API de 2026-12-23 ainda ignora: o app confere depois do envio. */
-  tableNumber?: number;
-  customerName?: string;
-  items: LaunchItem[];
+/**
+ * POST /v1/device/order/launch. Sem comandaNumber, vai para a mesa cadastrada no aparelho; com ele, vai para a comanda,
+ * e o PDV anota nela a mesa do aparelho.
+ */
+export type LaunchRequest = { items: LaunchItem[]; comandaNumber?: number };
+/** Item que não imprimiu e por isso ficou fora do pedido. */
+export type NotLaunchedItem = {
+  productId: number;
+  productName: string;
+  quantity: number;
+  note?: string | null;
+  answers?: { questionId: number; answerId: number; quantity: number }[] | null;
+  /** Fala de impressora: é para a equipe, não mostre ao cliente. */
+  reason?: string | null;
 };
-/** Valor do parâmetro `category` dos produtos: "Mais pedidos". */
-export const TOP_CATEGORY = 'top';
-export type ProductionStatus = 'printed' | 'partial' | 'failed' | 'skipped';
 export type LaunchResponse = {
   order: Order;
-  launchedItemUuids: string[];
-  production: { status: ProductionStatus; warnings: string[] };
+  /** Decide o que continua no pedido em montagem. [] = entrou tudo; Reasy antigo não manda. */
+  notLaunched?: NotLaunchedItem[] | null;
 };
 
-/** POST /v1/orders/{uuid}/bill. failed: o pedido já ficou em "conta", só a impressão falhou (ver message). */
-export type BillResponse = { order: Order; print: { status: 'printed' | 'failed'; message: string | null } };
+/** Id de uma imagem de GET /v1/device/images/{id}: muda quando a imagem muda. */
+export type DeviceImageId = number | string;
+/** weekday: 0 (domingo) a 6 (sábado). endTime menor que startTime termina no dia seguinte. */
+export type OpeningHour = { weekday: number; startTime: string; endTime: string };
+export type Banner = {
+  id: number | string;
+  description: string;
+  imageId: DeviceImageId | null;
+  /** null: o toque não abre nada. available false: produto ou grupo que saiu do cardápio. */
+  target: { type: 'product' | 'group'; productId?: number | null; groupName?: string | null; available: boolean } | null;
+};
+/** maxQuantity null: sem limite. */
+export type WaiterOption = { id: number; name: string; hasQuantity: boolean; maxQuantity: number | null };
+/**
+ * Categoria do menu, na ordem do cadastro. Junta grupos do cardápio, pelo nome. `id` pode ser nulo na padrão. `icon` é o nome no
+ * Lucide.
+ */
+export type MenuCategory = { id: number | null; isDefault: boolean; name: string; icon: string; groups: string[] };
+/** GET /v1/device/settings: o que o restaurante cadastra no ERP. Reasy antigo não tem. */
+export type DeviceSettings = {
+  logoImageId: DeviceImageId | null;
+  /** password null: rede sem senha. */
+  wifi: { name: string; password: string | null } | null;
+  openingHours: OpeningHour[];
+  banners: Banner[];
+  waiterOptions: WaiterOption[];
+  /** [] = sem categorias: os grupos aparecem direto. */
+  categories: MenuCategory[];
+};
 
-// §11 Tempo real
-export type OrderChangedEvent = { uuid: string; type: OrderType; number: number; status: OrderStatus; revision: number };
-export type CatalogChangedEvent = { catalogVersion: string };
-export type ResyncEvent = { revision: number };
+/** Motivos fixos de POST /v1/device/waiter-call. */
+export type WaiterCallReason = 'chamar_garcom' | 'pedir_conta' | 'limpar_mesa';
+/** Um motivo fixo ou uma opção do restaurante, nunca os dois. quantity só quando a opção tem quantidade. */
+export type WaiterCall = { reason: WaiterCallReason } | { optionId: number; quantity?: number };
 
 // Limites do contrato
 export const LIMITS = {

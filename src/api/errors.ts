@@ -39,6 +39,11 @@ export function isApiError(e: unknown, code?: ApiErrorCode): e is ApiError {
   return e instanceof ApiError && (code === undefined || e.code === code);
 }
 
+/** A comanda está em outra mesa. O PDV usa o mesmo código para toda recusa: só o texto separa. */
+export function isOtherTable(e: unknown) {
+  return e instanceof ApiError && e.status === 422 && /comanda.*outra mesa/i.test(e.message);
+}
+
 /**
  * Pode reenviar? Sem resposta, timeout, 503 e 500 sim (no lançamento, com a mesma chave).
  * 400, 401, 404, 409 e 422 não.
@@ -48,8 +53,11 @@ export function isRetryable(e: unknown) {
   return e instanceof ApiError && (e.status === 503 || e.status === 500);
 }
 
+/** O PDV respondeu, mas o pareamento não pode ser aceito. A mensagem já vem pronta. */
+export class PairingError extends Error {}
+
 /** Mensagem para mostrar na tela. */
 export function errorMessage(e: unknown) {
-  if (e instanceof ApiError || e instanceof NetworkError) return e.message;
+  if (e instanceof ApiError || e instanceof NetworkError || e instanceof PairingError) return e.message;
   return 'Algo deu errado. Tente de novo.';
 }

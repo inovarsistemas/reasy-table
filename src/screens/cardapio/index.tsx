@@ -1,28 +1,29 @@
 import { FlashList } from '@shopify/flash-list';
-import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
+import { usePathname } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
-import { useOrderPanelWidth } from '@/components/order/panel';
+import { TopBar } from '@/components/order/top-bar';
+import { usePhotoPan } from '@/components/photo-pan';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { TOP, useCategoriesQuery, useProductsQuery } from '@/data/queries';
+import { categoryOf, useMenu } from '@/data/menu';
+import { useCategoriesQuery, useSearchQuery } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
-import { itemsLabel } from '@/utils/format';
+import { useDebounced } from '@/utils/use-debounced';
 
-import { GroupList } from './group-list';
+import { GroupList, groupItems } from './group-list';
+import { GroupProducts } from './group-products';
 import { ProductCard } from './product-card';
 
-const GROUPS_WIDTH = 232;
-/** Menu lateral + coluna de grupos. */
-const SIDE = 96 + GROUPS_WIDTH;
-/** Largura mínima de um cartão; daí sai o número de colunas. */
-const CARD_MIN = 250;
+const GROUPS_WIDTH = 200;
 
-/** Grade de produtos de um grupo. A próxima página de 100 carrega sozinha perto do fim. */
-function ProductGrid({ group, title }: { group: string; title: string }) {
+/** O que a busca achou. A próxima página de 100 carrega sozinha perto do fim. */
+function SearchResults({ search }: { search: string }) {
   const { colors } = useTheme();
-  const columns = Math.max(1, Math.floor((useWindowDimensions().width - SIDE - useOrderPanelWidth()) / CARD_MIN));
-  const products = useProductsQuery(group || undefined, '');
+  const products = useSearchQuery(search);
   const items = products.data?.pages.flatMap((p) => p.data) ?? [];
 
   if (!products.data) {
@@ -41,38 +42,23 @@ function ProductGrid({ group, title }: { group: string; title: string }) {
   };
   return (
     <FlashList
-      key={columns}
+      // Outra busca começa do topo.
+      key={search}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       data={items}
-      numColumns={columns}
       keyExtractor={(p) => String(p.id)}
       renderItem={({ item }) => (
-        <View style={{ padding: spacing.md }}>
+        <View style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
           <ProductCard product={item} />
         </View>
       )}
       onEndReached={loadMore}
       onEndReachedThreshold={0.6}
-      contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: spacing.x5 }}
-      ListHeaderComponent={
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            gap: spacing.lg,
-            paddingHorizontal: spacing.md,
-            paddingTop: spacing.x5,
-            paddingBottom: spacing.sm,
-          }}
-        >
-          <ThemedText variant="groupTitle" accessibilityRole="header">
-            {title}
-          </ThemedText>
-          <ThemedText variant="caption">{itemsLabel(products.data.pages[0].total)}</ThemedText>
-        </View>
-      }
+      contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.x5 }}
       ListEmptyComponent={
         <ThemedText variant="bodySecondary" style={{ padding: spacing.md }}>
-          Nenhum produto neste grupo.
+          Nada encontrado. Confira o nome ou escolha um grupo ao lado.
         </ThemedText>
       }
       ListFooterComponent={
@@ -91,50 +77,81 @@ function ProductGrid({ group, title }: { group: string; title: string }) {
   );
 }
 
-/** Cardápio: grupos à esquerda e os produtos do grupo escolhido em grade. '' = todos. */
+/** Cardápio: grupos à esquerda e os produtos deles em sequência, um por linha. '' = o primeiro grupo. */
 export function Cardapio({ group, onPick }: { group: string; onPick: (group: string) => void }) {
   const { colors } = useTheme();
   const categories = useCategoriesQuery();
+  const menu = useMenu();
   const data = categories.data;
-  // O grupo pode ter saído do cardápio depois de escolhido: volta para todos.
-  const known = !data || group === TOP ? group : data.groups.some((g) => g.name === group) ? group : '';
+  const category = categoryOf(menu, group);
+  const items = data ? groupItems(data, category) : [];
+  // O grupo pode ter saído do cardápio (ou a promoção ter acabado) depois de escolhido: vai para o primeiro.
+  const known = !data || items.some((i) => i.value === group) ? group : (items[0]?.value ?? '');
+
+  const [query, setQuery] = useState('');
+  const debounced = useDebounced(query.trim(), 300);
+  // Apagar o texto volta ao grupo na hora.
+  const search = query.trim() ? debounced : '';
+  // A aba fica montada: quem foi ao Início volta ao cardápio sem a busca antiga. Abrir um produto não apaga a busca.
+  const path = usePathname();
+  if (path === '/inicio' && query) setQuery('');
+  usePhotoPan(path === '/cardapio');
+  const pick = (g: string) => {
+    setQuery('');
+    onPick(g);
+  };
   return (
-    <View style={{ flex: 1, flexDirection: 'row' }}>
-      <View
-        style={{
-          width: GROUPS_WIDTH,
-          backgroundColor: colors.bgSurface,
-          borderRightWidth: 1,
-          borderRightColor: colors.borderDefault,
-        }}
-      >
-        <ThemedText
-          variant="dialogTitle"
-          accessibilityRole="header"
+    <View style={{ flex: 1 }}>
+      <TopBar>
+        <View style={{ flex: 1 }}>
+          <TextField
+            label="Busca"
+            hideLabel
+            minimal
+            value={query}
+            onChangeText={setQuery}
+            icon="pesquisar"
+            clearable
+            placeholder="Buscar no cardápio"
+            autoCorrect={false}
+            maxLength={60}
+            returnKeyType="search"
+          />
+        </View>
+      </TopBar>
+      <View style={{ flex: 1, flexDirection: 'row' }}>
+        <View
           style={{
-            paddingHorizontal: spacing.x3,
-            paddingTop: spacing.x5,
-            paddingBottom: spacing.xxl,
-            borderBottomWidth: 1,
-            borderBottomColor: colors.borderDefault,
+            width: GROUPS_WIDTH,
+            backgroundColor: colors.bgDarkRaised,
           }}
         >
-          Cardápio
-        </ThemedText>
-        {data ? (
-          <GroupList categories={data} selected={known} onPick={onPick} />
-        ) : (
-          <LoadState
-            label="Carregando grupos…"
-            message="O cardápio não carregou."
-            error={categories.error}
-            retrying={categories.isFetching}
-            onRetry={() => void categories.refetch()}
-          />
-        )}
-      </View>
-      <View style={{ flex: 1 }}>
-        <ProductGrid key={known} group={known} title={known === TOP ? 'Mais pedidos' : known || 'Todos'} />
+          {data ? (
+            <GroupList items={items} selected={search ? null : known} onPick={pick} />
+          ) : (
+            <LoadState
+              dark
+              label="Carregando grupos…"
+              message="O cardápio não carregou."
+              error={categories.error}
+              retrying={categories.isFetching}
+              onRetry={() => void categories.refetch()}
+            />
+          )}
+        </View>
+        <View style={{ flex: 1 }}>
+          {/* A busca vale para o cardápio inteiro, não só para o grupo aberto. */}
+          {search ? (
+            <SearchResults search={search} />
+          ) : items.length ? (
+            // Outra categoria é outra lista.
+            <GroupProducts key={category?.key} groups={items} selected={known} onReach={onPick} />
+          ) : data ? (
+            <ThemedText variant="bodySecondary" style={{ padding: spacing.x4 }}>
+              Nenhum produto no cardápio.
+            </ThemedText>
+          ) : null}
+        </View>
       </View>
     </View>
   );

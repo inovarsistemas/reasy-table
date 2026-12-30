@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { Tone } from '@/theme';
 
 import type { IconName } from '../icon';
@@ -6,15 +8,19 @@ export type DialogAction = {
   label: string;
   /** Valor devolvido pela Promise quando esta ação é tocada. Padrão: o próprio label. */
   value?: string;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'ghost';
 };
 
 export type DialogOptions = {
   title: string;
   message?: string;
+  /** Entre o texto e os botões. */
+  content?: ReactNode;
+  /** Imagem no topo, de ponta a ponta. Com ela, o diálogo fica grande e com o texto no centro. */
+  cover?: ReactNode;
   icon?: IconName;
   tone?: Tone;
-  /** Uma ação ocupa a largura toda; duas ficam lado a lado (a primeira à esquerda); três ou mais, empilhadas. */
+  /** Uma ação ocupa a largura toda; duas ficam lado a lado (a primeira à esquerda); três ou mais, empilhadas; se não couberem, rolam, e as `ghost` ficam sempre à vista. */
   actions: DialogAction[];
   /** Voltar do Android ou tocar fora fecha e devolve null. Padrão: true. */
   dismissable?: boolean;
@@ -81,6 +87,8 @@ export const dialog = {
   async confirm(o: {
     title: string;
     message?: string;
+    content?: ReactNode;
+    cover?: ReactNode;
     confirmLabel: string;
     cancelLabel?: string;
     icon?: IconName;
@@ -90,6 +98,8 @@ export const dialog = {
     const value = await show({
       title: o.title,
       message: o.message,
+      content: o.content,
+      cover: o.cover,
       icon: o.icon,
       tone: o.destructive ? 'danger' : 'brand',
       actions: [

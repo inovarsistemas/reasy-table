@@ -1,0 +1,16 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'br.com.inovarsistemas'
+version = '1.0.0'
+
+android {
+  namespace "br.com.inovarsistemas.kiosk"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+

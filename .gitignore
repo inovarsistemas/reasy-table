@@ -48,3 +48,6 @@ example
 #IA
 .claude
 .agents
+
+# build dos módulos nativos locais
+/modules/*/android/build/

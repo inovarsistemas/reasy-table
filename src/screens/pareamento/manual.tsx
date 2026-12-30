@@ -8,7 +8,7 @@ import { Button } from '@/components/button';
 import { SetupLayout } from '@/components/setup-layout';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { PairingError, useConnection } from '@/connection/connection-provider';
+import { useConnection } from '@/connection/connection-provider';
 import { spacing, useTheme } from '@/theme';
 
 const digits = (v: string) => v.replace(/\D/g, '');
@@ -20,21 +20,22 @@ export function PareamentoManual() {
   const [host, setHost] = useState('');
   const [port, setPort] = useState(String(DEFAULT_PORT));
   const [code, setCode] = useState('');
+  const [table, setTable] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
   const submit = async () => {
     const p = Number(port);
-    if (!host.trim() || !Number.isInteger(p) || p <= 0 || p > 65535 || !code.trim()) {
-      setError('Preencha o endereço, a porta e o código.');
+    if (!host.trim() || !Number.isInteger(p) || p <= 0 || p > 65535 || !code.trim() || !Number(table)) {
+      setError('Preencha o endereço, a porta, o código e a mesa.');
       return;
     }
     setBusy(true);
     setError(undefined);
     try {
-      await pairManually({ host: host.trim(), port: p }, code.trim());
+      await pairManually({ host: host.trim(), port: p }, code.trim(), Number(table));
     } catch (e) {
-      setError(e instanceof PairingError ? e.message : errorMessage(e));
+      setError(errorMessage(e));
       setBusy(false);
     }
   };
@@ -61,6 +62,9 @@ export function PareamentoManual() {
           </View>
           <View style={{ flex: 1 }}>
             <TextField label="Código" value={code} onChangeText={(v) => setCode(digits(v))} keyboardType="number-pad" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <TextField label="Mesa" value={table} onChangeText={(v) => setTable(digits(v))} keyboardType="number-pad" />
           </View>
         </View>
         {error ? (

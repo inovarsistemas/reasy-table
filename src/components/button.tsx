@@ -36,7 +36,6 @@ type Props = {
   accessibilityLabel?: string;
   disabled?: boolean;
   loading?: boolean;
-  elevated?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 };
@@ -51,11 +50,10 @@ export function Button({
   accessibilityLabel,
   disabled,
   loading,
-  elevated,
   onPress,
   style,
 }: Props) {
-  const { colors, shadows, textStyles } = useTheme();
+  const { colors, textStyles } = useTheme();
   const v = makeVariants(colors)[variant];
   const s = sizes[size];
   const text = textStyles[s.text];
@@ -83,7 +81,6 @@ export function Button({
           borderColor: v.border,
           backgroundColor: pressed ? v.pressed : v.bg,
           opacity: disabled ? 0.45 : 1,
-          boxShadow: elevated && !disabled ? shadows.raised : undefined,
         },
         style,
       ]}

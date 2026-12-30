@@ -17,7 +17,7 @@ test('mostra quantos itens há e abre o pedido', async () => {
   cart.saveLine(item);
   await render(<CartButton />);
   expect(screen.getByText('2', hidden)).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: /^Carrinho, 2 itens, R\$\s60,00$/ }));
+  await fireEvent.press(screen.getByRole('button', { name: /^Carrinho de compras, 2 itens, R\$\s60,00$/ }));
   expect(router.navigate).toHaveBeenCalledWith('/revisar');
 });
 

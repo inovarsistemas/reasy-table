@@ -138,7 +138,7 @@ it('loja que não aceita pedido pelo tablet: só o cardápio', async () => {
   mockMenuOnly = false;
   expect(screen.getByText('Burger')).toBeTruthy();
   expect(screen.getByText('Para pedir, chame o garçom.')).toBeTruthy();
-  for (const name of [/^Adicionar/, /^Carrinho/, 'Conta', 'Chamar o garçom']) expect(screen.queryByRole('button', { name })).toBeNull();
+  for (const name of [/^Adicionar/, /^Carrinho/, 'Minha conta', 'Chamar garçom']) expect(screen.queryByRole('button', { name })).toBeNull();
 });
 
 describe('sugestão', () => {

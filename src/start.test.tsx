@@ -241,7 +241,7 @@ it('com categorias, o menu lateral abre cada uma no primeiro grupo e marca a do 
   await tab('Bebidas');
   expect(screen.getByText('grupo:Vinhos')).toBeTruthy();
   expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Conta' })));
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Minha conta' })));
   await settle();
   expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
   await tab('Cardápio');
@@ -265,7 +265,7 @@ it('adiciona pela janela, revisa e, depois de enviado, volta para onde estava, c
   await press(/^Aumentar quantidade/);
   await press(/^Adicionar/);
   expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2 }]);
-  await press(/^Carrinho, 2 itens/);
+  await press(/^Carrinho de compras, 2 itens/);
   expect(app.getPathname()).toBe('/revisar');
   await act(async () => {
     toast.success('Pedido enviado com sucesso');
@@ -291,7 +291,7 @@ it('a Conta abre por cima e o Cardápio continua como estava', async () => {
   await go('/inicio');
   await tab('Cardápio');
   await act(async () => fireEvent.press(screen.getByText('Escolher vinhos')));
-  const bill = screen.getByRole('button', { name: 'Conta' });
+  const bill = screen.getByRole('button', { name: 'Minha conta' });
   const cartButton = screen.getByRole('button', { name: /^Carrinho/ });
   // Um segundo toque, no carrinho, não abre outro painel por cima.
   await act(async () => {

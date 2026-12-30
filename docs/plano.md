@@ -40,7 +40,7 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Todo produto abre na mesma janela por cima do cardápio, com ele à esquerda. Sem perguntas, à direita ficam só a
   quantidade e a observação. Com perguntas, uma por passo à direita, com o progresso em cima,
   cada resposta num cartão. Sem a obrigatória não avança; na escolha única,
-  responder já vai para o próximo. O último passo é a quantidade com a observação. Só fecha no X,
+  responder já vai para o próximo. O último passo é a quantidade com a observação, no meio do espaço. Só fecha no X,
   para um toque fora não perder as respostas. No modo só cardápio as perguntas aparecem todas.
 - No Cardápio a foto cobre o quadro e passeia pela parte cortada, para aparecer inteira: a mais alta, de baixo para cima e
   de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela. A foto

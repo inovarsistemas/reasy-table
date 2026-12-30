@@ -22,9 +22,10 @@ import { confirmAdded } from './suggestion';
 
 /** Igual em todos os passos, para a janela não mudar de tamanho. Só encolhe se não couber (teclado aberto). */
 const HEIGHT = 680;
+/** Largura da quantidade e da observação, no meio do último passo. */
+const LAST_WIDTH = 520;
 /** Tempo para ver a resposta marcada antes de ir para o próximo passo. */
 const ADVANCE_MS = 250;
-const LAST_TITLE = 'Quantidade';
 
 /**
  * O produto numa janela por cima do cardápio: ele à esquerda e, à direita, uma pergunta por passo. O último passo é a
@@ -154,23 +155,17 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
               ) : (
                 <>
                   {/* Fora da rolagem: a pergunta continua à vista com muitas opções. */}
-                  {menuOnly ? null : (
+                  {menuOnly || !questions.length ? null : (
                     <View style={{ paddingHorizontal: spacing.x4, paddingTop: spacing.x4, paddingBottom: spacing.xl }}>
-                      {questions.length ? (
-                        <Steps
-                          titles={[...questions.map((q) => q.description), 'Quantidade e observação']}
-                          step={step}
-                          reach={missing < 0 ? questions.length : missing}
-                          onStep={goTo}
-                        />
-                      ) : null}
+                      <Steps
+                        titles={[...questions.map((q) => q.description), 'Quantidade e observação']}
+                        step={step}
+                        reach={missing < 0 ? questions.length : missing}
+                        onStep={goTo}
+                      />
                       {question ? (
                         <QuestionTitle question={question} error={showErrors ? questionError(question, answers) : null} />
-                      ) : (
-                        <ThemedText variant="dialogTitle" accessibilityRole="header">
-                          {LAST_TITLE}
-                        </ThemedText>
-                      )}
+                      ) : null}
                     </View>
                   )}
                   <ScrollView
@@ -178,7 +173,7 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
                     key={step}
                     keyboardShouldPersistTaps="handled"
                     style={{ flex: 1 }}
-                    contentContainerStyle={{ paddingHorizontal: spacing.x4, paddingBottom: spacing.x4, gap: spacing.x3 }}
+                    contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing.x4, paddingBottom: spacing.x4, gap: spacing.x3 }}
                   >
                     {menuOnly ? (
                       questions.map((q) => (
@@ -190,7 +185,21 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
                     ) : question ? (
                       <QuestionOptions question={question} answers={answers} onChange={setPicked} onChosen={advance} />
                     ) : (
-                      <View style={{ gap: spacing.x4 }}>
+                      // No meio do espaço que sobra, na altura e na largura.
+                      <View
+                        style={{
+                          flex: 1,
+                          justifyContent: 'center',
+                          alignSelf: 'center',
+                          width: '100%',
+                          maxWidth: LAST_WIDTH,
+                          paddingTop: questions.length ? 0 : spacing.x4,
+                          gap: spacing.x4,
+                        }}
+                      >
+                        <ThemedText variant="dialogTitle" accessibilityRole="header" style={{ textAlign: 'center' }}>
+                          Quantidade
+                        </ThemedText>
                         <QuantityPicker value={qty} onChange={setQty} />
                         <NoteField value={note} onChange={setNote} />
                       </View>

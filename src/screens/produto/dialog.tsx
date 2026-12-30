@@ -4,13 +4,14 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/button';
 import { ProductPhoto } from '@/components/catalog-photo';
-import { Price, PromoBadge } from '@/components/promo';
+import { Price, ProductBadges } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
-import { useMenuOnly, useProductQuery } from '@/data/queries';
+import { useMenuOnly, useProductQuery, useSuggestedProduct } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
 
 import { closeProduct, openProduct, type OpenProduct } from './open';
 import { AddBar, addToOrder, NoteField } from './parts';
+import { offerSuggestion } from './suggestion';
 
 /** Igual para todo produto, com ou sem foto. Só encolhe se não couber (teclado aberto); o texto rola. */
 const HEIGHT = 460;
@@ -26,6 +27,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
   const menuOnly = useMenuOnly();
   const { data: fresh } = useProductQuery(product);
   const { price, originalPrice, groupName } = fresh ?? product;
+  const suggested = useSuggestedProduct(line ? null : (fresh ?? product).suggestedProductId);
   const observation = fresh?.observation?.trim();
 
   // O produto ganhou perguntas no PDV depois que o cardápio carregou: segue na tela que sabe perguntar.
@@ -45,7 +47,9 @@ export function ProductDialog({ product, line }: OpenProduct) {
       answers: [],
       asks: false,
     });
-    if (ok) closeProduct();
+    if (!ok) return;
+    closeProduct();
+    if (!line) void offerSuggestion(suggested);
   };
 
   useEffect(() => {
@@ -88,7 +92,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
         >
           <View style={{ width: '40%' }}>
             <ProductPhoto productId={product.id} iconSize={64} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
-            {originalPrice != null ? <PromoBadge /> : null}
+            <ProductBadges product={fresh ?? product} />
           </View>
           <View style={{ flex: 1 }}>
             <ScrollView

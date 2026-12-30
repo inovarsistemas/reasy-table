@@ -52,13 +52,15 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - **Enviado:** o carrinho fecha, o cliente volta para onde estava e um toast diz "Pedido enviado com sucesso" por 4 segundos.
 - Pedido travado sem solução: a equipe apaga em Ajustes, depois de conferir no PDV.
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
+- **Sugestão** (`suggestedProductId`): oferecida depois que o item entra no pedido, só se o sugerido estiver no cardápio. Aceita, entra com
+  uma unidade; com perguntas, abre a tela dela. O item sugerido não oferece outro, e editar um item também não.
 - O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho no
   canto do Início e do Cardápio abre e mostra o número de itens; com um envio a confirmar, mostra "!".
 - Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e o X de fechar; itens em
   cartões, com Editar e Remover; no rodapé, o total, "Adicionar mais itens" e "Enviar pedido". O couvert artístico do
   modelo ficou de fora: a API não manda esse valor.
 
-Diferenças do design: sem número do pedido, "Observação do pedido", "Que tal adicionar?" e "Para a sobremesa" (a API
+Diferenças do design: sem número do pedido, "Observação do pedido", "Para a sobremesa" (a API
 não tem).
 
 ## Comanda
@@ -96,6 +98,9 @@ não tem).
 - **Banners:** acima de "Mais pedidos", na proporção 3:1 (a imagem é cortada para caber). O toque abre o produto ou o grupo. O PDV só manda
   o id do produto e não tem rota para ele, então o app procura no cardápio. `available: false` mostra "Produto indisponível".
 - **Wi-Fi e horário:** botão no cabeçalho do Início. O horário só informa: o tablet funciona fora dele (diferente do comentário da IST-462).
+- **Categorias:** ficam no menu lateral, no lugar de "Cardápio", com nome inteiro e ícone (todos os do Lucide estão no app; desconhecido
+  vira `utensils`). Tocar abre o primeiro grupo da categoria; a padrão abre em "Todos" e tem "Mais pedidos" e "Promoções". Grupo sem
+  categoria entra na padrão, e categoria sem grupo no cardápio não aparece. Sem categorias, fica "Cardápio" com todos os grupos.
 - Imagens (`GET /v1/device/images/{id}`) ficam no aparelho pelo id. Pendente pergunta de novo em 4 segundos; sem imagem, em 1 minuto, e
   o banner mostra a descrição.
 
@@ -104,5 +109,6 @@ não tem).
 - "Promoções" (`category=promo`) aparece entre "Mais pedidos" e "Todos", e como primeiro cartão dos grupos no Início, só com
   `promoCount` maior que zero.
 - Produto com `originalPrice` mostra o selo amarelo, o preço antigo riscado e o novo em destaque, em qualquer lista e na tela dele.
+- `isNew` mostra o selo verde "Novidade", que pode aparecer junto com o de promoção.
 - A virada do dia não gera aviso: `useCatalogDay` recarrega o catálogo à meia-noite e de novo 10 minutos depois, para o PDV com o
   relógio atrasado.

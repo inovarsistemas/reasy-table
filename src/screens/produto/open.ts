@@ -18,7 +18,7 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 
-const openScreen = (p: Omit<CatalogProduct, 'questions'>, line?: Line) => {
+const openScreen = (p: Omit<CatalogProduct, 'questions'>, line?: Line, suggested?: boolean) => {
   set(null);
   router.push({
     pathname: '/produto/[codigo]',
@@ -28,13 +28,14 @@ const openScreen = (p: Omit<CatalogProduct, 'questions'>, line?: Line) => {
       preco: String(p.price),
       grupo: p.groupName,
       ...(line ? { linha: line.id } : {}),
+      ...(suggested ? { sugerido: '1' } : {}),
     },
   });
 };
 
 /** Com perguntas abre a tela do produto; sem perguntas, a janela por cima do cardápio. */
-export function openProduct(product: CatalogProduct, line?: Line) {
-  if (product.questions?.length) openScreen(product, line);
+export function openProduct(product: CatalogProduct, line?: Line, suggested?: boolean) {
+  if (product.questions?.length) openScreen(product, line, suggested);
   else set({ product, line });
 }
 

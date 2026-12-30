@@ -3,12 +3,12 @@ import { View } from 'react-native';
 import type { CatalogProduct } from '@/api/types';
 import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
-import { Price, priceLabel, PromoBadge } from '@/components/promo';
+import { Price, priceLabel, ProductBadges } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { openProduct } from '@/screens/produto/open';
 import { spacing } from '@/theme';
 
-const label = (p: CatalogProduct) => `${p.name}, ${priceLabel(p)}`;
+const label = (p: CatalogProduct) => `${p.name}, ${p.isNew ? 'novidade, ' : ''}${priceLabel(p)}`;
 
 /** Linha do Cardápio, na largura toda: foto, nome com a observação do cadastro embaixo e o preço à direita, na linha do nome. */
 export function ProductCard({ product }: { product: CatalogProduct }) {
@@ -21,7 +21,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
     >
       <View style={{ width: 160 }}>
         <ProductPhoto productId={product.id} iconSize={32} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
-        {product.originalPrice != null ? <PromoBadge /> : null}
+        <ProductBadges product={product} />
       </View>
       <View style={{ flex: 1, padding: spacing.x3, gap: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.x3 }}>
@@ -65,7 +65,7 @@ export function ProductRowCard({ product }: { product: CatalogProduct }) {
       </View>
       <View style={{ width: 84 }}>
         <ProductPhoto productId={product.id} iconSize={28} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
-        {product.originalPrice != null ? <PromoBadge ribbon /> : null}
+        <ProductBadges product={product} ribbon />
       </View>
     </Card>
   );

@@ -1,26 +1,28 @@
 import { Image } from 'expo-image';
-import { router, usePathname, type Href } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { router, useGlobalSearchParams, usePathname } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnection } from '@/connection/connection-provider';
+import { categoryOf, useMenu } from '@/data/menu';
 import { useDeviceImage, useDeviceSettingsQuery } from '@/data/settings';
 import { radius, spacing, useTheme } from '@/theme';
+import { fitWord } from '@/utils/fit';
 
-import { Icon, type IconName } from './icon';
+import { Icon } from './icon';
 import { Logo } from './logo';
+import { LucideIcon } from './lucide';
 import { isDrawerRoute, SidebarScrim } from './order/drawer';
 import { SettingsHold } from './settings-hold';
 import { ThemedText } from './themed-text';
 
-export const SIDEBAR_WIDTH = 108;
+export const SIDEBAR_WIDTH = 136;
 
-// Mais entra aqui junto com a tela dele.
-const ITEMS: { href: Href & string; label: string; icon: IconName; also?: string[] }[] = [
-  { href: '/inicio', label: 'Início', icon: 'casa' },
-  { href: '/cardapio', label: 'Cardápio', icon: 'talheres', also: ['/produto/'] },
-];
+/** Letras de uma palavra que cabem na largura do item. */
+const WORD_MAX = 11;
+
+type Item = { key: string; label: string; icon: (color: string) => ReactNode; on: boolean; open: () => void };
 
 /** A logo do restaurante; sem ela, a da Reasy. */
 function Brand() {
@@ -29,50 +31,82 @@ function Brand() {
   return <Image source={{ uri: data.uri }} autoplay={false} contentFit="contain" style={{ width: 84, height: 72 }} aria-hidden />;
 }
 
-/** Menu lateral do cardápio, com o número da mesa no pé. */
+/** Menu lateral: Início e as categorias do restaurante (sem elas, só Cardápio), com o número da mesa no pé. */
 export function Sidebar() {
-  const { colors } = useTheme();
+  const { colors, textStyles } = useTheme();
   const insets = useSafeAreaInsets();
-  const current = usePathname();
-  // O carrinho e a conta abrem por cima: continua marcada a aba que está atrás.
-  const [pathname, setPathname] = useState(current);
-  if (current !== pathname && !isDrawerRoute(current)) setPathname(current);
+  const pathname = usePathname();
+  const { grupo = '' } = useGlobalSearchParams<{ grupo?: string }>();
+  // O carrinho e a conta abrem por cima: continua marcado o que está atrás.
+  const [place, setPlace] = useState({ pathname, grupo });
+  if ((pathname !== place.pathname || grupo !== place.grupo) && !isDrawerRoute(pathname)) setPlace({ pathname, grupo });
+  const menu = useMenu();
+  const inMenu = place.pathname === '/cardapio' || place.pathname.startsWith('/produto/');
+  // O produto aberto leva o grupo dele, então marca a categoria certa também.
+  const current = categoryOf(menu, place.grupo);
+  // As abas fecham o que estiver aberto por cima.
+  const items: Item[] = [
+    {
+      key: 'inicio',
+      label: 'Início',
+      icon: (color) => <Icon name="casa" size={24} color={color} />,
+      on: place.pathname === '/inicio',
+      open: () => router.dismissTo('/inicio'),
+    },
+    ...(menu.length
+      ? menu.map((c) => ({
+          key: c.key,
+          label: c.name,
+          icon: (color: string) => <LucideIcon name={c.icon} size={24} color={color} />,
+          on: inMenu && c.key === current?.key,
+          open: () => router.dismissTo({ pathname: '/cardapio', params: { grupo: c.entry } }),
+        }))
+      : [
+          {
+            key: 'cardapio',
+            label: 'Cardápio',
+            icon: (color: string) => <Icon name="talheres" size={24} color={color} />,
+            on: inMenu,
+            open: () => router.dismissTo('/cardapio'),
+          },
+        ]),
+  ];
   const { tableNumber } = useConnection();
   return (
     <View style={{ width: SIDEBAR_WIDTH + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
       <View style={{ height: 96, alignItems: 'center', justifyContent: 'center' }}>
         <Brand />
       </View>
-      <View style={{ flex: 1, gap: spacing.sm }}>
-        {ITEMS.map((item) => {
-          const on = pathname === item.href || !!item.also?.some((p) => pathname.startsWith(p));
-          const color = on ? colors.bgDark : colors.onDarkSecondary;
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+        {items.map((item) => {
+          const color = item.on ? colors.bgDark : colors.onDarkSecondary;
+          const fontSize = fitWord(item.label, textStyles.nav.fontSize, WORD_MAX);
           return (
             <Pressable
-              key={item.href}
+              key={item.key}
               accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              // As abas fecham o que estiver aberto por cima.
-              onPress={() => router.dismissTo(item.href)}
+              accessibilityState={{ selected: item.on }}
+              onPress={item.open}
               style={({ pressed }) => ({
-                height: 76,
-                marginHorizontal: spacing.lg,
+                minHeight: 76,
+                paddingVertical: spacing.sm,
+                marginHorizontal: spacing.sm,
                 borderRadius: radius.lg,
                 borderCurve: 'continuous',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: spacing.sm,
-                backgroundColor: on ? colors.brand500 : pressed ? colors.darkHover : 'transparent',
+                backgroundColor: item.on ? colors.brand500 : pressed ? colors.darkHover : 'transparent',
               })}
             >
-              <Icon name={item.icon} size={24} color={color} />
-              <ThemedText variant="nav" style={{ color }}>
+              {item.icon(color)}
+              <ThemedText variant="nav" style={{ color, fontSize, textAlign: 'center' }}>
                 {item.label}
               </ThemedText>
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
       <SettingsHold
         style={{
           margin: spacing.lg,

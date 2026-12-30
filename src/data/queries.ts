@@ -173,6 +173,19 @@ export function useFindProduct() {
   };
 }
 
+/** O produto sugerido por outro. Busca ao abrir o outro, para a oferta sair na hora. null: não está no cardápio. */
+export function useSuggestedProduct(id: number | null | undefined) {
+  const { ready } = useAuthed();
+  const findProduct = useFindProduct();
+  return useQuery({
+    // Embaixo de "product": recarrega junto quando o catálogo muda.
+    queryKey: [...queryKeys.product(id ?? 0), 'sugestao'],
+    queryFn: () => findProduct(id!),
+    enabled: ready && id != null,
+    staleTime: 5 * 60_000,
+  }).data;
+}
+
 /**
  * Um produto com as perguntas dele. A API não tem rota de um produto só: usa o que a lista já carregou e, sem
  * isso (lista velha ou catálogo que mudou), busca pelo nome: o PDV não procura pelo id.

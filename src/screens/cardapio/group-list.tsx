@@ -2,25 +2,31 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import type { CatalogCategories } from '@/api/types';
 import { ThemedText } from '@/components/themed-text';
+import type { MenuItem } from '@/data/menu';
 import { PROMO, TOP } from '@/data/queries';
 import { controlHeight, radius, spacing, useTheme } from '@/theme';
 
-/** Coluna de grupos. '' = todos; null = nenhum marcado (durante uma busca). "Mais pedidos" e "Promoções" só aparecem quando o PDV tem o que mostrar. */
+/** Coluna de grupos: os da categoria, ou todos se o restaurante não usa categorias. "Todos" e os destaques ficam na padrão. '' = todos; null = nenhum marcado (durante uma busca). "Mais pedidos" e "Promoções" só aparecem quando o PDV tem o que mostrar. */
 export function GroupList({
   categories,
+  category,
   selected,
   onPick,
 }: {
   categories: CatalogCategories;
+  category?: MenuItem;
   selected: string | null;
   onPick: (group: string) => void;
 }) {
   const { colors } = useTheme();
-  const items = [
+  const highlights = [
     ...(categories.topCount > 0 ? [{ value: TOP, label: 'Mais pedidos', count: categories.topCount }] : []),
     ...(categories.promoCount ? [{ value: PROMO, label: 'Promoções', count: categories.promoCount }] : []),
     { value: '', label: 'Todos', count: categories.total },
-    ...categories.groups.map((g) => ({ value: g.name, label: g.name, count: g.count })),
+  ];
+  const items = [
+    ...(!category || category.isDefault ? highlights : []),
+    ...(category?.groups ?? categories.groups).map((g) => ({ value: g.name, label: g.name, count: g.count })),
   ];
   return (
     <ScrollView contentContainerStyle={{ paddingVertical: spacing.lg }}>

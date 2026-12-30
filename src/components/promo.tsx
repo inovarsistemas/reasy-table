@@ -4,9 +4,13 @@ import { ThemedText } from '@/components/themed-text';
 import { radius, spacing, type TypeVariant, useTheme } from '@/theme';
 import { brl } from '@/utils/format';
 
-/** Selo amarelo por cima da foto. `ribbon`: faixa na largura toda, para foto pequena. Vai dentro da View que tem a foto. */
-export function PromoBadge({ ribbon }: { ribbon?: boolean }) {
+/** Selos de promoção e novidade por cima da foto. `ribbon`: faixas na largura toda, para foto pequena. Vai dentro da View que tem a foto. */
+export function ProductBadges({ product, ribbon }: { product: { originalPrice?: number | null; isNew?: boolean }; ribbon?: boolean }) {
   const { colors, textStyles } = useTheme();
+  const badges = [
+    ...(product.originalPrice != null ? [{ label: 'Promoção', bg: colors.promo, fg: colors.onPromo }] : []),
+    ...(product.isNew ? [{ label: 'Novidade', bg: colors.success700, fg: colors.onAction }] : []),
+  ];
   return (
     <View
       pointerEvents="none"
@@ -15,16 +19,26 @@ export function PromoBadge({ ribbon }: { ribbon?: boolean }) {
         top: ribbon ? 0 : spacing.lg,
         left: ribbon ? 0 : spacing.lg,
         right: ribbon ? 0 : undefined,
-        alignItems: 'center',
-        paddingVertical: spacing.xxs,
-        paddingHorizontal: ribbon ? spacing.xxs : spacing.lg,
-        borderRadius: ribbon ? 0 : radius.full,
-        backgroundColor: colors.promo,
+        alignItems: ribbon ? 'stretch' : 'flex-start',
+        gap: ribbon ? 0 : spacing.xs,
       }}
     >
-      <Text numberOfLines={1} style={[textStyles.badge, { fontWeight: '700', color: colors.onPromo }]}>
-        Promoção
-      </Text>
+      {badges.map(({ label, bg, fg }) => (
+        <View
+          key={label}
+          style={{
+            alignItems: 'center',
+            paddingVertical: spacing.xxs,
+            paddingHorizontal: ribbon ? spacing.xxs : spacing.lg,
+            borderRadius: ribbon ? 0 : radius.full,
+            backgroundColor: bg,
+          }}
+        >
+          <Text numberOfLines={1} style={[textStyles.badge, { fontWeight: '700', color: fg }]}>
+            {label}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }

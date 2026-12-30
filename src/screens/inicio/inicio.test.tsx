@@ -37,7 +37,7 @@ it('banner abre o produto ou o grupo; sem destino ou indisponível não abre nad
 });
 
 it('Wi-Fi e horário: mostra só o que foi cadastrado', () => {
-  const base = { logoImageId: null, wifi: null, openingHours: [], banners: [], waiterOptions: [] };
+  const base = { logoImageId: null, wifi: null, openingHours: [], banners: [], waiterOptions: [], categories: [] };
   expect(restaurantInfo(base)).toBeNull();
   expect(restaurantInfo({ ...base, wifi: { name: 'Salão', password: null } })).toMatchObject({
     title: 'Wi-Fi',

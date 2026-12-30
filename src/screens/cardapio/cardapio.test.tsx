@@ -17,6 +17,8 @@ jest.mock('@/waiter/call', () => ({ useWaiterCall: () => ({ calling: false, choo
 let mockPromoCount: number | undefined;
 let mockItems: CatalogProduct[] = [];
 const mockProducts = jest.fn();
+let mockMenu: object[] = [];
+jest.mock('@/data/settings', () => ({ useDeviceSettingsQuery: () => ({ data: { categories: mockMenu } }) }));
 jest.mock('@/data/queries', () => ({
   useMenuOnly: () => false,
   TOP: 'top',
@@ -96,4 +98,21 @@ it.each([0, undefined])('sem promoção hoje (%s), o grupo some e quem estava ne
   await render(<Cardapio group="promo" onPick={jest.fn()} />);
   expect(tabs()).toEqual(['Mais pedidos', 'Todos', 'Vinhos']);
   expect(last()).toEqual([undefined, '']);
+});
+
+it('na categoria, mostra só os grupos dela; os destaques ficam na padrão', async () => {
+  mockMenu = [
+    { id: null, isDefault: true, name: 'Comidas', icon: 'utensils', groups: [] },
+    { id: 2, isDefault: false, name: 'Bebidas', icon: 'wine', groups: ['Vinhos'] },
+  ];
+  mockItems = [{ id: 1, name: 'Malbec', price: 90, isNew: true, groupName: 'Vinhos', questions: [] }];
+  const { rerender } = await render(<Cardapio group="Vinhos" onPick={jest.fn()} />);
+  expect(screen.getByText('Bebidas')).toBeTruthy();
+  expect(tabs()).toEqual(['Vinhos']);
+  expect(screen.getByRole('button', { name: 'Malbec, novidade, R$ 90,00' })).toBeTruthy();
+  expect(screen.getByText('Novidade')).toBeTruthy();
+  await rerender(<Cardapio group="" onPick={jest.fn()} />);
+  expect(screen.getByText('Comidas')).toBeTruthy();
+  expect(tabs()).toEqual(['Mais pedidos', 'Todos']);
+  mockMenu = [];
 });

@@ -109,6 +109,7 @@ export async function getDeviceSettings({ address, token }: Auth): Promise<Devic
       openingHours: (s.openingHours ?? []).filter((h) => h.startTime && h.endTime),
       banners: s.banners ?? [],
       waiterOptions: s.waiterOptions ?? [],
+      categories: (s.categories ?? []).map((c) => ({ ...c, groups: c.groups ?? [] })),
     };
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;

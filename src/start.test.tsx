@@ -19,11 +19,17 @@ const mockListeners = new Set<() => void>();
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
-jest.mock('@/data/settings', () => ({ useDeviceSettingsQuery: () => ({ data: undefined }), useDeviceImage: () => ({}) }));
+let mockCategories: object[] = [];
+jest.mock('@/data/settings', () => ({
+  useDeviceSettingsQuery: () => ({ data: { categories: mockCategories } }),
+  useDeviceImage: () => ({}),
+}));
 jest.mock('@/data/queries', () => ({
   useAuthed: () => ({ ready: true, run: jest.fn() }),
   useProductQuery: () => ({ data: undefined }),
   useMenuOnly: () => false,
+  useSuggestedProduct: () => undefined,
+  useCategoriesQuery: () => ({ data: { groups: [{ name: 'Lanches', count: 2 }, { name: 'Vinhos', count: 3 }] } }),
 }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => undefined }));
 jest.mock('react-native-keyboard-controller', () => ({
@@ -211,6 +217,29 @@ it('o Cardápio guarda o grupo ao trocar de aba, e o atalho do Início manda nel
   await act(async () => router.navigate({ pathname: '/cardapio', params: { grupo: 'top' } }));
   await settle();
   expect(screen.getByText('grupo:top')).toBeTruthy();
+});
+
+it('com categorias, o menu lateral abre cada uma no primeiro grupo e marca a do grupo aberto', async () => {
+  mockCategories = [
+    { id: null, isDefault: true, name: 'Cardápio', icon: 'utensils', groups: ['Lanches'] },
+    { id: 2, isDefault: false, name: 'Bebidas', icon: 'wine', groups: ['Vinhos'] },
+  ];
+  await open(READY);
+  await go('/inicio');
+  await tab('Bebidas');
+  expect(screen.getByText('grupo:Vinhos')).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Conta' })));
+  await settle();
+  expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
+  await tab('Cardápio');
+  expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByText('grupo:')).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Cardápio' })).toBeSelected();
+  await act(async () => fireEvent.press(screen.getByText('Escolher vinhos')));
+  await settle();
+  expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
+  mockCategories = [];
 });
 
 it('adiciona pela janela, revisa e, depois de enviado, volta para onde estava, com o aviso', async () => {

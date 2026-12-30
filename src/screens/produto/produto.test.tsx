@@ -1,22 +1,25 @@
 import { router } from 'expo-router';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { CatalogProduct } from '@/api/types';
 import { cart } from '@/cart/store';
+import { current, settle } from '@/components/dialog/store';
 
 import { Produto } from '.';
 
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
 
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), navigate: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), navigate: jest.fn(), push: jest.fn() } }));
 jest.mock('@/waiter/call', () => ({ useWaiterCall: () => ({ calling: false, choose: jest.fn() }) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('@/components/catalog-photo', () => ({ ProductPhoto: () => null }));
 
 let mockMenuOnly = false;
+let mockSuggested: CatalogProduct;
 let mockCatalog: { data?: CatalogProduct | null; error?: unknown };
 jest.mock('@/data/queries', () => ({
   useMenuOnly: () => mockMenuOnly,
+  useSuggestedProduct: (id: number | null | undefined) => (id === 9 ? mockSuggested : undefined),
   useProductQuery: () => ({ isFetching: false, refetch: jest.fn(), ...mockCatalog }),
 }));
 
@@ -135,4 +138,40 @@ it('loja que não aceita pedido pelo tablet: só o cardápio', async () => {
   expect(screen.getByText('Burger')).toBeTruthy();
   expect(screen.getByText('Para pedir, chame o garçom.')).toBeTruthy();
   for (const name of [/^Adicionar/, /^Carrinho/, 'Conta', 'Chamar o garçom']) expect(screen.queryByRole('button', { name })).toBeNull();
+});
+
+describe('sugestão', () => {
+  const fries = { id: 9, name: 'Batata', price: 12, groupName: 'Porções', questions: [] };
+  const add = async (props = {}) => {
+    await render(<Produto product={product} {...props} />);
+    await press('radio', 'Ao ponto');
+    await press('button', /^Adicionar/);
+  };
+  beforeEach(() => {
+    mockSuggested = fries;
+    mockCatalog.data = { ...mockCatalog.data!, suggestedProductId: 9 };
+  });
+
+  it('aceita, entra como item comum; recusada, não entra nada', async () => {
+    await add();
+    expect(current()?.options.title).toBe('Que tal adicionar também?');
+    await act(async () => settle(current()!.id, 'confirm'));
+    expect(cart.get().lines).toMatchObject([{ productId: 7 }, { productId: 9, qty: 1, price: 12 }]);
+    cart.clear();
+    await screen.unmount();
+    await add();
+    await act(async () => settle(current()!.id, 'cancel'));
+    expect(cart.get().lines).toMatchObject([{ productId: 7 }]);
+  });
+
+  it('com perguntas, abre a tela dela, que não oferece outra', async () => {
+    mockSuggested = { ...fries, questions: mockCatalog.data!.questions };
+    await add();
+    await act(async () => settle(current()!.id, 'confirm'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/produto/[codigo]', params: expect.objectContaining({ codigo: '9', sugerido: '1' }) });
+    expect(cart.get().lines).toHaveLength(1);
+    await screen.unmount();
+    await add({ fromSuggestion: true });
+    expect(current()).toBeUndefined();
+  });
 });

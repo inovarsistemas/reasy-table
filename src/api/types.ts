@@ -63,6 +63,10 @@ export type CatalogProduct = {
   groupName: string;
   /** Observação do cadastro do produto, usada como descrição. Reasy antigo não manda. */
   observation?: string | null;
+  /** Novidade. Reasy antigo não manda. */
+  isNew?: boolean;
+  /** Produto a oferecer quando este entra no pedido; null = nenhum. Reasy antigo não manda. */
+  suggestedProductId?: number | null;
   /** Já na ordem de exibição; [] = nada a perguntar. Reasy antigo não manda. */
   questions?: CatalogQuestion[];
 };
@@ -215,6 +219,11 @@ export type Banner = {
 };
 /** maxQuantity null: sem limite. */
 export type WaiterOption = { id: number; name: string; hasQuantity: boolean; maxQuantity: number | null };
+/**
+ * Categoria do menu, na ordem do cadastro. Junta grupos do cardápio, pelo nome. `id` pode ser nulo na padrão. `icon` é o nome no
+ * Lucide.
+ */
+export type MenuCategory = { id: number | null; isDefault: boolean; name: string; icon: string; groups: string[] };
 /** GET /v1/device/settings: o que o restaurante cadastra no ERP. Reasy antigo não tem. */
 export type DeviceSettings = {
   logoImageId: DeviceImageId | null;
@@ -223,6 +232,8 @@ export type DeviceSettings = {
   openingHours: OpeningHour[];
   banners: Banner[];
   waiterOptions: WaiterOption[];
+  /** [] = sem categorias: os grupos aparecem direto. */
+  categories: MenuCategory[];
 };
 
 /** Motivos fixos de POST /v1/device/waiter-call. */

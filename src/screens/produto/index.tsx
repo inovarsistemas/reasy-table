@@ -10,23 +10,27 @@ import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
 import { TopBar } from '@/components/order/top-bar';
-import { Price, PromoBadge } from '@/components/promo';
+import { Price, ProductBadges } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
-import { useMenuOnly, useProductQuery } from '@/data/queries';
+import { useMenuOnly, useProductQuery, useSuggestedProduct } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
 import { answersPrice, normalizeAnswers, questionError } from '@/utils/answers';
 
 import { AddBar, addToOrder, NoteField } from './parts';
 import { QuestionCard } from './question-card';
+import { offerSuggestion } from './suggestion';
 
 /** Produto com perguntas: foto e preço à esquerda; perguntas, observação e quantidade à direita. */
 export function Produto({
   product,
   lineId,
+  fromSuggestion,
 }: {
   product: { id: number; name: string; price: number; originalPrice?: number | null; groupName: string };
   /** Item do pedido em edição. */
   lineId?: string;
+  /** Veio de uma sugestão: não oferece outra em seguida. */
+  fromSuggestion?: boolean;
 }) {
   const { colors } = useTheme();
   const [line] = useState(() => cart.get().lines.find((l) => l.id === lineId));
@@ -40,6 +44,7 @@ export function Produto({
   const questionY = useRef<Record<number, number>>({});
   // Nome, preço e perguntas de agora: se o cardápio mudar com a tela aberta, ela acompanha.
   const { name, price, originalPrice, groupName, questions = [] } = { ...product, ...catalog.data };
+  const suggested = useSuggestedProduct(line || fromSuggestion ? null : catalog.data?.suggestedProductId);
   const observation = catalog.data?.observation?.trim();
   const answers = normalizeAnswers(questions, picked);
 
@@ -62,7 +67,9 @@ export function Produto({
       answers,
       asks: questions.length > 0,
     });
-    if (ok) back();
+    if (!ok) return;
+    back();
+    if (!line) void offerSuggestion(suggested);
   };
 
   return (
@@ -81,7 +88,7 @@ export function Produto({
         >
           <View>
             <ProductPhoto productId={product.id} iconSize={72} style={{ width: '100%', aspectRatio: 1.44 }} />
-            {originalPrice != null ? <PromoBadge /> : null}
+            <ProductBadges product={{ originalPrice, isNew: catalog.data?.isNew }} />
           </View>
           <View style={{ gap: spacing.sm }}>
             <ThemedText variant="pageTitle" accessibilityRole="header">

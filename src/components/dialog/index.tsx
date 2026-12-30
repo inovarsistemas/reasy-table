@@ -80,6 +80,7 @@ export function DialogHost() {
               </ThemedText>
               {o.message ? <ThemedText variant="alertText">{o.message}</ThemedText> : null}
             </View>
+            {o.content}
             {o.quantity ? (
               <View style={{ alignItems: 'center', paddingVertical: spacing.md }}>
                 <QuantityStepper value={count} onChange={setCount} max={o.quantity.max ?? Infinity} />

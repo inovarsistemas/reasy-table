@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { Tone } from '@/theme';
 
 import type { IconName } from '../icon';
@@ -12,6 +14,8 @@ export type DialogAction = {
 export type DialogOptions = {
   title: string;
   message?: string;
+  /** Entre o texto e os botões. */
+  content?: ReactNode;
   icon?: IconName;
   tone?: Tone;
   /** Uma ação ocupa a largura toda; duas ficam lado a lado (a primeira à esquerda); três ou mais, empilhadas; se não couberem, rolam, e as `ghost` ficam sempre à vista. */
@@ -98,6 +102,7 @@ export const dialog = {
   async confirm(o: {
     title: string;
     message?: string;
+    content?: ReactNode;
     confirmLabel: string;
     cancelLabel?: string;
     icon?: IconName;
@@ -107,6 +112,7 @@ export const dialog = {
     const value = await show({
       title: o.title,
       message: o.message,
+      content: o.content,
       icon: o.icon,
       tone: o.destructive ? 'danger' : 'brand',
       actions: [

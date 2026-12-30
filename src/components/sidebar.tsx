@@ -8,6 +8,7 @@ import { categoryOf, useMenu } from '@/data/menu';
 import { radius, spacing, useTheme } from '@/theme';
 import { fitWord } from '@/utils/fit';
 
+import { Brand } from './brand';
 import { Icon } from './icon';
 import { LucideIcon } from './lucide';
 import { isDrawerRoute, SidebarScrim } from './order/drawer';
@@ -64,6 +65,8 @@ export function Sidebar() {
   const { tableNumber } = useConnection();
   return (
     <View style={{ width: SIDEBAR_WIDTH + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
+      {/* Continuação do cabeçalho: mesma altura e cor, para os dois parecerem uma peça só, com o menu embaixo. */}
+      <Brand />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingTop: spacing.sm }}>
         {items.map((item) => {
           const color = item.on ? colors.bgDark : colors.onDarkSecondary;

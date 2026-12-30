@@ -45,7 +45,7 @@ export function Inicio() {
           variant="pageTitle"
           accessibilityRole="header"
           numberOfLines={1}
-          style={{ flexShrink: 1, color: colors.onDark }}
+          style={{ flexShrink: 1, marginLeft: spacing.x4, color: colors.onDark }}
         >
           {storeName}
         </ThemedText>

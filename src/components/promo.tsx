@@ -34,7 +34,7 @@ export function ProductBadges({ product, ribbon }: { product: { originalPrice?: 
             backgroundColor: bg,
           }}
         >
-          <Text numberOfLines={1} style={[textStyles.badge, { fontWeight: '700', color: fg }]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit={ribbon} style={[textStyles.badge, { fontWeight: '700', color: fg }]}>
             {label}
           </Text>
         </View>

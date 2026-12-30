@@ -1,6 +1,7 @@
 /**
  * O que o restaurante cadastra no ERP para o tablet (GET /v1/device/settings) e as imagens de lá
- * (GET /v1/device/images/{id}). Busca ao abrir o app, ao começar um atendimento e depois de um 422 no chamado.
+ * (GET /v1/device/images/{id}). Busca ao abrir o app, ao começar um atendimento, depois de um 422 no chamado e de tempos em
+ * tempos, porque o Reasy recebe as mudanças do ERP com o app já aberto.
  */
 import { useQuery } from '@tanstack/react-query';
 import { Directory, Paths } from 'expo-file-system';
@@ -16,6 +17,8 @@ const dir = new Directory(Paths.cache, 'restaurante');
 /** "none" é sem imagem por enquanto: vale perguntar de novo, sem pressa. */
 const NONE_RETRY_MS = 60_000;
 
+const REFRESH_MS = 60_000;
+
 /** data null: Reasy ainda sem a rota. */
 export function useDeviceSettingsQuery() {
   const { ready, run } = useAuthed();
@@ -24,6 +27,7 @@ export function useDeviceSettingsQuery() {
     queryFn: () => run(getDeviceSettings),
     enabled: ready,
     staleTime: Infinity,
+    refetchInterval: REFRESH_MS,
     gcTime: Infinity,
   });
 }

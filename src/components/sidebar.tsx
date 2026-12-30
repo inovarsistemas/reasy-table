@@ -1,6 +1,6 @@
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnection } from '@/connection/connection-provider';
@@ -8,11 +8,11 @@ import { categoryOf, useMenu } from '@/data/menu';
 import { useDeviceSettingsQuery } from '@/data/settings';
 import { hasInfo } from '@/screens/mais/hours';
 import { radius, spacing, useTheme } from '@/theme';
-import { fitWord } from '@/utils/fit';
 
 import { Brand } from './brand';
 import { Icon } from './icon';
 import { LucideIcon } from './lucide';
+import { NavItem, type NavItemProps } from './nav-item';
 import { isDrawerRoute, SidebarScrim } from './order/drawer';
 import { Logo } from './logo';
 import { SettingsHold } from './settings-hold';
@@ -20,38 +20,7 @@ import { ThemedText } from './themed-text';
 
 const SIDEBAR_WIDTH = 136;
 
-/** Letras de uma palavra que cabem na largura do item. */
-const WORD_MAX = 11;
-
-type Item = { key: string; label: string; icon: (color: string) => ReactNode; on: boolean; open: () => void };
-
-function NavItem({ label, icon, on, open }: Omit<Item, 'key'>) {
-  const { colors, textStyles } = useTheme();
-  const color = colors.onAction;
-  return (
-    <Pressable
-      accessibilityRole="tab"
-      accessibilityState={{ selected: on }}
-      onPress={open}
-      style={({ pressed }) => ({
-        minHeight: 76,
-        paddingVertical: spacing.sm,
-        marginHorizontal: spacing.sm,
-        borderRadius: radius.lg,
-        borderCurve: 'continuous',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: spacing.sm,
-        backgroundColor: on ? colors.brand500 : pressed ? colors.darkHover : 'transparent',
-      })}
-    >
-      {icon(color)}
-      <ThemedText variant="nav" style={{ color, fontSize: fitWord(label, textStyles.nav.fontSize, WORD_MAX), textAlign: 'center' }}>
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
+type Item = NavItemProps & { key: string };
 
 /** Menu lateral: Início e as categorias do restaurante (sem elas, só Cardápio) e Mais, com o número da mesa no pé. */
 export function Sidebar() {

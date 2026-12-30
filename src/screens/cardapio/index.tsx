@@ -121,7 +121,7 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
         <View
           style={{
             width: GROUPS_WIDTH,
-            backgroundColor: colors.bgDark,
+            backgroundColor: colors.bgDarkRaised,
           }}
         >
           {data ? (

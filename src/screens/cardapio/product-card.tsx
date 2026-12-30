@@ -20,7 +20,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       style={{ minHeight: 132, flexDirection: 'row' }}
     >
       <View style={{ width: 160 }}>
-        <ProductPhoto productId={product.id} iconSize={32} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
+        <ProductPhoto productId={product.id} iconSize={32} pan style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
         <NewBadge isNew={product.isNew} />
       </View>
       <View style={{ flex: 1, padding: spacing.x3, gap: spacing.sm }}>

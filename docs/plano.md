@@ -37,6 +37,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Sem "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
   catálogo (observação do cadastro): três linhas no Cardápio, duas no carrinho, inteira na
   tela do produto.
+- No Cardápio a foto cobre o quadro e passeia pela parte cortada, para aparecer inteira: a mais alta, de baixo para cima e
+  de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela.
 - O Início é só dos banners do restaurante. Sem nenhum, mostra um convite com "Ver cardápio".
 
 ## Pedido: como o envio funciona
@@ -54,8 +56,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Os preços são conferidos de novo na revisão. Trocar de mesa ou parear de novo apaga o pedido em montagem.
 - **Sugestão** (`suggestedProductId`): oferecida depois que o item entra no pedido, só se o sugerido estiver no cardápio. Aceita, entra com
   uma unidade; com perguntas, abre a tela dela. O item sugerido não oferece outro, e editar um item também não.
-- O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho no
-  canto do Início e do Cardápio abre e mostra o número de itens; com um envio a confirmar, mostra "!".
+- O carrinho abre pela direita, por cima da tela da vez, em 80% da largura; tocar fora fecha. O botão de carrinho, o
+  primeiro dos três do topo, abre e mostra o número de itens; com um envio a confirmar, mostra "!".
 - Layout do carrinho: faixa laranja com o título, "Limpar carrinho" (pede confirmação) e o X de fechar; itens em
   cartões, com Editar e Remover; no rodapé, o total, "Adicionar mais itens" e "Enviar pedido". O couvert artístico do
   modelo ficou de fora: a API não manda esse valor.
@@ -78,13 +80,13 @@ não tem).
 - "Pedir a conta" só avisa a equipe (`waiter-call`): não fecha a mesa nem muda o pedido.
 - Sem o total por grupo: os itens do pedido não trazem o grupo. No lugar, subtotal, taxa de serviço e desconto.
 - Itens cancelados no caixa não aparecem.
-- Não é uma tela nem uma aba: o botão "Conta", à esquerda do carrinho no topo de todas as telas do cardápio, abre o mesmo painel do
+- Não é uma tela nem uma aba: o botão "Minha conta", o último dos três do topo de todas as telas do cardápio, abre o mesmo painel do
   carrinho. Itens em cartões; no rodapé, o total (com subtotal, taxa e desconto quando houver), "Pedir mais" e
   "Pedir a conta". Busca ao abrir e a cada 15 segundos enquanto está aberto (o tablet não tem tempo real).
 
 ## Chamar o garçom
 
-- Botão à esquerda da Conta, em todas as telas do cardápio. Abre o mesmo painel do carrinho e da conta, com "Chamar o garçom",
+- Botão entre o carrinho e a conta, em todas as telas do cardápio. Abre o mesmo painel do carrinho e da conta, com "Chamar o garçom",
   "Pedir a conta" e as opções que o restaurante cadastra; a opção com quantidade tem o − 1 + no próprio cartão, até o máximo
   dela. "Limpar a mesa" só aparece com um Reasy sem as configurações. Um 422 recarrega as opções. E "Pedir a conta" também no
   painel da conta.

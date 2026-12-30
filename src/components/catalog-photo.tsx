@@ -5,6 +5,8 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useCatalogPhoto } from '@/data/catalog-images';
 import { radius, useTheme } from '@/theme';
 
+import { PanPhoto } from './photo-pan';
+
 /** Ícone de talheres em PNG: bem mais leve que um SVG por card numa lista longa. */
 const PLACEHOLDER = require('../../assets/images/talheres.png');
 
@@ -12,11 +14,13 @@ const PLACEHOLDER = require('../../assets/images/talheres.png');
 function PhotoFrame({
   uri,
   photoKey,
+  pan,
   style,
   children,
 }: {
   uri: string | null;
   photoKey: string;
+  pan?: boolean;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
@@ -39,7 +43,9 @@ function PhotoFrame({
         style,
       ]}
     >
-      {uri ? (
+      {uri && pan ? (
+        <PanPhoto uri={uri} photoKey={photoKey} />
+      ) : uri ? (
         // key: o ícone de "sem foto" também é uma Image. Sem a chave, o React reaproveita a view dele e a foto é
         // aberta no tamanho do ícone e esticada: sai borrada e serrilhada.
         // absoluteFill: a foto preenche o quadro e nunca muda o tamanho dele.
@@ -68,17 +74,20 @@ function PhotoFrame({
 export function ProductPhoto({
   productId,
   iconSize,
+  pan,
   style,
 }: {
   productId: number;
   iconSize: number;
+  /** A foto passeia pelo quadro para aparecer inteira. A tela liga o movimento com `usePhotoPan`. */
+  pan?: boolean;
   /** Tamanho e forma do quadro (width/height). */
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
   const { data } = useCatalogPhoto('produtos', productId);
   return (
-    <PhotoFrame uri={data?.status === 'ready' ? data.uri : null} photoKey={String(productId)} style={style}>
+    <PhotoFrame uri={data?.status === 'ready' ? data.uri : null} photoKey={String(productId)} pan={pan} style={style}>
       <Image source={PLACEHOLDER} tintColor={colors.ink700} style={{ width: iconSize, height: iconSize }} />
     </PhotoFrame>
   );

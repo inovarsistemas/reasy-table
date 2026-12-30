@@ -6,6 +6,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
 import { TopBar } from '@/components/order/top-bar';
+import { usePhotoPan } from '@/components/photo-pan';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { categoryOf, useMenu } from '@/data/menu';
@@ -90,7 +91,9 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
   // Apagar o texto volta ao grupo na hora.
   const search = query.trim() ? debounced : '';
   // A aba fica montada: quem foi ao Início volta ao cardápio sem a busca antiga. Abrir um produto não apaga a busca.
-  if (usePathname() === '/inicio' && query) setQuery('');
+  const path = usePathname();
+  if (path === '/inicio' && query) setQuery('');
+  usePhotoPan(path === '/cardapio');
   const pick = (g: string) => {
     setQuery('');
     onPick(g);

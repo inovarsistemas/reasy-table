@@ -137,9 +137,10 @@ it('na categoria, mostra só os grupos dela; os destaques ficam na padrão', asy
 describe('rolagem entre grupos', () => {
   const scroll = (y: number) =>
     fireEvent.scroll(screen.getByTestId('produtos'), {
-      nativeEvent: { contentOffset: { x: 0, y }, layoutMeasurement: { width: 800, height: 400 }, contentSize: { width: 800, height: 2000 } },
+      nativeEvent: { contentOffset: { x: 0, y }, layoutMeasurement: { width: 800, height: 400 }, contentSize: { width: 800, height: 2300 } },
     });
-  // Mais pedidos: 0 e 1; Carnes: 2 a 11; Massas: 12 a 18; Vinhos: só a 19, que nunca chega ao topo.
+  // Com o nome no começo, menos no primeiro. Mais pedidos: 0 e 1; Carnes: 2 a 12; Massas: 13 a 20; Vinhos: 21 e 22, que nunca
+  // chegam ao topo.
   const grouped = async (group = 'top') => {
     const onPick = jest.fn();
     const view = await render(<Cardapio group={group} onPick={onPick} />);
@@ -165,17 +166,22 @@ describe('rolagem entre grupos', () => {
     expect(mockJump).not.toHaveBeenCalled();
   });
 
+  it('o nome separa cada grupo do anterior', async () => {
+    await grouped();
+    expect(screen.getAllByRole('header').map((h) => h.props.children)).toEqual(['Carnes', 'Massas', 'Vinhos']);
+  });
+
   it('no fim da lista, o último grupo é marcado mesmo sem chegar ao topo', async () => {
     const { onPick } = await grouped();
     await fireEvent(screen.getByTestId('produtos'), 'scrollBeginDrag');
-    await scroll(1600);
+    await scroll(1900);
     expect(onPick).toHaveBeenLastCalledWith('Vinhos');
   });
 
   it('escolher um grupo pula para ele, e o pulo não troca a escolha', async () => {
     const { onPick, go } = await grouped();
     await go('Vinhos');
-    expect(mockJump.mock.calls).toEqual([[{ index: 19, animated: false }]]);
+    expect(mockJump.mock.calls).toEqual([[{ index: 21, animated: false }]]);
     await scroll(1200);
     expect(onPick).not.toHaveBeenCalled();
   });

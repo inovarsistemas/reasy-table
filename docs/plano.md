@@ -46,6 +46,7 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
   de volta; a mais larga, de um lado ao outro. Todas juntas, e só com o cardápio na tela. A foto
   das janelas de produto e da sugestão também.
 - No Cardápio os grupos da coluna vêm em sequência: rolar até o fim de um entra no próximo, e a marca na coluna acompanha.
+  Uma linha com o nome separa cada grupo do anterior.
   Tocar num grupo pula para ele. Só o grupo da vez e os vizinhos carregam. Não passa de uma categoria para outra (Bebidas).
 - O Início é só dos banners do restaurante. Sem nenhum, mostra um convite com "Ver cardápio".
 

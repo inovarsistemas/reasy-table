@@ -12,8 +12,8 @@ import { spacing, useTheme } from '@/theme';
 import type { GroupItem } from './group-list';
 import { CARD_HEIGHT, ProductCard } from './product-card';
 
-/** Um lugar na lista: um produto, o espaço de um que ainda não chegou ou o aviso de um grupo. */
-type Row = { key: string; group: string; product?: CatalogProduct; notice?: 'empty' | 'error' };
+/** Um lugar na lista: o nome do grupo que começa, um produto, o espaço de um que ainda não chegou ou o aviso de um grupo. */
+type Row = { key: string; group: string; title?: string; product?: CatalogProduct; notice?: 'empty' | 'error' };
 
 type Props = {
   /** Os grupos da coluna ao lado, na ordem. */
@@ -30,14 +30,19 @@ type Props = {
 export function GroupProducts({ groups, selected, onReach }: Props) {
   const { colors } = useTheme();
   const results = useGroupsProducts(groups.map((g) => g.value), groups.findIndex((g) => g.value === selected));
-  const rows = groups.flatMap(({ value: group, count }, i): Row[] => {
+  const productRows = ({ value: group, count }: GroupItem, i: number): Row[] => {
     const { data, isError } = results[i];
     const products = data?.pages.flatMap((p) => p.data);
     // A chave é a posição: o produto entra no lugar que estava guardado e a lista não pula.
     if (products?.length) return products.map((product, n) => ({ key: `${group}:${n}`, group, product }));
     if (products || isError) return [{ key: `${group}:0`, group, notice: products ? 'empty' : 'error' }];
     return Array.from({ length: Math.max(1, count) }, (_, n) => ({ key: `${group}:${n}`, group }));
-  });
+  };
+  // O nome separa um grupo do anterior; o primeiro não tem de quem se separar.
+  const rows = groups.flatMap((g, i): Row[] => [
+    ...(i ? [{ key: `${g.value}:titulo`, group: g.value, title: g.label }] : []),
+    ...productRows(g, i),
+  ]);
 
   const list = useRef<FlashListRef<Row>>(null);
   // Só o dedo muda o grupo: um pulo passa por outros grupos e, no fim da lista, pode nem chegar ao topo.
@@ -88,10 +93,17 @@ export function GroupProducts({ groups, selected, onReach }: Props) {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       keyExtractor={(r) => r.key}
-      getItemType={(r) => (r.product ? 'product' : (r.notice ?? 'loading'))}
+      getItemType={(r) => (r.title ? 'title' : r.product ? 'product' : (r.notice ?? 'loading'))}
       renderItem={({ item }) => (
         <View style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
-          {item.product ? (
+          {item.title ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.x3, paddingTop: spacing.x3 }}>
+              <ThemedText variant="groupTitle" accessibilityRole="header" numberOfLines={1} style={{ flexShrink: 1 }}>
+                {item.title}
+              </ThemedText>
+              <View style={{ flex: 1, minWidth: spacing.x7, height: 1, backgroundColor: colors.ink300 }} />
+            </View>
+          ) : item.product ? (
             <ProductCard product={item.product} />
           ) : item.notice === 'empty' ? (
             <ThemedText variant="bodySecondary">Nenhum produto neste grupo.</ThemedText>

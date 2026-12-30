@@ -4,7 +4,7 @@ import { useCategoriesQuery } from './queries';
 import { useDeviceSettingsQuery } from './settings';
 
 type Group = CatalogCategories['groups'][number];
-/** `entry`: o grupo que abre ao tocar na categoria. */
+/** `entry`: o grupo que abre ao tocar na categoria. '' = o primeiro da coluna, que na padrão pode ser "Mais pedidos". */
 export type MenuItem = { key: string; name: string; icon: string; isDefault: boolean; groups: Group[]; entry: string };
 
 /**
@@ -26,7 +26,7 @@ export function buildMenu(categories: MenuCategory[], groups: Group[]): MenuItem
     .filter((c) => c.isDefault || c.groups.length > 0);
 }
 
-/** A categoria de um grupo. "Todos", "Mais pedidos", "Promoções" e grupo desconhecido ficam na padrão. */
+/** A categoria de um grupo. "Mais pedidos", "Promoções" e grupo desconhecido ficam na padrão. */
 export const categoryOf = (menu: MenuItem[], group: string) =>
   menu.find((c) => c.groups.some((g) => g.name === group)) ?? menu.find((c) => c.isDefault);
 

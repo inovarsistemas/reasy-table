@@ -53,7 +53,6 @@ it('busca no cardápio inteiro depois que o cliente para de digitar, e limpar vo
   await wait(1);
   expect(last()).toEqual([undefined, 'malbec']);
   expect(mockProducts).not.toHaveBeenCalledWith(undefined, 'mal');
-  expect(screen.getByText('Resultados para “malbec”')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Limpar busca' }));
   expect(last()).toEqual(['Vinhos', '']);
 });
@@ -86,18 +85,19 @@ it('mostra "Promoções" depois de "Mais pedidos", e o preço antigo do produto 
     { id: 2, name: 'Suco', price: 9, originalPrice: null, groupName: 'Vinhos', questions: [] },
   ];
   await render(<Cardapio group="promo" onPick={jest.fn()} />);
-  expect(tabs()).toEqual(['Mais pedidos', 'Promoções', 'Todos', 'Vinhos']);
+  expect(tabs()).toEqual(['Mais pedidos', 'Promoções', 'Vinhos']);
   expect(last()).toEqual(['promo', '']);
   expect(screen.getByRole('button', { name: 'Coca, em promoção, de R$ 6,50 por R$ 5,50' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Suco, R$ 9,00' })).toBeTruthy();
   expect(screen.getAllByText('Promoção')).toHaveLength(1);
 });
 
-it.each([0, undefined])('sem promoção hoje (%s), o grupo some e quem estava nele volta para todos', async (count) => {
+it.each([0, undefined])('sem promoção hoje (%s), o grupo some e quem estava nele vai para o primeiro', async (count) => {
   mockPromoCount = count;
   await render(<Cardapio group="promo" onPick={jest.fn()} />);
-  expect(tabs()).toEqual(['Mais pedidos', 'Todos', 'Vinhos']);
-  expect(last()).toEqual([undefined, '']);
+  expect(tabs()).toEqual(['Mais pedidos', 'Vinhos']);
+  expect(last()).toEqual(['top', '']);
+  expect(screen.getByRole('tab', { name: /Mais pedidos/ })).toBeSelected();
 });
 
 it('na categoria, mostra só os grupos dela; os destaques ficam na padrão', async () => {
@@ -111,6 +111,6 @@ it('na categoria, mostra só os grupos dela; os destaques ficam na padrão', asy
   expect(screen.getByRole('button', { name: 'Malbec, novidade, R$ 90,00' })).toBeTruthy();
   expect(screen.getByText('Novidade')).toBeTruthy();
   await rerender(<Cardapio group="" onPick={jest.fn()} />);
-  expect(tabs()).toEqual(['Mais pedidos', 'Todos']);
+  expect(tabs()).toEqual(['Mais pedidos']);
   mockMenu = [];
 });

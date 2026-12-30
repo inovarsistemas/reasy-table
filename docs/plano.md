@@ -103,13 +103,13 @@ não tem).
 - **Mais:** no pé do menu lateral, acima da mesa, com o horário de atendimento e o Wi-Fi; sem nenhum dos dois cadastrado, não aparece. O horário só
   informa: o tablet funciona fora dele. O design tem também endereço e avaliação, que a API não manda.
 - **Categorias:** ficam no menu lateral, no lugar de "Cardápio", com nome inteiro e ícone (todos os do Lucide estão no app; desconhecido
-  vira `utensils`). Tocar abre o primeiro grupo da categoria; a padrão abre em "Todos" e tem "Mais pedidos" e "Promoções". Grupo sem
+  vira `utensils`). Tocar abre o primeiro grupo da categoria; a padrão tem também "Mais pedidos" e "Promoções", no começo, e abre no primeiro da lista. Não há "Todos": a busca é que vale para o cardápio inteiro. Grupo sem
   categoria entra na padrão, e categoria sem grupo no cardápio não aparece. Sem categorias, fica "Cardápio" com todos os grupos.
 - Imagens (`GET /v1/device/images/{id}`) ficam no aparelho pelo id. Pendente pergunta de novo em 4 segundos; sem imagem, em 1 minuto.
 
 ## Promoções
 
-- "Promoções" (`category=promo`) aparece entre "Mais pedidos" e "Todos", só com
+- "Promoções" (`category=promo`) aparece depois de "Mais pedidos", só com
   `promoCount` maior que zero.
 - Produto com `originalPrice` mostra o selo amarelo, o preço antigo riscado e o novo em destaque, em qualquer lista e na tela dele.
 - `isNew` mostra o selo verde "Novidade", que pode aparecer junto com o de promoção.

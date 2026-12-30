@@ -6,28 +6,34 @@ import type { MenuItem } from '@/data/menu';
 import { PROMO, TOP } from '@/data/queries';
 import { controlHeight, radius, spacing, useTheme } from '@/theme';
 
-/** Coluna de grupos: os da categoria, ou todos se o restaurante não usa categorias. "Todos" e os destaques ficam na padrão. '' = todos; null = nenhum marcado (durante uma busca). "Mais pedidos" e "Promoções" só aparecem quando o PDV tem o que mostrar. */
+type GroupItem = { value: string; label: string; count: number };
+
+/**
+ * O que a coluna lista, na ordem: os grupos da categoria, ou todos se o restaurante não usa categorias. "Mais pedidos" e
+ * "Promoções" ficam na padrão, e só quando o PDV tem o que mostrar.
+ */
+export function groupItems(categories: CatalogCategories, category?: MenuItem): GroupItem[] {
+  const highlights = [
+    ...(categories.topCount > 0 ? [{ value: TOP, label: 'Mais pedidos', count: categories.topCount }] : []),
+    ...(categories.promoCount ? [{ value: PROMO, label: 'Promoções', count: categories.promoCount }] : []),
+  ];
+  return [
+    ...(!category || category.isDefault ? highlights : []),
+    ...(category?.groups ?? categories.groups).map((g) => ({ value: g.name, label: g.name, count: g.count })),
+  ];
+}
+
+/** Coluna de grupos. selected null = nenhum marcado (durante uma busca). */
 export function GroupList({
-  categories,
-  category,
+  items,
   selected,
   onPick,
 }: {
-  categories: CatalogCategories;
-  category?: MenuItem;
+  items: GroupItem[];
   selected: string | null;
   onPick: (group: string) => void;
 }) {
   const { colors } = useTheme();
-  const highlights = [
-    ...(categories.topCount > 0 ? [{ value: TOP, label: 'Mais pedidos', count: categories.topCount }] : []),
-    ...(categories.promoCount ? [{ value: PROMO, label: 'Promoções', count: categories.promoCount }] : []),
-    { value: '', label: 'Todos', count: categories.total },
-  ];
-  const items = [
-    ...(!category || category.isDefault ? highlights : []),
-    ...(category?.groups ?? categories.groups).map((g) => ({ value: g.name, label: g.name, count: g.count })),
-  ];
   return (
     <ScrollView contentContainerStyle={{ paddingVertical: spacing.lg }}>
       <ThemedText variant="overline" style={{ paddingHorizontal: spacing.x3, paddingVertical: spacing.md }}>

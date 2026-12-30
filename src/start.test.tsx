@@ -103,6 +103,7 @@ const open = async (state: State) => {
     '(cardapio)/produto/[codigo]': page('produto'),
     '(cardapio)/revisar': page('revisar'),
     '(cardapio)/conta': page('conta'),
+    '(cardapio)/garcom': page('garcom'),
     ajustes: page('ajustes'),
     'food-desligado': page('desligado'),
     'pdv-nao-encontrado': page('nao encontrado'),

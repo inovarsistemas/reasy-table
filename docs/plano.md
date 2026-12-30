@@ -84,10 +84,12 @@ não tem).
 
 ## Chamar o garçom
 
-- Botão à esquerda da Conta, em todas as telas do cardápio, com "Chamar o garçom", "Pedir a conta" e as opções que o
-  restaurante cadastra; a opção com quantidade pergunta quantos, até o máximo dela. "Limpar a mesa" só aparece com um Reasy sem as
-  configurações. Um 422 recarrega as opções. E "Pedir a conta" também no painel da conta.
-- Cada chamada imprime de novo: o app não reenvia sozinho, e os dois botões ficam desligados enquanto o PDV não responde.
+- Botão à esquerda da Conta, em todas as telas do cardápio. Abre o mesmo painel do carrinho e da conta, com "Chamar o garçom",
+  "Pedir a conta" e as opções que o restaurante cadastra; a opção com quantidade tem o − 1 + no próprio cartão, até o máximo
+  dela. "Limpar a mesa" só aparece com um Reasy sem as configurações. Um 422 recarrega as opções. E "Pedir a conta" também no
+  painel da conta.
+- Quando a equipe é avisada, o painel fecha e aparece um aviso que some sozinho. Se não der, a janela de erro abre e o painel fica.
+- Cada chamada imprime de novo: o app não reenvia sozinho, e todos os botões que chamam ficam desligados enquanto o PDV não responde.
 - O tablet não sabe se o chamado foi atendido, então só diz que a equipe foi avisada.
 
 ## Configurações do restaurante

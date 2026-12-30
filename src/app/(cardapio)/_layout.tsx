@@ -29,9 +29,10 @@ export default function CardapioLayout() {
           <Sidebar />
           <View style={{ flex: 1 }}>
             <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgPage } }}>
-              {/* O carrinho e a conta abrem por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
+              {/* O carrinho, a conta e o garçom abrem por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
               <Stack.Screen name="revisar" options={drawer} />
               <Stack.Screen name="conta" options={drawer} />
+              <Stack.Screen name="garcom" options={drawer} />
             </Stack>
           </View>
         </View>

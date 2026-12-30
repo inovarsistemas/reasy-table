@@ -5,7 +5,7 @@ import { Animated, BackHandler, Easing, Pressable, StyleSheet, useWindowDimensio
 import { useTheme } from '@/theme';
 
 /** As rotas que abrem neste painel, por cima da tela da vez. */
-const ROUTES = ['/revisar', '/conta'];
+const ROUTES = ['/revisar', '/conta', '/garcom'];
 export const isDrawerRoute = (pathname: string) => ROUTES.includes(pathname);
 
 /** Quanto da tela inteira (com o menu lateral) o painel ocupa. */

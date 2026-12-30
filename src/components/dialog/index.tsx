@@ -5,7 +5,6 @@ import { radius, spacing, useTheme } from '@/theme';
 
 import { Button } from '../button';
 import { IconTile } from '../icon-tile';
-import { QuantityStepper } from '../quantity-stepper';
 import { ThemedText } from '../themed-text';
 import { current, settle, subscribe, type DialogAction } from './store';
 
@@ -17,11 +16,7 @@ export function DialogHost() {
   const entry = useSyncExternalStore(subscribe, current, current);
   // Guarda o último diálogo para o cartão continuar visível enquanto o fundo some (fade de saída).
   const [shown, setShown] = useState(entry);
-  const [count, setCount] = useState(1);
-  if (entry && entry !== shown) {
-    setShown(entry);
-    setCount(1);
-  }
+  if (entry && entry !== shown) setShown(entry);
   const o = (entry ?? shown)?.options;
   const dismissable = o?.dismissable ?? true;
   const dismiss = () => {
@@ -36,7 +31,7 @@ export function DialogHost() {
         key={value}
         title={a.label}
         variant={a.variant ?? 'secondary'}
-        onPress={() => entry && settle(entry.id, o?.quantity && value === 'confirm' ? String(count) : value)}
+        onPress={() => entry && settle(entry.id, value)}
         style={style}
       />
     );
@@ -81,11 +76,6 @@ export function DialogHost() {
               {o.message ? <ThemedText variant="alertText">{o.message}</ThemedText> : null}
             </View>
             {o.content}
-            {o.quantity ? (
-              <View style={{ alignItems: 'center', paddingVertical: spacing.md }}>
-                <QuantityStepper value={count} onChange={setCount} max={o.quantity.max ?? Infinity} />
-              </View>
-            ) : null}
             {row ? (
               <View style={{ flexDirection: 'row', gap: spacing.md }}>{actions.map((a) => button(a, { flex: 1 }))}</View>
             ) : (

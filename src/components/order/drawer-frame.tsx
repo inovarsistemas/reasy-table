@@ -8,7 +8,7 @@ import { brl } from '@/utils/format';
 
 import { closeOrder, useOrderDrawerWidth } from './drawer';
 
-/** O conteúdo do OrderDrawer, igual no carrinho e na conta: faixa com o título, a lista e o rodapé com o total. */
+/** O conteúdo do OrderDrawer, igual no carrinho, na conta e no garçom: faixa com o título, a lista e o rodapé com o total. */
 export function DrawerFrame({
   title,
   closeLabel,

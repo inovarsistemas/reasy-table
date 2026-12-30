@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { CatalogQuestion, ItemAnswer } from '@/api/types';
@@ -33,23 +32,16 @@ function Mark({ checked, single }: { checked: boolean; single: boolean }) {
 }
 
 /** A pergunta e a regra dela embaixo, que dá lugar ao que falta depois de tentar avançar. */
-export function QuestionTitle({ question, error, trailing }: { question: CatalogQuestion; error?: string | null; trailing?: ReactNode }) {
+export function QuestionTitle({ question, error }: { question: CatalogQuestion; error?: string | null }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl }}>
-      <View style={{ flex: 1, gap: spacing.xs }}>
-        <ThemedText variant="dialogTitle" accessibilityRole="header">
-          {question.description}
-        </ThemedText>
-        <ThemedText
-          variant="bodySecondary"
-          accessibilityLiveRegion="polite"
-          style={error ? { color: colors.danger700 } : undefined}
-        >
-          {error ?? questionHint(question)}
-        </ThemedText>
-      </View>
-      {trailing}
+    <View style={{ gap: spacing.xs }}>
+      <ThemedText variant="dialogTitle" accessibilityRole="header">
+        {question.description}
+      </ThemedText>
+      <ThemedText variant="bodySecondary" accessibilityLiveRegion="polite" style={error ? { color: colors.danger700 } : undefined}>
+        {error ?? questionHint(question)}
+      </ThemedText>
     </View>
   );
 }

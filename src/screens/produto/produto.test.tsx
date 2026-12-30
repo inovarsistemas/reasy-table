@@ -111,17 +111,18 @@ it('usa o preço atual do cardápio e avisa enquanto as opções carregam', asyn
 
 it('uma pergunta por passo: não avança sem a obrigatória; no fim, vai para o pedido com os adicionais e a observação', async () => {
   await open();
-  expect(screen.getByText('1 de 3')).toBeTruthy();
+  expect(screen.getByText('Passo 1 de 3')).toBeTruthy();
   expect(screen.queryByText('Adicionais')).toBeNull();
   expect(screen.queryByRole('button', { name: /^Adicionar/ })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Passo 2: Adicionais' })).toBeDisabled();
   await press('button', 'Avançar');
   expect(screen.getByText('Escolha uma opção')).toBeTruthy();
   await answerFirst();
-  expect(screen.getByText('2 de 3')).toBeTruthy();
+  expect(screen.getByText('Passo 2 de 3')).toBeTruthy();
   expect(screen.queryByText('Ponto da carne')).toBeNull();
   await press('button', 'Anterior');
   expect(screen.getByRole('radio', { name: 'Ao ponto' })).toBeChecked();
-  await press('button', 'Avançar');
+  await press('button', 'Passo 2: Adicionais');
   await press('button', 'Aumentar Bacon');
   await press('button', 'Avançar');
   await fireEvent.changeText(screen.getByLabelText(/^Observação/), 'sem sal');

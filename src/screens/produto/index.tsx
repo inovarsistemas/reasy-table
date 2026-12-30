@@ -3,7 +3,6 @@ import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import type { ItemAnswer } from '@/api/types';
-import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
@@ -17,10 +16,12 @@ import { brl } from '@/utils/format';
 import { closeProduct, type OpenProduct } from './open';
 import { AddBar, addToOrder, NoteField } from './parts';
 import { QuestionOptions, QuestionTitle } from './question';
+import { Steps } from './steps';
 import { offerSuggestion } from './suggestion';
 
 /** Igual em todos os passos, para a janela não mudar de tamanho. Só encolhe se não couber (teclado aberto). */
 const HEIGHT = 680;
+const NOTE_TITLE = 'Alguma observação?';
 
 /**
  * Produto com perguntas, numa janela por cima do cardápio: o produto à esquerda e, à direita, uma pergunta por passo. O
@@ -51,9 +52,9 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
   };
   const next = () => (question && questionError(question, answers) ? setShowErrors(true) : goTo(step + 1));
 
+  const missing = questions.findIndex((q) => questionError(q, answers));
   const add = () => {
     // Só acontece se o cardápio mudou no caminho: os passos já conferem cada pergunta.
-    const missing = questions.findIndex((q) => questionError(q, answers));
     if (missing >= 0) {
       setStep(missing);
       setShowErrors(true);
@@ -89,7 +90,6 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
 
   const previous =
     step > 0 ? <Button size="lg" variant="secondary" icon="chevron-left" title="Anterior" onPress={() => goTo(step - 1)} /> : null;
-  const count = questions.length ? <Badge tone="neutral" label={`${step + 1} de ${questions.length + 1}`} /> : null;
   return (
     // Tocar fora não fecha: um toque sem querer perderia as respostas.
     <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}>
@@ -141,15 +141,20 @@ export function Produto({ product, line, suggested: fromSuggestion }: OpenProduc
                   {/* Fora da rolagem: a pergunta continua à vista com muitas opções. */}
                   {menuOnly ? null : (
                     <View style={{ paddingHorizontal: spacing.x4, paddingTop: spacing.x4, paddingBottom: spacing.xl }}>
+                      {questions.length ? (
+                        <Steps
+                          titles={[...questions.map((q) => q.description), NOTE_TITLE]}
+                          step={step}
+                          reach={missing < 0 ? questions.length : missing}
+                          onStep={goTo}
+                        />
+                      ) : null}
                       {question ? (
-                        <QuestionTitle question={question} error={showErrors ? questionError(question, answers) : null} trailing={count} />
+                        <QuestionTitle question={question} error={showErrors ? questionError(question, answers) : null} />
                       ) : (
-                        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl }}>
-                          <ThemedText variant="dialogTitle" accessibilityRole="header" style={{ flex: 1 }}>
-                            Alguma observação?
-                          </ThemedText>
-                          {count}
-                        </View>
+                        <ThemedText variant="dialogTitle" accessibilityRole="header">
+                          {NOTE_TITLE}
+                        </ThemedText>
                       )}
                     </View>
                   )}

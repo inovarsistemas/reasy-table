@@ -27,9 +27,11 @@ export function Sidebar() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
-  const { grupo = '' } = useGlobalSearchParams<{ grupo?: string }>();
+  const params = useGlobalSearchParams<{ grupo?: string }>();
   // O carrinho e a conta abrem por cima: continua marcado o que está atrás.
-  const [place, setPlace] = useState({ pathname, grupo });
+  const [place, setPlace] = useState({ pathname, grupo: params.grupo ?? '' });
+  // Sem dizer o grupo, o cardápio abre no último escolhido: a marca também fica nele.
+  const grupo = params.grupo ?? place.grupo;
   if ((pathname !== place.pathname || grupo !== place.grupo) && !isDrawerRoute(pathname)) setPlace({ pathname, grupo });
   const menu = useMenu();
   const more = hasInfo(useDeviceSettingsQuery().data);

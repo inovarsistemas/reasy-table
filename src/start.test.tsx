@@ -234,6 +234,11 @@ it('com categorias, o menu lateral abre cada uma no primeiro grupo e marca a do 
   await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Conta' })));
   await settle();
   expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
+  // "Pedir mais" e "Adicionar mais itens" voltam ao mesmo grupo, e o menu acompanha.
+  await act(async () => router.dismissTo('/cardapio'));
+  await settle();
+  expect(app.getPathname()).toBe('/cardapio');
+  expect(screen.getByRole('tab', { name: 'Bebidas' })).toBeSelected();
   await tab('Cardápio');
   expect(app.getPathname()).toBe('/cardapio');
   expect(screen.getByText('grupo:')).toBeTruthy();

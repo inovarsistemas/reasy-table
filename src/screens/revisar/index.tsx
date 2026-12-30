@@ -83,18 +83,6 @@ export function Revisar() {
     return sendTo(null);
   };
 
-  /** O Reasy abre a comanda que receber: um número lido errado cairia na conta de outro. */
-  const confirmComanda = async (comanda: number) => {
-    const ok = await dialog.confirm({
-      title: `Enviar para a comanda ${comanda}?`,
-      message: 'Confira se é o número da sua comanda.',
-      cancelLabel: 'Voltar',
-      confirmLabel: 'Enviar pedido',
-      icon: 'recibo',
-    });
-    if (ok) await sendTo(comanda);
-  };
-
   const clear = async () => {
     const ok = await dialog.confirm({
       title: 'Limpar o carrinho?',
@@ -200,7 +188,7 @@ export function Revisar() {
           onClose={() => setScanning(false)}
           onRead={(comanda) => {
             setScanning(false);
-            void confirmComanda(comanda);
+            void sendTo(comanda);
           }}
         />
       ) : null}

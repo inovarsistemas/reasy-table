@@ -64,6 +64,14 @@ it('com um envio a confirmar, não deixa limpar, remover nem editar', async () =
 
 const submit = () => fireEvent.press(button('Enviar pedido')!);
 
+it('mostra a resposta sem o "?" da pergunta', async () => {
+  cart.clear();
+  const answer = { questionId: 1, question: 'Qual o ponto? ', answerId: 2, description: 'Mal passada', quantity: 1, price: 0 };
+  cart.saveLine({ productId: 7, name: 'Burger', groupName: 'B', price: 30, qty: 1, note: '', answers: [answer], asks: true });
+  await render(<Revisar />);
+  expect(screen.getByText('Qual o ponto: Mal passada')).toBeTruthy();
+});
+
 it('por mesa, envia direto', async () => {
   mockMode = 'mesa';
   await render(<Revisar />);
@@ -71,18 +79,13 @@ it('por mesa, envia direto', async () => {
   expect(mockSend.mock.calls).toEqual([[null]]);
 });
 
-it('por comanda, só envia depois de confirmar o número lido', async () => {
+it('por comanda, envia assim que lê o número, sem perguntar', async () => {
   mockMode = 'comanda';
   await render(<Revisar />);
   await submit();
   expect(mockSend).not.toHaveBeenCalled();
-  confirm.mockResolvedValueOnce(false);
-  await act(async () => mockRead(12));
-  expect(confirm).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Enviar para a comanda 12?' }));
-  expect(mockSend).not.toHaveBeenCalled();
-  await submit();
-  confirm.mockResolvedValueOnce(true);
   await act(async () => mockRead(13));
+  expect(confirm).not.toHaveBeenCalled();
   expect(mockSend.mock.calls).toEqual([[13]]);
 });
 

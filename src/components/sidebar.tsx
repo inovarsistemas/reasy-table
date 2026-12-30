@@ -68,7 +68,7 @@ export function Sidebar() {
     <View style={{ width: SIDEBAR_WIDTH + insets.left, paddingLeft: insets.left, backgroundColor: colors.bgDark }}>
       {/* Continuação do cabeçalho: mesma altura e cor, para os dois parecerem uma peça só, com o menu embaixo. */}
       <Brand />
-      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingTop: spacing.sm }}>
+      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.lg }}>
         {items.map(({ key, ...item }) => (
           <NavItem key={key} {...item} />
         ))}

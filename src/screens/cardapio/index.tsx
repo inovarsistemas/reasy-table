@@ -16,7 +16,7 @@ import { useDebounced } from '@/utils/use-debounced';
 import { GroupList, groupItems } from './group-list';
 import { ProductCard } from './product-card';
 
-const GROUPS_WIDTH = 160;
+const GROUPS_WIDTH = 168;
 
 /** Lista de produtos de um grupo ou de uma busca. A próxima página de 100 carrega sozinha perto do fim. */
 function ProductList({ group, search }: { group: string; search: string }) {
@@ -119,9 +119,6 @@ export function Cardapio({ group, onPick }: { group: string; onPick: (group: str
           style={{
             width: GROUPS_WIDTH,
             backgroundColor: colors.bgDark,
-            // Separa do menu lateral, que tem o mesmo fundo.
-            borderLeftWidth: 1,
-            borderLeftColor: colors.darkBorder,
           }}
         >
           {data ? (

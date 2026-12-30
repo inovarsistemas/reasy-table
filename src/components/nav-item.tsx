@@ -17,7 +17,7 @@ export type NavItemProps = {
 };
 
 /** Opção das colunas escuras: o menu lateral e os grupos do cardápio. */
-export function NavItem({ label, icon, on, open, wordMax = 11 }: NavItemProps) {
+export function NavItem({ label, icon, on, open, wordMax = 10 }: NavItemProps) {
   const { colors, textStyles } = useTheme();
   const color = colors.onAction;
   return (
@@ -28,7 +28,8 @@ export function NavItem({ label, icon, on, open, wordMax = 11 }: NavItemProps) {
       style={({ pressed }) => ({
         minHeight: icon ? 76 : 56,
         paddingVertical: spacing.sm,
-        marginHorizontal: spacing.sm,
+        // A mesma distância da borda que o quadro da mesa.
+        marginHorizontal: spacing.lg,
         borderRadius: radius.lg,
         borderCurve: 'continuous',
         alignItems: 'center',

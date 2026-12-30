@@ -34,7 +34,7 @@ export function GroupList({
   onPick: (group: string) => void;
 }) {
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.sm }}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.lg }}>
       {items.map(({ value, label }) => (
         <NavItem key={value} label={label} on={value === selected} open={() => onPick(value)} wordMax={13} />
       ))}

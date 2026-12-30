@@ -250,10 +250,9 @@ it('adiciona pela janela, revisa e, depois de enviado, volta para onde estava, c
   await open(READY);
   await go('/inicio');
   await act(async () => openProduct({ ...burger, questions: [] }));
-  await press(/^Aumentar quantidade/);
   await press(/^Adicionar/);
-  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2 }]);
-  await press(/^Carrinho de compras, 2 itens/);
+  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 1 }]);
+  await press(/^Carrinho de compras, 1 item/);
   expect(app.getPathname()).toBe('/revisar');
   await act(async () => {
     toast.success('Pedido enviado com sucesso');

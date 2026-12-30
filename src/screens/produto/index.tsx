@@ -28,8 +28,8 @@ const NOTE_TITLE = 'Alguma observação?';
 
 /**
  * O produto numa janela por cima do cardápio: ele à esquerda e, à direita, uma pergunta por passo. O último passo é a
- * observação; a quantidade muda no carrinho. Sem perguntas, fica só a observação, com a quantidade. No modo só cardápio
- * não há o que responder: as perguntas aparecem todas. É uma View, e não um Modal, para o teclado empurrar a janela.
+ * observação; sem perguntas, fica só ela. A quantidade muda no carrinho. No modo só cardápio não há o que responder: as
+ * perguntas aparecem todas. É uma View, e não um Modal, para o teclado empurrar a janela.
  */
 export function Produto({ product, line, suggested: fromSuggestion, asks }: OpenProduct) {
   const { colors, shadows } = useTheme();
@@ -37,7 +37,7 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
   const menuOnly = useMenuOnly();
   const catalog = useProductQuery(product);
   const [picked, setPicked] = useState<ItemAnswer[]>(line?.answers ?? []);
-  const [qty, setQty] = useState(line?.qty ?? 1);
+  const qty = line?.qty ?? 1;
   const [note, setNote] = useState(line?.note ?? '');
   const [showErrors, setShowErrors] = useState(false);
   const [openStep, setStep] = useState(0);
@@ -212,9 +212,7 @@ export function Produto({ product, line, suggested: fromSuggestion, asks }: Open
                 ) : (
                   <AddBar
                     leading={previous}
-                    qty={qty}
-                    onChange={questions.length || waiting ? undefined : setQty}
-                    unit={unit}
+                    total={unit * qty}
                     title={line ? 'Salvar' : 'Adicionar'}
                     disabled={waiting}
                     onAdd={add}

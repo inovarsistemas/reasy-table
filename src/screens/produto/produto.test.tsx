@@ -112,14 +112,13 @@ it('usa o preço atual do cardápio e avisa enquanto as opções carregam', asyn
   expect(screen.getAllByText('R$ 32,00')).toHaveLength(2);
 });
 
-it('sem perguntas: a mesma janela, sem passos e com a quantidade', async () => {
+it('sem perguntas: a mesma janela, sem passos', async () => {
   mockCatalog = {};
   await open();
   expect(screen.queryByText(/^Passo/)).toBeNull();
   await fireEvent.changeText(screen.getByLabelText(/^Observação/), 'sem gelo');
-  await press('button', 'Aumentar quantidade');
   await press('button', /^Adicionar/);
-  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 2, note: 'sem gelo', asks: false, answers: [] }]);
+  expect(cart.get().lines).toMatchObject([{ productId: 7, qty: 1, note: 'sem gelo', asks: false, answers: [] }]);
   expect(closed()).toBe(true);
 });
 

@@ -37,8 +37,8 @@ Contrato em `docs/guia-tablet.md`: `deviceToken` em todas as rotas e a mesa cada
 - Sem "Peça novamente", "Combina com" e selos: a API não manda esses dados. A descrição é o `observation` do
   catálogo (observação do cadastro): três linhas no Cardápio, duas no carrinho, inteira na
   janela do produto.
-- Todo produto abre na mesma janela por cima do cardápio, com ele à esquerda. Sem perguntas, à direita ficam a observação e a
-  quantidade. Com perguntas, uma por passo à direita, com o progresso em cima,
+- Todo produto abre na mesma janela por cima do cardápio, com ele à esquerda. Sem perguntas, à direita fica só a
+  observação. Com perguntas, uma por passo à direita, com o progresso em cima,
   cada resposta num cartão. Sem a obrigatória não avança; na escolha única,
   responder já vai para o próximo. O último passo é a observação; a quantidade muda no carrinho. Só fecha no X,
   para um toque fora não perder as respostas. No modo só cardápio as perguntas aparecem todas.

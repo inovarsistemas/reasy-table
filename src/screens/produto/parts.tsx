@@ -6,7 +6,6 @@ import type { LineInput } from '@/cart/logic';
 import { cart, useCart } from '@/cart/store';
 import { Button } from '@/components/button';
 import { dialog } from '@/components/dialog';
-import { QuantityStepper } from '@/components/quantity-stepper';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { useMenuOnly } from '@/data/queries';
@@ -41,21 +40,17 @@ export function addToOrder(line: LineInput) {
   return false;
 }
 
-/** O botão que põe no pedido, com o total do item, e a quantidade antes dele. Sem `onChange`, não mostra a quantidade. */
+/** O botão que põe no pedido, com o total do item. A quantidade muda no carrinho. */
 export function AddBar({
   leading,
-  qty,
-  onChange,
-  unit,
+  total,
   title,
   disabled,
   onAdd,
 }: {
-  /** Botão antes da quantidade, como o de voltar um passo. */
+  /** Botão antes dele, como o de voltar um passo. */
   leading?: ReactNode;
-  qty: number;
-  onChange?: (v: number) => void;
-  unit: number;
+  total: number;
   title: string;
   disabled?: boolean;
   onAdd: () => void;
@@ -69,11 +64,10 @@ export function AddBar({
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.x3 }}>
         {leading}
-        {onChange ? <QuantityStepper value={qty} onChange={onChange} max={LIMITS.quantityMax} /> : null}
         <Button
           size="lg"
           title={title}
-          trailing={brl(unit * qty)}
+          trailing={brl(total)}
           disabled={disabled || locked}
           onPress={onAdd}
           style={{ flex: 1 }}

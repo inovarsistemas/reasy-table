@@ -14,7 +14,7 @@ type Props = Omit<TextInputProps, 'style' | 'onChange'> & {
   optional?: boolean;
   /** Esconde o rótulo visível (o leitor de tela continua lendo). Use com um placeholder que explique o campo. */
   hideLabel?: boolean;
-  /** Para o cabeçalho escuro: sem fundo nem contorno, só uma linha embaixo, com o ícone e o placeholder em laranja. */
+  /** Para o cabeçalho escuro: sem fundo nem contorno, com o ícone em laranja e o texto em branco. */
   minimal?: boolean;
   error?: string;
   /** Botão à direita dentro do campo (ex.: mostrar senha). */
@@ -42,15 +42,7 @@ export function TextField({
   const { colors, textStyles } = useTheme();
   const [focused, setFocused] = useState(false);
   const showClear = clearable && value.length > 0;
-  const borderColor = error
-    ? colors.danger700
-    : minimal
-      ? focused
-        ? colors.brand500
-        : colors.onDarkMuted
-      : focused
-        ? colors.ink900
-        : colors.borderStrong;
+  const borderColor = error ? colors.danger700 : focused ? colors.ink900 : colors.borderStrong;
   const fullLabel = optional ? `${label} (opcional)` : label;
 
   return (
@@ -64,16 +56,15 @@ export function TextField({
       <View
         style={{
           height: controlHeight.md,
-          borderColor,
           ...(minimal
-            ? { borderBottomWidth: 1 }
-            : { borderWidth: 1.5, borderRadius: radius.md, borderCurve: 'continuous', backgroundColor: colors.bgSurface }),
+            ? null
+            : { borderColor, borderWidth: 1.5, borderRadius: radius.md, borderCurve: 'continuous', backgroundColor: colors.bgSurface }),
           flexDirection: 'row',
           alignItems: 'center',
         }}
       >
         {icon ? (
-          <View style={{ position: 'absolute', left: minimal ? spacing.xs : spacing.xxl }} pointerEvents="none">
+          <View style={{ position: 'absolute', left: minimal ? 0 : spacing.xxl }} pointerEvents="none">
             <Icon name={icon} size={20} color={minimal ? colors.brand500 : colors.ink700} />
           </View>
         ) : null}
@@ -82,7 +73,7 @@ export function TextField({
           value={value}
           onChangeText={onChangeText}
           accessibilityLabel={fullLabel}
-          placeholderTextColor={minimal ? colors.brand500 : colors.ink500}
+          placeholderTextColor={minimal ? colors.onAction : colors.ink500}
           // Cursor, alças e seleção no laranja da marca. No iOS, selectionColor pinta os três (a faixa já sai
           // translúcida); no Android, a faixa usa a versão translúcida e cursor e alças a cor cheia.
           cursorColor={colors.brand500}
@@ -101,9 +92,9 @@ export function TextField({
             {
               flex: 1,
               height: '100%',
-              color: minimal ? colors.onDark : colors.ink900,
-              paddingLeft: icon ? (minimal ? 36 : 44) : spacing.xxl,
-              paddingRight: showClear || trailing ? spacing.xs : spacing.xxl,
+              color: minimal ? colors.onAction : colors.ink900,
+              paddingLeft: icon ? (minimal ? 28 : 44) : spacing.xxl,
+              paddingRight: minimal || showClear || trailing ? spacing.xs : spacing.xxl,
               paddingVertical: 0,
             },
           ]}
@@ -117,7 +108,7 @@ export function TextField({
             hitSlop={4}
             style={{ width: 40, height: 40, marginRight: spacing.xs, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Icon name="fechar" size={18} color={minimal ? colors.onDark : colors.ink700} />
+            <Icon name="fechar" size={18} color={minimal ? colors.onAction : colors.ink700} />
           </Pressable>
         ) : null}
         {trailing}

@@ -21,7 +21,7 @@ jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: ()
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: () => null, setItemSync: () => undefined } }));
 let mockCategories: object[] = [];
 jest.mock('@/data/settings', () => ({
-  useDeviceSettingsQuery: () => ({ data: { categories: mockCategories } }),
+  useDeviceSettingsQuery: () => ({ data: { categories: mockCategories, wifi: { name: 'Salão', password: null }, openingHours: [] } }),
   useDeviceImage: () => ({}),
 }));
 jest.mock('@/data/queries', () => ({
@@ -99,6 +99,7 @@ const open = async (state: State) => {
       return <TopBar />;
     },
     '(cardapio)/(abas)/cardapio': CardapioRoute,
+    '(cardapio)/(abas)/mais': page('mais'),
     '(cardapio)/produto/[codigo]': page('produto'),
     '(cardapio)/revisar': page('revisar'),
     '(cardapio)/conta': page('conta'),
@@ -217,6 +218,16 @@ it('o Cardápio guarda o grupo ao trocar de aba, e o atalho do Início manda nel
   await act(async () => router.navigate({ pathname: '/cardapio', params: { grupo: 'top' } }));
   await settle();
   expect(screen.getByText('grupo:top')).toBeTruthy();
+});
+
+it('Mais abre pelo menu lateral', async () => {
+  await open(READY);
+  await go('/inicio');
+  await tab('Mais');
+  expect(app.getPathname()).toBe('/mais');
+  expect(screen.getByRole('tab', { name: 'Mais' })).toBeSelected();
+  await tab('Início');
+  expect(app.getPathname()).toBe('/inicio');
 });
 
 it('com categorias, o menu lateral abre cada uma no primeiro grupo e marca a do grupo aberto', async () => {

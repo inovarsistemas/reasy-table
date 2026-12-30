@@ -21,16 +21,19 @@ export default function CardapioLayout() {
     <View style={{ flex: 1, backgroundColor: colors.bgPage }}>
       <View
         importantForAccessibility={open ? 'no-hide-descendants' : 'auto'}
-        style={{ flex: 1, flexDirection: 'row' }}
+        style={{ flex: 1 }}
       >
-        <Sidebar />
-        <View style={{ flex: 1 }}>
-          <OfflineBanner />
-          <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgPage } }}>
-            {/* O carrinho e a conta abrem por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
-            <Stack.Screen name="revisar" options={drawer} />
-            <Stack.Screen name="conta" options={drawer} />
-          </Stack>
+        {/* Na largura toda: o cabeçalho e o menu lateral descem juntos. */}
+        <OfflineBanner />
+        <View style={{ flex: 1, flexDirection: 'row' }}>
+          <Sidebar />
+          <View style={{ flex: 1 }}>
+            <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.bgPage } }}>
+              {/* O carrinho e a conta abrem por cima da tela da vez, que continua à vista. Quem anima é o OrderDrawer. */}
+              <Stack.Screen name="revisar" options={drawer} />
+              <Stack.Screen name="conta" options={drawer} />
+            </Stack>
+          </View>
         </View>
       </View>
       {open ? <ProductDialog key={`${open.product.id}:${open.line?.id ?? ''}`} {...open} /> : null}

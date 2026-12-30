@@ -6,7 +6,6 @@ import { openProduct } from '@/screens/produto/open';
 
 import { Inicio } from '.';
 import { Banners, ROTATE_MS } from './banners';
-import { restaurantInfo } from './info';
 
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() }, usePathname: () => '/inicio' }));
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
@@ -72,21 +71,4 @@ it('sem banners convida para o cardápio; enquanto não sabe, espera', async () 
   await rerender(<Inicio />);
   await fireEvent.press(screen.getByRole('button', { name: 'Ver cardápio' }));
   expect(router.navigate).toHaveBeenCalledWith({ pathname: '/cardapio', params: { grupo: '' } });
-});
-
-it('Wi-Fi e horário: mostra só o que foi cadastrado', () => {
-  const base = { logoImageId: null, wifi: null, openingHours: [], banners: [], waiterOptions: [], categories: [] };
-  expect(restaurantInfo(base)).toBeNull();
-  expect(restaurantInfo({ ...base, wifi: { name: 'Salão', password: null } })).toMatchObject({
-    title: 'Wi-Fi',
-    message: 'Rede: Salão\nRede sem senha',
-  });
-  const openingHours = [
-    { weekday: 0, startTime: '12:00', endTime: '16:00' },
-    { weekday: 5, startTime: '18:00', endTime: '02:00' },
-    { weekday: 5, startTime: '11:00', endTime: '15:00' },
-  ];
-  expect(restaurantInfo({ ...base, openingHours })?.message).toBe(
-    'Horário de atendimento\nSexta: 11:00 às 15:00 e 18:00 às 02:00\nDomingo: 12:00 às 16:00',
-  );
 });

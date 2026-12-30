@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { dialog } from '@/components/dialog';
 import { Logo } from '@/components/logo';
 import { TopBar } from '@/components/order/top-bar';
 import { ThemedText } from '@/components/themed-text';
@@ -12,7 +11,6 @@ import { useDeviceSettingsQuery } from '@/data/settings';
 import { spacing, useTheme } from '@/theme';
 
 import { Banners } from './banners';
-import { restaurantInfo } from './info';
 
 const openGroup = (grupo: string) => router.navigate({ pathname: '/cardapio', params: { grupo } });
 
@@ -37,7 +35,6 @@ export function Inicio() {
   const { storeName } = useConnection();
   const query = useDeviceSettingsQuery();
   const settings = query.data;
-  const info = settings ? restaurantInfo(settings) : null;
   return (
     <View style={{ flex: 1 }}>
       <TopBar>
@@ -49,15 +46,6 @@ export function Inicio() {
         >
           {storeName}
         </ThemedText>
-        {info ? (
-          <Button
-            variant="ghostDark"
-            icon={info.icon}
-            iconSize={20}
-            title={info.title}
-            onPress={() => void dialog.alert({ title: info.title, message: info.message, icon: info.icon, okLabel: 'Fechar' })}
-          />
-        ) : null}
       </TopBar>
       {settings?.banners.length ? (
         <Banners banners={settings.banners} onGroup={openGroup} />

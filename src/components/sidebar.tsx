@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnection } from '@/connection/connection-provider';
 import { categoryOf, useMenu } from '@/data/menu';
+import { useDeviceSettingsQuery } from '@/data/settings';
+import { hasInfo } from '@/screens/mais/hours';
 import { radius, spacing, useTheme } from '@/theme';
 import { fitWord } from '@/utils/fit';
 
@@ -22,7 +24,7 @@ const WORD_MAX = 11;
 
 type Item = { key: string; label: string; icon: (color: string) => ReactNode; on: boolean; open: () => void };
 
-/** Menu lateral: Início e as categorias do restaurante (sem elas, só Cardápio), com o número da mesa no pé. */
+/** Menu lateral: Início e as categorias do restaurante (sem elas, só Cardápio) e Mais, com o número da mesa no pé. */
 export function Sidebar() {
   const { colors, textStyles } = useTheme();
   const insets = useSafeAreaInsets();
@@ -32,6 +34,7 @@ export function Sidebar() {
   const [place, setPlace] = useState({ pathname, grupo });
   if ((pathname !== place.pathname || grupo !== place.grupo) && !isDrawerRoute(pathname)) setPlace({ pathname, grupo });
   const menu = useMenu();
+  const more = hasInfo(useDeviceSettingsQuery().data);
   const inMenu = place.pathname === '/cardapio' || place.pathname.startsWith('/produto/');
   // O produto aberto leva o grupo dele, então marca a categoria certa também.
   const current = categoryOf(menu, place.grupo);
@@ -61,6 +64,17 @@ export function Sidebar() {
             open: () => router.dismissTo('/cardapio'),
           },
         ]),
+    ...(more
+      ? [
+          {
+            key: 'mais',
+            label: 'Mais',
+            icon: (color: string) => <LucideIcon name="ellipsis" size={24} color={color} />,
+            on: place.pathname === '/mais',
+            open: () => router.dismissTo('/mais'),
+          },
+        ]
+      : []),
   ];
   const { tableNumber } = useConnection();
   return (

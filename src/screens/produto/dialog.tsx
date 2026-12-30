@@ -4,7 +4,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/button';
 import { ProductPhoto } from '@/components/catalog-photo';
-import { Price, ProductBadges } from '@/components/promo';
+import { NewBadge, Price } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { useMenuOnly, useProductQuery, useSuggestedProduct } from '@/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
@@ -92,7 +92,7 @@ export function ProductDialog({ product, line }: OpenProduct) {
         >
           <View style={{ width: '40%' }}>
             <ProductPhoto productId={product.id} iconSize={64} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
-            <ProductBadges product={fresh ?? product} />
+            <NewBadge isNew={(fresh ?? product).isNew} />
           </View>
           <View style={{ flex: 1 }}>
             <ScrollView

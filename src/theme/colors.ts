@@ -48,9 +48,6 @@ export const colors = {
 
   warning700: '#7A4E00',
   warning500: '#FFCF01',
-  /** Selo de promoção. */
-  promo: '#FFCF01',
-  onPromo: '#1F1416',
   warning50: '#FFF3BF',
 
   danger700: '#A8172A',

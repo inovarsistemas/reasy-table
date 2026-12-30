@@ -89,7 +89,7 @@ it('mostra "Promoções" depois de "Mais pedidos", e o preço antigo do produto 
   expect(last()).toEqual(['promo', '']);
   expect(screen.getByRole('button', { name: 'Coca, em promoção, de R$ 6,50 por R$ 5,50' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Suco, R$ 9,00' })).toBeTruthy();
-  expect(screen.getAllByText('Promoção')).toHaveLength(1);
+  expect(screen.queryByText('Promoção')).toBeNull();
 });
 
 it.each([0, undefined])('sem promoção hoje (%s), o grupo some e quem estava nele vai para o primeiro', async (count) => {

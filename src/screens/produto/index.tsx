@@ -10,7 +10,7 @@ import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
 import { LoadState } from '@/components/load-state';
 import { TopBar } from '@/components/order/top-bar';
-import { Price, ProductBadges } from '@/components/promo';
+import { NewBadge, Price } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { useMenuOnly, useProductQuery, useSuggestedProduct } from '@/data/queries';
 import { spacing, useTheme } from '@/theme';
@@ -88,7 +88,7 @@ export function Produto({
         >
           <View>
             <ProductPhoto productId={product.id} iconSize={72} style={{ width: '100%', aspectRatio: 1.44 }} />
-            <ProductBadges product={{ originalPrice, isNew: catalog.data?.isNew }} />
+            <NewBadge isNew={catalog.data?.isNew} />
           </View>
           <View style={{ gap: spacing.sm }}>
             <ThemedText variant="pageTitle" accessibilityRole="header">

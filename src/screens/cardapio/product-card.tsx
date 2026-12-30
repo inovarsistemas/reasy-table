@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import type { CatalogProduct } from '@/api/types';
 import { Card } from '@/components/card';
 import { ProductPhoto } from '@/components/catalog-photo';
-import { Price, priceLabel, ProductBadges } from '@/components/promo';
+import { NewBadge, Price, priceLabel } from '@/components/promo';
 import { ThemedText } from '@/components/themed-text';
 import { openProduct } from '@/screens/produto/open';
 import { spacing } from '@/theme';
@@ -21,7 +21,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
     >
       <View style={{ width: 160 }}>
         <ProductPhoto productId={product.id} iconSize={32} style={{ flex: 1, borderRadius: 0, borderWidth: 0 }} />
-        <ProductBadges product={product} />
+        <NewBadge isNew={product.isNew} />
       </View>
       <View style={{ flex: 1, padding: spacing.x3, gap: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.x3 }}>

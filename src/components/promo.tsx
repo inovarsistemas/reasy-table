@@ -4,33 +4,26 @@ import { ThemedText } from '@/components/themed-text';
 import { radius, spacing, type TypeVariant, useTheme } from '@/theme';
 import { brl } from '@/utils/format';
 
-/** Selos de promoção e novidade por cima da foto. Vai dentro da View que tem a foto. */
-export function ProductBadges({ product }: { product: { originalPrice?: number | null; isNew?: boolean } }) {
+/** Selo de novidade por cima da foto. Vai dentro da View que tem a foto. */
+export function NewBadge({ isNew }: { isNew?: boolean }) {
   const { colors, textStyles } = useTheme();
-  const badges = [
-    ...(product.originalPrice != null ? [{ label: 'Promoção', bg: colors.promo, fg: colors.onPromo }] : []),
-    ...(product.isNew ? [{ label: 'Novidade', bg: colors.success700, fg: colors.onAction }] : []),
-  ];
+  if (!isNew) return null;
   return (
     <View
       pointerEvents="none"
-      style={{ position: 'absolute', top: spacing.lg, left: spacing.lg, alignItems: 'flex-start', gap: spacing.xs }}
+      style={{
+        position: 'absolute',
+        top: spacing.lg,
+        left: spacing.lg,
+        paddingVertical: spacing.xxs,
+        paddingHorizontal: spacing.lg,
+        borderRadius: radius.full,
+        backgroundColor: colors.success700,
+      }}
     >
-      {badges.map(({ label, bg, fg }) => (
-        <View
-          key={label}
-          style={{
-            paddingVertical: spacing.xxs,
-            paddingHorizontal: spacing.lg,
-            borderRadius: radius.full,
-            backgroundColor: bg,
-          }}
-        >
-          <Text numberOfLines={1} style={[textStyles.badge, { fontWeight: '700', color: fg }]}>
-            {label}
-          </Text>
-        </View>
-      ))}
+      <Text numberOfLines={1} style={[textStyles.badge, { fontWeight: '700', color: colors.onAction }]}>
+        Novidade
+      </Text>
     </View>
   );
 }

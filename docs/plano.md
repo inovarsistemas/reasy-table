@@ -111,7 +111,7 @@ não tem).
 
 - "Promoções" (`category=promo`) aparece depois de "Mais pedidos", só com
   `promoCount` maior que zero.
-- Produto com `originalPrice` mostra o selo amarelo, o preço antigo riscado e o novo em destaque, em qualquer lista e na tela dele.
-- `isNew` mostra o selo verde "Novidade", que pode aparecer junto com o de promoção.
+- Produto com `originalPrice` mostra o preço antigo riscado e o novo em destaque, em qualquer lista e na tela dele.
+- `isNew` mostra o selo verde "Novidade". Promoção não tem selo.
 - A virada do dia não gera aviso: `useCatalogDay` recarrega o catálogo à meia-noite e de novo 10 minutos depois, para o PDV com o
   relógio atrasado.
